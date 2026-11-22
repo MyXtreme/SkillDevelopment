@@ -7,10 +7,10 @@ import {
 import {
   analyzeCharacterState,
   analyzeReplay,
-  analyzeSpeedSeries,
   analyzeMetrics,
   createEmptyMetrics,
 } from "./analyzer";
+import { analyzeSpeed } from "./speed/speedAnalyzer";
 
 export function useTypingSessionResults() {
   const { typingState } = useTypingContext();
@@ -26,10 +26,7 @@ export function useTypingSessionResults() {
     [session, validation.valid],
   );
 
-  const speedSeries = useMemo(
-    () => (validation.valid ? analyzeSpeedSeries(session) : []),
-    [session, validation.valid],
-  );
+  const speedSeries = analyzeSpeed(session);
   const characterStates = useMemo(
     () => (validation.valid ? analyzeCharacterState(session) : []),
     [session, validation.valid],

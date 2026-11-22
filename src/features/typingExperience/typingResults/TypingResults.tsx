@@ -2,9 +2,14 @@ import { useState } from "react";
 import resultStyles from "./typing-results.module.css";
 import { useTypingSessionResults } from "./useTypingResults";
 import clsx from "clsx";
-import { SpeedChart } from "./visuals/speedGraph";
+import { SpeedChart } from "./speed/graph/speedGraph";
 import { AccuracyMinimap } from "./visuals/accuracyMinimap";
 import { Replay } from "./visuals/replay";
+import {
+  analyzeSpeed,
+  type SpeedAnalysis,
+  type SpeedPoint,
+} from "./speed/speedAnalyzer";
 
 interface TypingResultsProps {
   onRetry: () => void;
@@ -20,6 +25,8 @@ export default function TypingResults({ onRetry, onNext }: TypingResultsProps) {
   const accuracy = result.metrics.accuracy.accuracy;
   const consistency = result.metrics.consistency.score;
   const afkTime = result.metrics.engagement.afkTime;
+  const speedseries: SpeedAnalysis = result.speedSeries;
+  const speedpoint: SpeedPoint[] = speedseries.series;
 
   return (
     <div className={resultStyles.resultsArea}>
@@ -75,7 +82,7 @@ export default function TypingResults({ onRetry, onNext }: TypingResultsProps) {
           <div className={resultStyles.detailsArea}>
             {activeTab === "speed" && (
               <SpeedChart
-                speedPoints={result.speedSeries}
+                speedPoints={speedpoint}
                 showRaw={true}
                 averageWpm={result.metrics.speed.averageWpm}
               />

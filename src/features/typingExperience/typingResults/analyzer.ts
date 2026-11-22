@@ -4,8 +4,8 @@ import type {
   MistakeType,
   TypingSession,
 } from "../context/TypingContext";
-import { analyzeSpeed } from "./speedAnalyzer";
-import type { SpeedMetricsConfig } from "./speedMetrics";
+import { analyzeSpeed, type SpeedPoint } from "./speed/speedAnalyzer";
+import type { SpeedMetricsConfig } from "./speed/speedMetrics";
 
 export type CharStatus = "correct" | "incorrect" | "idleChar";
 export interface CharState {
@@ -122,6 +122,7 @@ export interface DerivedTypingMetrics {
     completion: number;
     duration: number;
   };
+  speedPoint: SpeedPoint[];
 }
 
 export const createEmptyMetrics = (): DerivedTypingMetrics => ({
@@ -160,6 +161,7 @@ export const createEmptyMetrics = (): DerivedTypingMetrics => ({
     completion: 0,
     duration: 0,
   },
+  speedPoint: [],
 });
 
 const METRICS_SPEED_CONFIG: SpeedMetricsConfig = {
@@ -280,5 +282,6 @@ export function analyzeMetrics(session: TypingSession): DerivedTypingMetrics {
       completion: format(completion),
       duration: durationMs,
     },
+    speedPoint: series,
   };
 }

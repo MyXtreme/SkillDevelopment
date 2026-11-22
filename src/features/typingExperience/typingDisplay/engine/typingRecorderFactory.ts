@@ -1,4 +1,3 @@
-import { computeRadarPoints } from "recharts/types/polar/Radar";
 import {
   type TimeLineSnapshot,
   type TypingSession,
@@ -178,7 +177,6 @@ export function createTypingSessionRecorder(
   let recording = false;
 
   let streakState = initialStreakState();
-  let summary = createSummary();
   let counters = creatCounters();
 
   let sessionHeader: TypingSessionHeader = { ...DEFAULT_TYPING_SESSION.header };

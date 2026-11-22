@@ -8,9 +8,9 @@ import {
   ReferenceLine,
   Tooltip,
 } from "recharts";
-import type { SpeedPoint } from "../analyzer";
+import type { SpeedPoint } from "../speedAnalyzer";
 import { useMemo, useState } from "react";
-import speedGraphStyles from "../typing-results.module.css";
+import speedGraphStyles from "../../typing-results.module.css";
 import clsx from "clsx";
 
 interface SpeedChartProps {
@@ -27,7 +27,7 @@ export function SpeedChart({
   const avg = useMemo(() => {
     if (averageWpm !== null) return averageWpm;
     if (!data.length) return 0;
-    return data.reduce((sum, cur) => sum + cur.wpm, 0) / data.length;
+    return data.reduce((sum) => sum, 0) / data.length;
   }, [data, averageWpm]);
 
   const hovered = hoverIndex !== null ? data[hoverIndex] : null;
@@ -40,7 +40,7 @@ export function SpeedChart({
             <div
               className={clsx(speedGraphStyles.value, speedGraphStyles.accent)}
             >
-              {(hovered ? hovered.wpm : avg).toFixed(0)}
+              {(hovered ? hovered : avg).toString()}
             </div>
             <div className={speedGraphStyles.label}>
               {hovered ? "at cursor" : "avg wpm"}

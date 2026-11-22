@@ -1,7 +1,13 @@
-import { clamp } from "../../../shared/utils";
-import type { TypingCounters, TypingSession } from "../context/TypingContext";
-import { PERFORMANCE_THRESHOLDS } from "../typingDefaults";
-import { countWordsCompleted, findWordEnds } from "../typingUtils/wordCounter";
+import { clamp } from "../../../../shared/utils";
+import type {
+  TypingCounters,
+  TypingSession,
+} from "../../context/TypingContext";
+import { PERFORMANCE_THRESHOLDS } from "../../typingDefaults";
+import {
+  countWordsCompleted,
+  findWordEnds,
+} from "../../typingUtils/wordCounter";
 import {
   DEFAULT_SPEED_METRICS_CONFIG,
   SPEED_METRICS,
