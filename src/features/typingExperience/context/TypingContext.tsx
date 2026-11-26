@@ -11,6 +11,17 @@ import {
 } from "../typingDefaults";
 import type { PauseSegment } from "../typingDisplay/engine/typingObserverFactory";
 
+import {
+  DEFAULT_SPEED_METRICS_CONFIG,
+  type SpeedMetricsConfig,
+} from "../typingResults/speed/speedMetrics";
+export interface ResultsConfiguration {
+  speed: SpeedMetricsConfig;
+}
+export const DEFAULT_RESULTS_CONFIGURATION: ResultsConfiguration = {
+  speed: DEFAULT_SPEED_METRICS_CONFIG,
+};
+
 export type TypingActivity = "measure" | "practice" | "compete" | "explore";
 export type TypingStatus = "idle" | "running" | "finished";
 export type TypingEngagement = "active" | "passive";
@@ -117,6 +128,7 @@ type TypingState = {
   status: TypingStatus;
   engagement: TypingEngagement;
   config: TypingConfiguration;
+  resultConfig: ResultsConfiguration;
   session: TypingSession;
 };
 
@@ -125,6 +137,7 @@ type TypingAction = {
   setStatus: (status: TypingStatus) => void;
   setEngagement: (engagement: TypingEngagement) => void;
   setConfig: (config: TypingConfiguration) => void;
+  setResultConfig: (resultConfig: ResultsConfiguration) => void;
   setSession: (session: TypingSession) => void;
 };
 
@@ -141,6 +154,7 @@ export function TypingProvider({ children }: { children: ReactNode }) {
     status: "idle",
     engagement: "passive",
     config: DEFAULT_TYPING_CONFIG,
+    resultConfig: DEFAULT_RESULTS_CONFIGURATION,
     session: DEFAULT_TYPING_SESSION,
   });
 
@@ -159,6 +173,8 @@ export function TypingProvider({ children }: { children: ReactNode }) {
           prev.engagement === engagement ? prev : { ...prev, engagement },
         ),
       setConfig: (config) => setTypingState((prev) => ({ ...prev, config })),
+      setResultConfig: (resultConfig) =>
+        setTypingState((prev) => ({ ...prev, resultConfig })),
       setSession: (session) => setTypingState((prev) => ({ ...prev, session })),
     }),
     [],
