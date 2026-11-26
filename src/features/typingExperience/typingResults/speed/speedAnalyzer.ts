@@ -17,6 +17,7 @@ import {
   type SpeedMetricId,
   type SpeedMetricsConfig,
   type SpeedUnit,
+  type SpeedWindows,
 } from "./speedMetrics";
 
 const MIN_GAP_MS = PERFORMANCE_THRESHOLDS.MIN_POINT_GAP_MS;
@@ -30,11 +31,13 @@ export interface SpeedSample extends TypingCounters {
 export type SpeedValues = Partial<Record<SpeedMetricId, number>>;
 export type SpeedPoint = { t: number } & SpeedValues;
 export interface SpeedAnalysis {
+  visible: SpeedMetricId[];
+  windows: SpeedWindows;
   series: SpeedPoint[]; // for charts
   summary: SpeedValues; // for results on tab or details
 }
 
-const ORIGIN: SpeedSample = {
+const ORIGIN_SAMPLE: SpeedSample = {
   elapsedMs: 0,
   typedChars: 0,
   errorChars: 0,
@@ -93,7 +96,7 @@ export function speedBetween(
 export function toSamples(session: TypingSession): SpeedSample[] {
   const { timeLine, text } = session.body;
   const wordEnds = text ? findWordEnds(text) : [];
-  const samples: SpeedSample[] = [ORIGIN];
+  const samples: SpeedSample[] = [ORIGIN_SAMPLE];
 
   for (const tick of timeLine) {
     const sample: SpeedSample = {
@@ -150,8 +153,8 @@ export function analyzeSpeed(
   config: SpeedMetricsConfig = DEFAULT_SPEED_METRICS_CONFIG,
 ): SpeedAnalysis {
   const samples = toSamples(session);
-  const rollingMs = config.rollingWindowSec * 1000;
-  const burstMs = config.burstWindowSec * 1000;
+  const rollingMs = config.windows.rollingWindowSec * 1000;
+  const burstMs = config.windows.burstWindowSec * 1000;
   const best: SpeedValues = {};
   const series: SpeedPoint[] = [];
 
@@ -163,7 +166,7 @@ export function analyzeSpeed(
       const def: SpeedMetricDef = SPEED_METRICS[id];
       switch (def.scope) {
         case "cumulative":
-          point[id] = speedBetween(def, ORIGIN, to);
+          point[id] = speedBetween(def, ORIGIN_SAMPLE, to);
           break;
         case "rolling":
           point[id] = speedBetween(
@@ -190,5 +193,13 @@ export function analyzeSpeed(
   const summary: SpeedValues = {};
   const last = series[series.length - 1];
   if (last) for (const id of config.visible) summary[id] = last[id];
-  return { series, summary };
+  return {
+    visible: config.visible,
+    windows: {
+      rollingWindowSec: config.windows.rollingWindowSec,
+      burstWindowSec: config.windows.burstWindowSec,
+    },
+    series,
+    summary,
+  };
 }
