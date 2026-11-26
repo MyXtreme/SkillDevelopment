@@ -47,7 +47,7 @@ const invalid = (problem: SessionProblem): SessionCheck => ({
   error: PROBLEM_MESSAGES[problem],
 });
 
-export function validateTupingSession(
+export function validateTypingSession(
   session: TypingSession,
   status: TypingStatus,
 ): SessionCheck {
