@@ -15,6 +15,7 @@ import {
   type SpeedFormula,
   type SpeedMetricDef,
   type SpeedMetricId,
+  type ActiveSpeedMetrics,
   type SpeedMetricsConfig,
   type SpeedUnit,
   type SpeedWindows,
@@ -28,16 +29,23 @@ export interface SpeedSample extends TypingCounters {
   words: number;
 }
 
-export type SpeedValues = Partial<Record<SpeedMetricId, number>>;
-export type SpeedPoint = { t: number } & SpeedValues;
-export interface SpeedAnalysis {
-  visible: SpeedMetricId[];
+export type SpeedValues<K extends SpeedMetricId = SpeedMetricId> = Record<
+  K,
+  number
+>;
+export type SpeedPoint<K extends SpeedMetricId = SpeedMetricId> = {
+  t: number;
+} & SpeedValues<K>;
+export interface SpeedAnalysis<
+  T extends ActiveSpeedMetrics = ActiveSpeedMetrics,
+> {
+  visible: T;
   windows: SpeedWindows;
-  series: SpeedPoint[]; // for charts
-  summary: SpeedValues; // for results on tab or details
+  series: SpeedPoint<T[number]>[]; // for charts
+  summary: SpeedValues<T[number]>; // for results on tab or details
 }
 
-const ORIGIN_SAMPLE: SpeedSample = {
+export const ORIGIN_SAMPLE: SpeedSample = {
   elapsedMs: 0,
   typedChars: 0,
   errorChars: 0,
@@ -65,7 +73,7 @@ function unitsBetween(unit: SpeedUnit, from: SpeedSample, to: SpeedSample) {
   }
 }
 
-function accuracyBetween(
+export function accuracyBetween(
   mode: AccuracyMode,
   from: SpeedSample,
   to: SpeedSample,
@@ -148,28 +156,33 @@ function nearestEarlierSample(
   return useNext ? next : samples[low];
 }
 
-export function analyzeSpeed(
+export function analyzeSpeed<
+  const T extends ActiveSpeedMetrics =
+    typeof DEFAULT_SPEED_METRICS_CONFIG.visible,
+>(
   session: TypingSession,
-  config: SpeedMetricsConfig = DEFAULT_SPEED_METRICS_CONFIG,
-): SpeedAnalysis {
+  config: SpeedMetricsConfig<T> = DEFAULT_SPEED_METRICS_CONFIG as SpeedMetricsConfig<T>,
+): SpeedAnalysis<T> {
+  type ActiveId = T[number];
+
   const samples = toSamples(session);
   const rollingMs = config.windows.rollingWindowSec * 1000;
   const burstMs = config.windows.burstWindowSec * 1000;
-  const best: SpeedValues = {};
-  const series: SpeedPoint[] = [];
+  const best: Partial<SpeedValues<ActiveId>> = {};
+  const series: SpeedPoint<ActiveId>[] = [];
 
   for (let i = 1; i < samples.length; i++) {
     const to = samples[i];
-    const point: SpeedPoint = { t: to.elapsedMs / 1000 };
+    const values: Partial<SpeedValues<ActiveId>> = {};
 
-    for (const id of config.visible) {
+    for (const id of config.visible as readonly ActiveId[]) {
       const def: SpeedMetricDef = SPEED_METRICS[id];
       switch (def.scope) {
         case "cumulative":
-          point[id] = speedBetween(def, ORIGIN_SAMPLE, to);
+          values[id] = speedBetween(def, ORIGIN_SAMPLE, to);
           break;
         case "rolling":
-          point[id] = speedBetween(
+          values[id] = speedBetween(
             def,
             nearestEarlierSample(samples, i, to.elapsedMs - rollingMs),
             to,
@@ -181,18 +194,23 @@ export function analyzeSpeed(
             nearestEarlierSample(samples, i, to.elapsedMs - burstMs),
             to,
           );
-          best[id] = Math.max(best[id] ?? 0, momentary);
-          point[id] = best[id];
+          const nextBest = Math.max(best[id] ?? 0, momentary);
+          best[id] = nextBest;
+          values[id] = nextBest;
           break;
         }
       }
     }
-    series.push(point);
+    series.push({
+      t: to.elapsedMs / 1000,
+      ...values,
+    } as SpeedPoint<ActiveId>);
   }
 
-  const summary: SpeedValues = {};
+  const summary: Partial<SpeedValues<ActiveId>> = {};
   const last = series[series.length - 1];
-  if (last) for (const id of config.visible) summary[id] = last[id];
+  for (const id of config.visible as readonly ActiveId[])
+    summary[id] = last ? last[id] : 0;
   return {
     visible: config.visible,
     windows: {
@@ -200,6 +218,6 @@ export function analyzeSpeed(
       burstWindowSec: config.windows.burstWindowSec,
     },
     series,
-    summary,
+    summary: summary as SpeedValues<ActiveId>,
   };
 }

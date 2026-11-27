@@ -129,17 +129,24 @@ export const SPEED_METRICS = {
 export type SpeedMetricId = keyof typeof SPEED_METRICS;
 export const SPEED_METRIC_IDS = Object.keys(SPEED_METRICS) as SpeedMetricId[];
 
+export type ActiveSpeedMetrics =
+  | readonly [SpeedMetricId]
+  | readonly [SpeedMetricId, SpeedMetricId]
+  | readonly [SpeedMetricId, SpeedMetricId, SpeedMetricId];
+
 export interface SpeedWindows {
   rollingWindowSec: number;
   burstWindowSec: number;
 }
-export interface SpeedMetricsConfig {
+export interface SpeedMetricsConfig<
+  T extends ActiveSpeedMetrics = ActiveSpeedMetrics,
+> {
   /** What the UI shows, in order. The first entry is the headline number. */
-  visible: SpeedMetricId[];
+  visible: T;
   windows: SpeedWindows;
 }
 
 export const DEFAULT_SPEED_METRICS_CONFIG: SpeedMetricsConfig = {
   visible: ["wpm", "rawWpm"],
   windows: { rollingWindowSec: 5, burstWindowSec: 3 },
-};
+} as const satisfies SpeedMetricsConfig;

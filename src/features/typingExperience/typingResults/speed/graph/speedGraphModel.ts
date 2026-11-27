@@ -47,7 +47,6 @@ const ACCURACY_RANK: Record<AccuracyMode, number> = {
   strict: 1,
   raw: 2,
 };
-
 const LINE_COLORS = [
   "var(--color-accent)",
   "var(--color-primary)",
@@ -291,8 +290,7 @@ function maxValue(
   let max = 0;
   for (const point of series) {
     for (const id of ids) {
-      const value = point[id];
-      if (value !== undefined && value > max) max = value;
+      if (point[id] > max) max = point[id];
     }
   }
   return max;
