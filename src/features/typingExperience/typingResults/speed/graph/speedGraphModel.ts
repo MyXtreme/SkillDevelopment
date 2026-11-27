@@ -1,3 +1,4 @@
+import { curveCatmullRom, type CurveFactory } from "d3-shape";
 import type { SpeedPoint } from "../speedAnalyzer";
 import {
   SPEED_METRIC_IDS,
@@ -61,6 +62,41 @@ const STROKE_BY_ACCURACY: Record<
   raw: { dash: "7 5", cap: "butt" },
   strict: { dash: "0.1 5", cap: "round" },
 };
+
+// ---------------------------------------------------------------------------
+// Curve
+// ---------------------------------------------------------------------------
+
+/**
+ * d3's centripetal Catmull-Rom spline, with one safeguard: a spline swings
+ * past its points, so after a sharp drop it would dip below the axis and
+ * paint over the labels. Its Bezier control points are held inside the plot
+ * box; a cubic Bezier never leaves the hull of its control points, so the
+ * line cannot leave the box either. Curves that do not overshoot are
+ * untouched.
+ */
+export function createSpeedCurve(plotSize: PlotSize): CurveFactory {
+  const top = PLOT_MARGIN.top;
+  const bottom = plotSize.height - X_AXIS_HEIGHT - PLOT_MARGIN.bottom;
+  const clampY = (y: number) => clamp(y, top, Math.max(bottom, top));
+
+  return (context) => {
+    const bounded = {
+      moveTo: (x: number, y: number) => context.moveTo(x, y),
+      lineTo: (x: number, y: number) => context.lineTo(x, y),
+      closePath: () => context.closePath(),
+      bezierCurveTo: (
+        x1: number,
+        y1: number,
+        x2: number,
+        y2: number,
+        x: number,
+        y: number,
+      ) => context.bezierCurveTo(x1, clampY(y1), x2, clampY(y2), x, y),
+    };
+    return curveCatmullRom.alpha(0.5)(bounded as unknown as typeof context);
+  };
+}
 
 // ---------------------------------------------------------------------------
 // Selection rules
@@ -235,6 +271,7 @@ export interface PlotSize {
 }
 
 export interface SpeedGraphModel {
+  curve: CurveFactory;
   lines: PlannedLine[]; // rank order for color
   drawOrder: PlannedLine[]; // reverse rank, so the first line sits on top
   fillLine: PlannedLine | null;
@@ -292,6 +329,7 @@ export function buildSpeedGraphModel({
   }));
 
   return {
+    curve: createSpeedCurve(plotSize),
     lines,
     drawOrder: [...lines].reverse(),
     fillLine: lines.find((line) => line.filled) ?? null,
