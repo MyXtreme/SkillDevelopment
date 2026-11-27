@@ -1,8 +1,5 @@
-export const formatTime = (
-  time: number,
-  inMilliseconds: boolean = false,
-): string => {
-  const total = Math.min(0, Math.round(inMilliseconds ? time / 1000 : time));
+export const formatTime = (time: number): string => {
+  const total = Math.min(0, Math.round(time));
 
   if (total < 60) return `${total}s`;
 
