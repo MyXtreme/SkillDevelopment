@@ -1,10 +1,9 @@
-import type { CharState } from "../analyzer";
 import type { MistakeType } from "../../context/TypingContext";
 import minimapStyles from "../typing-results.module.css";
+import type { AccuracyAnalysis } from "../accuracy/accuracyAnalyzer";
 
 interface AccuracyMinimapProps {
-  characterStates: CharState[];
-  showUntypedCharacters: boolean;
+  accuracy: Pick<AccuracyAnalysis, "characterStates" | "showUntypedCharacters">;
 }
 
 const mistakeClassByType: Record<MistakeType, string> = {
@@ -23,13 +22,10 @@ function displayCharacter(character: string): string {
   return character;
 }
 
-export function AccuracyMinimap({
-  characterStates,
-  showUntypedCharacters,
-}: AccuracyMinimapProps) {
-  const visibleCharacters = showUntypedCharacters
-    ? characterStates
-    : characterStates.filter((character) => character.typed !== null);
+export function AccuracyMinimap({ accuracy }: AccuracyMinimapProps) {
+  const visibleCharacters = accuracy.showUntypedCharacters
+    ? accuracy.characterStates
+    : accuracy.characterStates.filter((character) => character.typed !== null);
 
   return (
     <div className={minimapStyles.minimap} aria-label="Typing accuracy minimap">
