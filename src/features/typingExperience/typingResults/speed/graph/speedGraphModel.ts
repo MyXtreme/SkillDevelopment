@@ -7,6 +7,7 @@ import {
   type SpeedMetricId,
 } from "../speedMetrics";
 
+import { clamp } from "../../../../../shared/utils";
 import {
   formatTime,
   formatToStringIfEmptyFill,
@@ -20,6 +21,15 @@ export const X_AXIS_HEIGHT = 30;
 export const PLOT_MARGIN = { top: 8, right: 12, left: 0, bottom: 0 };
 const MIN_X_TICK_PX = 56; // a label like "10:01" plus air
 const MIN_Y_TICK_PX = 28;
+
+/** "first": ticks start at the first sample (1, 11, 21...). "zero": 0, 10, 20... */
+const TIME_AXIS_ANCHOR: "first" | "zero" = "first";
+const TIME_STEPS = [
+  1, 2, 5, 10, 15, 20, 30, 60, 120, 180, 300, 600, 900, 1800, 3600,
+];
+const VALUE_STEPS = [0, 1, 2, 3, 4, 5, 6].flatMap((power) =>
+  [1, 2, 5].map((mantissa) => mantissa * 10 ** power),
+);
 
 const GROUP_RANK: Record<SpeedMetricGroup, number> = {
   primary: 0,
@@ -151,6 +161,52 @@ export function planLines(selection: readonly SpeedMetricId[]): PlannedLine[] {
 }
 
 // ---------------------------------------------------------------------------
+// Axes
+// ---------------------------------------------------------------------------
+
+export interface Axis {
+  domain: [number, number];
+  ticks: number[];
+}
+
+/** Equal steps from a short list of round numbers, as few as the width needs. */
+export function computeTimeAxis(
+  firstT: number,
+  lastT: number,
+  widthPx: number,
+  anchor: "first" | "zero" = TIME_AXIS_ANCHOR,
+): Axis {
+  const start = anchor === "first" ? Math.floor(firstT) : 0;
+  const end = Math.max(lastT, start + 1);
+  const span = end - start;
+  const maxTicks = Math.max(2, Math.floor(widthPx / MIN_X_TICK_PX));
+
+  const step =
+    TIME_STEPS.find(
+      (candidate) => Math.floor(span / candidate) + 1 <= maxTicks,
+    ) ?? TIME_STEPS[TIME_STEPS.length - 1];
+
+  const ticks: number[] = [];
+  for (let value = start; value <= end + 1e-9; value += step) ticks.push(value);
+  return { domain: [start, end], ticks };
+}
+
+export function computeValueAxis(maxValue: number, heightPx: number): Axis {
+  const maxTicks = Math.max(2, Math.floor(heightPx / MIN_Y_TICK_PX));
+  const target = Math.max(maxValue, 10);
+
+  const step =
+    VALUE_STEPS.find(
+      (candidate) => Math.ceil(target / candidate) + 1 <= maxTicks,
+    ) ?? VALUE_STEPS[VALUE_STEPS.length - 1];
+
+  const top = Math.ceil(target / step) * step;
+  const ticks: number[] = [];
+  for (let value = 0; value <= top; value += step) ticks.push(value);
+  return { domain: [0, top], ticks };
+}
+
+// ---------------------------------------------------------------------------
 // The model
 // ---------------------------------------------------------------------------
 
@@ -184,12 +240,26 @@ export interface SpeedGraphModel {
   fillLine: PlannedLine | null;
   picker: PickerGroup[];
   pickerSummary: string;
-  x: number;
-  y: number;
+  x: Axis;
+  y: Axis;
   tooltipFor: (point: SpeedPoint) => TooltipModel;
 }
 
 const GROUPS = Object.keys(GROUP_RANK) as SpeedMetricGroup[];
+
+function maxValue(
+  series: readonly SpeedPoint[],
+  ids: readonly SpeedMetricId[],
+) {
+  let max = 0;
+  for (const point of series) {
+    for (const id of ids) {
+      const value = point[id];
+      if (value !== undefined && value > max) max = value;
+    }
+  }
+  return max;
+}
 
 interface ModelInput {
   series: readonly SpeedPoint[];
@@ -198,9 +268,15 @@ interface ModelInput {
 }
 
 export function buildSpeedGraphModel({
+  series,
   selection,
+  plotSize,
 }: ModelInput): SpeedGraphModel {
   const lines = planLines(selection);
+
+  const plotWidth =
+    plotSize.width - Y_AXIS_WIDTH - PLOT_MARGIN.left - PLOT_MARGIN.right;
+  const plotHeight = plotSize.height - X_AXIS_HEIGHT - PLOT_MARGIN.top;
 
   const picker = GROUPS.map((group) => ({
     group,
@@ -221,8 +297,18 @@ export function buildSpeedGraphModel({
     fillLine: lines.find((line) => line.filled) ?? null,
     picker,
     pickerSummary: `metrics ${lines.length}/${MAX_LINES}`,
-    x: MIN_X_TICK_PX,
-    y: MIN_Y_TICK_PX,
+    x: computeTimeAxis(
+      series[0]?.t ?? 0,
+      series[series.length - 1]?.t ?? 0,
+      plotWidth,
+    ),
+    y: computeValueAxis(
+      maxValue(
+        series,
+        lines.map((line) => line.id),
+      ),
+      plotHeight,
+    ),
     tooltipFor: (point) => ({
       time: formatTime(point.t),
       rows: lines.map((line) => ({
