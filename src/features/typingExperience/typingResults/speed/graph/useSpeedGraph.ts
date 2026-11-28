@@ -1,4 +1,4 @@
-import { useCallback, useId, useMemo, useState } from "react";
+import { useId, useMemo } from "react";
 import type { SpeedPoint } from "../speedAnalyzer";
 import { type SpeedMetricId } from "../speedMetrics";
 import { buildSpeedGraphModel } from "./speedGraphModel";
