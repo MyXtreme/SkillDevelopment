@@ -1,7 +1,6 @@
 import { curveCatmullRom, type CurveFactory } from "d3-shape";
 import type { SpeedPoint } from "../speedAnalyzer";
 import {
-  SPEED_METRIC_IDS,
   SPEED_METRICS,
   type AccuracyMode,
   type SpeedMetricGroup,
@@ -13,9 +12,6 @@ import {
   formatTime,
   formatToStringIfEmptyFill,
 } from "../../../typingUtils/formatters";
-
-export const MAX_LINES = 3;
-const FALLBACK_PRIMARY: SpeedMetricId = "wpm";
 
 export const Y_AXIS_WIDTH = 40;
 export const X_AXIS_HEIGHT = 30;
@@ -36,11 +32,6 @@ const GROUP_RANK: Record<SpeedMetricGroup, number> = {
   primary: 0,
   granular: 1,
   momentary: 2,
-};
-const GROUP_LABEL: Record<SpeedMetricGroup, string> = {
-  primary: "Primary",
-  granular: "Granular",
-  momentary: "Momentary",
 };
 const ACCURACY_RANK: Record<AccuracyMode, number> = {
   standard: 0,
@@ -65,6 +56,11 @@ const STROKE_BY_ACCURACY: Record<
 // ---------------------------------------------------------------------------
 // Curve
 // ---------------------------------------------------------------------------
+
+export interface PlotSize {
+  width: number;
+  height: number;
+}
 
 /**
  * d3's centripetal Catmull-Rom spline, with one safeguard: a spline swings
@@ -98,62 +94,17 @@ export function createSpeedCurve(plotSize: PlotSize): CurveFactory {
 }
 
 // ---------------------------------------------------------------------------
-// Selection rules
-// ---------------------------------------------------------------------------
-
-export const isPrimary = (id: SpeedMetricId) =>
-  SPEED_METRICS[id].group === "primary";
-
-/** At most MAX_LINES, no duplicates, and always at least one primary metric. */
-export function normalizeSelection(
-  ids: readonly SpeedMetricId[],
-): SpeedMetricId[] {
-  const unique = [...new Set(ids)];
-  const picked = unique.slice(0, MAX_LINES);
-  if (picked.some(isPrimary)) return picked;
-
-  const primary = unique.find(isPrimary) ?? FALLBACK_PRIMARY;
-  return [...picked.slice(0, MAX_LINES - 1), primary];
-}
-
-export function getToggleState(
-  selection: readonly SpeedMetricId[],
-  id: SpeedMetricId,
-) {
-  const active = selection.includes(id);
-  if (active) {
-    const lastPrimary =
-      isPrimary(id) && selection.filter(isPrimary).length === 1;
-    return { active, disabled: lastPrimary };
-  }
-  return { active, disabled: selection.length >= MAX_LINES };
-}
-
-/** Returns the same array when the change is not allowed. */
-export function toggleSelection(
-  selection: SpeedMetricId[],
-  id: SpeedMetricId,
-): SpeedMetricId[] {
-  const { active, disabled } = getToggleState(selection, id);
-  if (disabled) return selection;
-  return active
-    ? selection.filter((other) => other !== id)
-    : [...selection, id];
-}
-
-// ---------------------------------------------------------------------------
 // Lines
 // ---------------------------------------------------------------------------
 
-export interface PlannedLine {
-  id: SpeedMetricId;
+export interface PlannedLine<K extends SpeedMetricId = SpeedMetricId> {
+  id: K;
   label: string;
   color: string;
   strokeWidth: number;
   strokeDasharray: string | undefined;
   strokeLinecap: "butt" | "round";
   filled: boolean;
-  removable: boolean;
 }
 
 /**
@@ -162,12 +113,10 @@ export interface PlannedLine {
  * ONE cumulative line that gets the gradient: best group, then standard >
  * strict > raw, then whichever comes first.
  */
-export function planLines(selection: readonly SpeedMetricId[]): PlannedLine[] {
-  const ordered = [...selection].sort(
-    (a, b) =>
-      GROUP_RANK[SPEED_METRICS[a].group] - GROUP_RANK[SPEED_METRICS[b].group] ||
-      selection.indexOf(a) - selection.indexOf(b),
-  );
+export function planLines<K extends SpeedMetricId>(
+  visible: readonly K[],
+): PlannedLine<K>[] {
+  const ordered = [...new Set(visible)].slice(0, LINE_COLORS.length);
 
   const fillId = ordered
     .filter((id) => SPEED_METRICS[id].scope === "cumulative")
@@ -190,7 +139,6 @@ export function planLines(selection: readonly SpeedMetricId[]): PlannedLine[] {
       strokeDasharray: stroke.dash,
       strokeLinecap: stroke.cap,
       filled: id === fillId,
-      removable: !getToggleState(selection, id).disabled,
     };
   });
 }
@@ -245,47 +193,24 @@ export function computeValueAxis(maxValue: number, heightPx: number): Axis {
 // The model
 // ---------------------------------------------------------------------------
 
-export interface PickerItem {
-  id: SpeedMetricId;
-  label: string;
-  active: boolean;
-  disabled: boolean;
-  line: PlannedLine | null;
-}
-
-export interface PickerGroup {
-  group: SpeedMetricGroup;
-  label: string;
-  items: PickerItem[];
-}
-
 export interface TooltipModel {
   time: string;
   rows: { id: SpeedMetricId; color: string; value: string }[];
 }
 
-export interface PlotSize {
-  width: number;
-  height: number;
-}
-
-export interface SpeedGraphModel {
+export interface SpeedGraphModel<K extends SpeedMetricId = SpeedMetricId> {
   curve: CurveFactory;
-  lines: PlannedLine[]; // rank order for color
-  drawOrder: PlannedLine[]; // reverse rank, so the first line sits on top
-  fillLine: PlannedLine | null;
-  picker: PickerGroup[];
-  pickerSummary: string;
+  lines: PlannedLine<K>[]; // rank order for color
+  drawOrder: PlannedLine<K>[]; // reverse rank, so the first line sits on top
+  fillLine: PlannedLine<K> | null;
   x: Axis;
   y: Axis;
-  tooltipFor: (point: SpeedPoint) => TooltipModel;
+  tooltipFor: (point: SpeedPoint<K>) => TooltipModel;
 }
 
-const GROUPS = Object.keys(GROUP_RANK) as SpeedMetricGroup[];
-
-function maxValue(
-  series: readonly SpeedPoint[],
-  ids: readonly SpeedMetricId[],
+function maxValue<K extends SpeedMetricId>(
+  series: readonly SpeedPoint<K>[],
+  ids: readonly K[],
 ) {
   let max = 0;
   for (const point of series) {
@@ -296,43 +221,28 @@ function maxValue(
   return max;
 }
 
-interface ModelInput {
-  series: readonly SpeedPoint[];
-  selection: SpeedMetricId[];
+interface ModelInput<K extends SpeedMetricId> {
+  series: readonly SpeedPoint<K>[];
+  visible: readonly K[];
   plotSize: PlotSize;
 }
 
-export function buildSpeedGraphModel({
+export function buildSpeedGraphModel<K extends SpeedMetricId>({
   series,
-  selection,
+  visible,
   plotSize,
-}: ModelInput): SpeedGraphModel {
-  const lines = planLines(selection);
+}: ModelInput<K>): SpeedGraphModel<K> {
+  const lines = planLines(visible);
 
   const plotWidth =
     plotSize.width - Y_AXIS_WIDTH - PLOT_MARGIN.left - PLOT_MARGIN.right;
   const plotHeight = plotSize.height - X_AXIS_HEIGHT - PLOT_MARGIN.top;
-
-  const picker = GROUPS.map((group) => ({
-    group,
-    label: GROUP_LABEL[group],
-    items: SPEED_METRIC_IDS.filter(
-      (id) => SPEED_METRICS[id].group === group,
-    ).map((id) => ({
-      id,
-      label: SPEED_METRICS[id].label,
-      ...getToggleState(selection, id),
-      line: lines.find((line) => line.id === id) ?? null,
-    })),
-  }));
 
   return {
     curve: createSpeedCurve(plotSize),
     lines,
     drawOrder: [...lines].reverse(),
     fillLine: lines.find((line) => line.filled) ?? null,
-    picker,
-    pickerSummary: `metrics ${lines.length}/${MAX_LINES}`,
     x: computeTimeAxis(
       series[0]?.t ?? 0,
       series[series.length - 1]?.t ?? 0,

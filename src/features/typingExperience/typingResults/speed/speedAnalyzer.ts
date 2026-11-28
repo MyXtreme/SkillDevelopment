@@ -10,6 +10,7 @@ import {
 } from "../../typingUtils/wordCounter";
 import {
   DEFAULT_SPEED_METRICS_CONFIG,
+  SPEED_METRIC_IDS,
   SPEED_METRICS,
   type AccuracyMode,
   type SpeedFormula,
@@ -36,13 +37,11 @@ export type SpeedValues<K extends SpeedMetricId = SpeedMetricId> = Record<
 export type SpeedPoint<K extends SpeedMetricId = SpeedMetricId> = {
   t: number;
 } & SpeedValues<K>;
-export interface SpeedAnalysis<
-  T extends ActiveSpeedMetrics = ActiveSpeedMetrics,
-> {
-  visible: T;
+export interface SpeedAnalysis {
+  visible: ActiveSpeedMetrics; // the user's chosen 1-3 metrics: where the graph starts
   windows: SpeedWindows;
-  series: SpeedPoint<T[number]>[]; // for charts
-  summary: SpeedValues<T[number]>; // for results on tab or details
+  series: SpeedPoint[]; // every metric at every sample, for charts
+  summary: SpeedValues; // every metric at the end, for tabs, derived figures and storage
 }
 
 export const ORIGIN_SAMPLE: SpeedSample = {
@@ -57,7 +56,7 @@ export const ORIGIN_SAMPLE: SpeedSample = {
 };
 
 const keystrokeOf = (s: SpeedSample) =>
-  s.textChars + s.backspaces + s.otherKeys;
+  s.typedChars + s.backspaces + s.otherKeys;
 const uncorrectedOf = (s: SpeedSample) => s.textChars - s.correctChars;
 
 function unitsBetween(unit: SpeedUnit, from: SpeedSample, to: SpeedSample) {
@@ -156,33 +155,32 @@ function nearestEarlierSample(
   return useNext ? next : samples[low];
 }
 
-export function analyzeSpeed<
-  const T extends ActiveSpeedMetrics =
-    typeof DEFAULT_SPEED_METRICS_CONFIG.visible,
->(
+// Every metric is always analyzed, whatever is displayed: derived figures and
+// stored metrics need the complete set, and which ones are shown is a UI
+// choice. `visible` is only handed through, for the UI to start from.
+export function analyzeSpeed(
   session: TypingSession,
-  config: SpeedMetricsConfig<T> = DEFAULT_SPEED_METRICS_CONFIG as SpeedMetricsConfig<T>,
-): SpeedAnalysis<T> {
-  type ActiveId = T[number];
-
+  config: SpeedMetricsConfig = DEFAULT_SPEED_METRICS_CONFIG,
+): SpeedAnalysis {
   const samples = toSamples(session);
   const rollingMs = config.windows.rollingWindowSec * 1000;
   const burstMs = config.windows.burstWindowSec * 1000;
-  const best: Partial<SpeedValues<ActiveId>> = {};
-  const series: SpeedPoint<ActiveId>[] = [];
+  const best: Partial<SpeedValues> = {};
+  const series: SpeedPoint[] = [];
 
   for (let i = 1; i < samples.length; i++) {
     const to = samples[i];
-    const values: Partial<SpeedValues<ActiveId>> = {};
+    // Every id is assigned below, so the point is complete when the loop ends.
+    const point = { t: to.elapsedMs / 1000 } as SpeedPoint;
 
-    for (const id of config.visible as readonly ActiveId[]) {
+    for (const id of SPEED_METRIC_IDS) {
       const def: SpeedMetricDef = SPEED_METRICS[id];
       switch (def.scope) {
         case "cumulative":
-          values[id] = speedBetween(def, ORIGIN_SAMPLE, to);
+          point[id] = speedBetween(def, ORIGIN_SAMPLE, to);
           break;
         case "rolling":
-          values[id] = speedBetween(
+          point[id] = speedBetween(
             def,
             nearestEarlierSample(samples, i, to.elapsedMs - rollingMs),
             to,
@@ -196,21 +194,18 @@ export function analyzeSpeed<
           );
           const nextBest = Math.max(best[id] ?? 0, momentary);
           best[id] = nextBest;
-          values[id] = nextBest;
+          point[id] = nextBest;
           break;
         }
       }
     }
-    series.push({
-      t: to.elapsedMs / 1000,
-      ...values,
-    } as SpeedPoint<ActiveId>);
+    series.push(point);
   }
 
-  const summary: Partial<SpeedValues<ActiveId>> = {};
   const last = series[series.length - 1];
-  for (const id of config.visible as readonly ActiveId[])
-    summary[id] = last ? last[id] : 0;
+  const summary = {} as SpeedValues;
+  for (const id of SPEED_METRIC_IDS) summary[id] = last ? last[id] : 0;
+
   return {
     visible: config.visible,
     windows: {
@@ -218,6 +213,6 @@ export function analyzeSpeed<
       burstWindowSec: config.windows.burstWindowSec,
     },
     series,
-    summary: summary as SpeedValues<ActiveId>,
+    summary,
   };
 }

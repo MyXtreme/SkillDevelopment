@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from "react";
-import resultStyles from "./typing-results.module.css";
 import clsx from "clsx";
+import resultStyles from "./typing-results.module.css";
 import { useTypingSessionResults } from "./useTypingResults";
 import { SpeedGraph } from "./speed/graph/speedGraph";
 import { AccuracyMinimap } from "./visuals/accuracyMinimap";
 import { Replay } from "./visuals/replay";
-import { formatWhole, formatSeconds } from "../typingUtils/formatters";
+import { formatToStringIfEmptyFill } from "../typingUtils/formatters";
 
 interface TypingResultsProps {
   onRetry: () => void;
@@ -33,6 +33,7 @@ function HeroTab({
   return (
     <button
       type="button"
+      aria-pressed={isActive}
       className={clsx(resultStyles.heroTab, className, {
         [resultStyles.active]: isActive,
       })}
@@ -55,6 +56,7 @@ function ResultsActions({ onRetry, onNext }: TypingResultsProps) {
     </div>
   );
 }
+
 export default function TypingResults({ onRetry, onNext }: TypingResultsProps) {
   const [activeTab, setActiveTab] = useState<QualityTab>("none");
   const { results, error } = useTypingSessionResults();
@@ -82,20 +84,16 @@ export default function TypingResults({ onRetry, onNext }: TypingResultsProps) {
       >
         <div className={resultStyles.heroRow}>
           <HeroTab tab="speed" activeTab={activeTab} onToggle={toggleTab}>
-            <span className={resultStyles.label}>
-              {results.speed.visible[0].toUpperCase()}
-            </span>
+            <span className={resultStyles.label}>WPM</span>
             <span className={resultStyles.value}>
-              {formatWhole(
-                results.speed.summary[results.speed.visible[0]] ?? 0,
-              )}
+              {formatToStringIfEmptyFill(results.speed.summary.wpm)}
             </span>
           </HeroTab>
 
           <HeroTab tab="accuracy" activeTab={activeTab} onToggle={toggleTab}>
             <span className={resultStyles.label}>ACC</span>
             <span className={resultStyles.value}>
-              {formatWhole(results.accuracy.standard)}
+              {formatToStringIfEmptyFill(results.accuracy.standard)}
             </span>
           </HeroTab>
 
@@ -108,13 +106,13 @@ export default function TypingResults({ onRetry, onNext }: TypingResultsProps) {
             <div className={resultStyles.subMetric}>
               <span className={resultStyles.label}>Consistency</span>
               <span className={resultStyles.subValue}>
-                {0 /* {formatWhole(results.consistency.score)} */}
+                {formatToStringIfEmptyFill(results.consistency.score)}
               </span>
             </div>
             <div className={resultStyles.subMetric}>
               <span className={resultStyles.label}>AFK Time</span>
               <span className={resultStyles.subValue}>
-                {0 /* {formatSeconds(results.engagement.afkMs)} */}
+                {formatToStringIfEmptyFill(results.engagement.afkMs)}
               </span>
             </div>
           </HeroTab>

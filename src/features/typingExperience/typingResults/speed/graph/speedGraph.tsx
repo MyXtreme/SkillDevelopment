@@ -7,7 +7,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { SpeedAnalysis, SpeedPoint } from "../speedAnalyzer";
+import { formatTime } from "../../../typingUtils/formatters";
+import type { SpeedPoint } from "../speedAnalyzer";
 import type { SpeedMetricId } from "../speedMetrics";
 import {
   PLOT_MARGIN,
@@ -20,7 +21,6 @@ import {
 } from "./speedGraphModel";
 import { useSpeedGraph } from "./useSpeedGraph";
 import styles from "./speed-graph.module.css";
-import { formatTime } from "../../../typingUtils/formatters";
 
 const AXIS_TICK = { fill: "var(--color-secondary)", fontSize: 11 };
 const AXIS_LINE = { stroke: "var(--color-secondary)", strokeOpacity: 0.4 };
@@ -64,75 +64,34 @@ export function SpeedTooltip({ tooltip }: { tooltip: TooltipModel }) {
   );
 }
 
-interface SpeedGraphViewProps {
-  series: readonly SpeedPoint[];
-  model: SpeedGraphModel;
+interface SpeedGraphViewProps<K extends SpeedMetricId> {
+  series: readonly SpeedPoint<K>[];
+  model: SpeedGraphModel<K>;
   plotSize: PlotSize;
   plotRef: Ref<HTMLDivElement>;
   gradientId: string;
-  onToggle: (id: SpeedMetricId) => void;
 }
 
 /** Pure rendering: everything it shows was decided in the model. */
-export function SpeedGraphView({
+export function SpeedGraphView<K extends SpeedMetricId>({
   series,
   model,
   plotSize,
   plotRef,
   gradientId,
-  onToggle,
-}: SpeedGraphViewProps) {
+}: SpeedGraphViewProps<K>) {
   return (
     <div className={styles.root}>
       <div className={styles.head}>
         <span className={styles.title}>speed</span>
-
         <div className={styles.legend}>
           {model.lines.map((line) => (
-            <button
-              key={line.id}
-              type="button"
-              className={styles.chip}
-              aria-pressed="true"
-              disabled={!line.removable}
-              onClick={() => onToggle(line.id)}
-            >
+            <span key={line.id} className={styles.legendItem}>
               <LineSample line={line} />
               {line.label}
-            </button>
+            </span>
           ))}
         </div>
-
-        <details className={styles.picker}>
-          <summary className={styles.pickerSummary}>
-            {model.pickerSummary}
-          </summary>
-          <div className={styles.pickerBody}>
-            {model.picker.map((group) => (
-              <div
-                key={group.group}
-                className={styles.pickerGroup}
-                role="group"
-                aria-label={group.label}
-              >
-                <span className={styles.pickerGroupLabel}>{group.label}</span>
-                {group.items.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={styles.chip}
-                    aria-pressed={item.active}
-                    disabled={item.disabled}
-                    onClick={() => onToggle(item.id)}
-                  >
-                    {item.line && <LineSample line={item.line} />}
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            ))}
-          </div>
-        </details>
       </div>
 
       <div ref={plotRef} className={styles.plot}>
@@ -141,7 +100,7 @@ export function SpeedGraphView({
             <AreaChart
               width={plotSize.width}
               height={plotSize.height}
-              data={series as SpeedPoint[]}
+              data={series as SpeedPoint<K>[]}
               margin={PLOT_MARGIN}
             >
               <defs>
@@ -200,7 +159,7 @@ export function SpeedGraphView({
                   active && payload?.length ? (
                     <SpeedTooltip
                       tooltip={model.tooltipFor(
-                        payload[0].payload as SpeedPoint,
+                        payload[0].payload as SpeedPoint<K>,
                       )}
                     />
                   ) : null
@@ -235,12 +194,13 @@ export function SpeedGraphView({
   );
 }
 
-interface SpeedGraphProps {
-  /** `results.speed`: the series to plot and the metrics to start with. */
-  speed: Pick<SpeedAnalysis, "series" | "visible">;
+interface SpeedGraphProps<K extends SpeedMetricId> {
+  speed: { series: readonly SpeedPoint<K>[]; visible: readonly K[] };
 }
 
-export function SpeedGraph({ speed }: SpeedGraphProps) {
+export function SpeedGraph<K extends SpeedMetricId>({
+  speed,
+}: SpeedGraphProps<K>) {
   const graph = useSpeedGraph(speed.series, speed.visible);
   return (
     <SpeedGraphView
@@ -249,7 +209,6 @@ export function SpeedGraph({ speed }: SpeedGraphProps) {
       plotSize={graph.plotSize}
       plotRef={graph.plotRef}
       gradientId={graph.gradientId}
-      onToggle={graph.toggle}
     />
   );
 }

@@ -1,5 +1,5 @@
 export const formatTime = (time: number): string => {
-  const total = Math.min(0, Math.round(time));
+  const total = Math.max(0, Math.round(time));
 
   if (total < 60) return `${total}s`;
 

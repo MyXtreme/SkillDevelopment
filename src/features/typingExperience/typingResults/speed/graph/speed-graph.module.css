@@ -30,96 +30,24 @@
   gap: var(--space-xs);
 }
 
-.chip {
+/* A small box with a small corner, not a pill. */
+.legendItem {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 3px 8px;
   border: 1px solid color-mix(in srgb, var(--color-primary) 18%, transparent);
-  border-radius: 999px;
+  border-radius: var(--corner-sm);
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-secondary);
-  transition:
-    color 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.chip[aria-pressed="true"] {
   color: var(--color-primary);
-  border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
-}
-
-.chip:not(:disabled):hover {
-  color: var(--color-primary);
-}
-
-.chip:disabled {
-  cursor: default;
-}
-
-.chip:disabled[aria-pressed="false"] {
-  opacity: 0.4;
-}
-
-.chip:focus-visible,
-.pickerSummary:focus-visible {
-  outline: 1px solid var(--color-primary);
-  outline-offset: 2px;
 }
 
 .sample {
   width: 22px;
   height: 6px;
   flex: 0 0 auto;
-}
-
-.picker {
-  position: relative;
-  margin-left: auto;
-}
-
-.pickerSummary {
-  cursor: pointer;
-  list-style: none;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-secondary);
-}
-
-.pickerSummary::-webkit-details-marker {
-  display: none;
-}
-
-.pickerBody {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 2;
-  display: grid;
-  gap: var(--space-sm);
-  min-width: 18rem;
-  padding: var(--space-sm);
-  border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
-  border-radius: var(--corner-md);
-  background: var(--color-bg);
-}
-
-.pickerGroup {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
-.pickerGroupLabel {
-  flex: 0 0 100%;
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-secondary);
 }
 
 .plot {
