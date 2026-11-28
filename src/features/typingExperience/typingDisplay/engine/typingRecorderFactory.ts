@@ -9,6 +9,7 @@ import {
   type KeyStroke,
   type TypingSessionSummary,
   type KeyAction,
+  type TypingCounters,
 } from "../../context/TypingContext";
 import {
   DEFAULT_TYPING_SESSION,
@@ -152,6 +153,15 @@ export function classifyKeystroke(
   };
 }
 
+const creatCounters = (): TypingCounters => ({
+  typedChars: 0,
+  errorChars: 0,
+  backspaces: 0,
+  otherKeys: 0,
+  textChars: 0,
+  correctChars: 0,
+});
+
 export function createTypingSessionRecorder(
   sessionConfig: TypingConfiguration | null,
 ) {
@@ -167,7 +177,7 @@ export function createTypingSessionRecorder(
   let recording = false;
 
   let streakState = initialStreakState();
-  let summary = createSummary();
+  let counters = creatCounters();
 
   let sessionHeader: TypingSessionHeader = { ...DEFAULT_TYPING_SESSION.header };
   if (sessionConfig) sessionHeader.configuration = sessionConfig;
@@ -185,7 +195,7 @@ export function createTypingSessionRecorder(
     startWallTime = Date.now();
     recording = true;
     streakState = initialStreakState();
-    summary = createSummary();
+    counters = creatCounters();
 
     timeLine = [];
     mistakeEvent = [];
@@ -215,15 +225,16 @@ export function createTypingSessionRecorder(
       timeStamp: Date.now(),
       elapsedTimeMs: Math.round(totalElapsedTimeMs),
       deltaTimeMs,
-      correctChars: summary.net.correctChars,
-      totalChars: summary.net.totalChars,
-      keyPresses: summary.gross.totalKeyPresses,
+      ...counters,
     };
     timeLine.push(timeLineSnapshot);
 
     return timeLineSnapshot;
   };
 
+  const countOtherKey = () => {
+    if (recording) counters.otherKeys++;
+  };
   const capture = (
     key: string,
     expectedChar: string | null,
@@ -238,7 +249,7 @@ export function createTypingSessionRecorder(
     const action: KeyAction = key === "Backspace" ? "delete" : "insert";
 
     if (action === "delete") {
-      summary.gross.totalBackspaces++;
+      counters.backspaces++;
       keyEvent.push({
         timestamp: now,
         elapsedMs,
@@ -250,8 +261,8 @@ export function createTypingSessionRecorder(
 
       const wasCorrect = typedCorrectness.pop();
       if (wasCorrect !== undefined) {
-        wasCorrect ? summary.net.correctChars-- : summary.net.incorrectChars--;
-        summary.net.totalChars--;
+        counters.typedChars--;
+        if (wasCorrect) counters.correctChars--;
       }
       streakState = initialStreakState();
       return false;
@@ -265,8 +276,9 @@ export function createTypingSessionRecorder(
     streakState = nextState;
 
     const isCorrect = type === null;
-    summary.gross.totalKeyPresses++;
+    counters.typedChars++;
     if (!isCorrect) {
+      counters.errorChars++;
       mistakeEvent.push({
         elapsedMs,
         index: cursorIndex,
@@ -279,8 +291,8 @@ export function createTypingSessionRecorder(
     if (shouldBlock) return true;
 
     typedCorrectness.push(isCorrect);
-    isCorrect ? summary.net.correctChars++ : summary.net.incorrectChars++;
-    summary.net.totalChars++;
+    counters.textChars++;
+    if (isCorrect) counters.correctChars++;
 
     keyEvent.push({
       timestamp: now,
@@ -316,6 +328,19 @@ export function createTypingSessionRecorder(
       endTimestamp: endWallTime,
       reason,
     };
+
+    const summary: TypingSessionSummary = {
+      net: {
+        totalChars: counters.textChars,
+        correctChars: counters.correctChars,
+        incorrectChars: counters.textChars - counters.correctChars,
+      },
+      gross: {
+        totalKeyPresses: counters.typedChars,
+        totalBackspaces: counters.backspaces,
+      },
+    };
+
     session = {
       header: sessionHeader,
       body: {
@@ -341,6 +366,7 @@ export function createTypingSessionRecorder(
     start,
     getElapsedMs,
     tick,
+    countOtherKey,
     capture,
     stop,
   };

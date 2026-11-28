@@ -11,6 +11,17 @@ import {
 } from "../typingDefaults";
 import type { PauseSegment } from "../typingDisplay/engine/typingObserverFactory";
 
+import {
+  DEFAULT_SPEED_METRICS_CONFIG,
+  type SpeedMetricsConfig,
+} from "../typingResults/speed/speedMetrics";
+export interface ResultsConfiguration {
+  speed: SpeedMetricsConfig;
+}
+export const DEFAULT_RESULTS_CONFIGURATION: ResultsConfiguration = {
+  speed: DEFAULT_SPEED_METRICS_CONFIG,
+};
+
 export type TypingActivity = "measure" | "practice" | "compete" | "explore";
 export type TypingStatus = "idle" | "running" | "finished";
 export type TypingEngagement = "active" | "passive";
@@ -35,13 +46,20 @@ export interface Metrics {
   accuracy: number;
   raw: number;
 }
-export interface TimeLineSnapshot {
+
+export interface TypingCounters {
+  typedChars: number; // all keys pressed, mistakes included. gross
+  errorChars: number; // errors even if they corrected. gross
+  backspaces: number;
+  otherKeys: number; // modifier or any other key
+  textChars: number; // on cursor index text. net
+  correctChars: number; // current correct. net
+}
+
+export interface TimeLineSnapshot extends TypingCounters {
   timeStamp: number;
   elapsedTimeMs: number;
   deltaTimeMs: number;
-  correctChars: number;
-  totalChars: number;
-  keyPresses: number;
 }
 export type MistakeType =
   | "incorrect"
@@ -110,6 +128,7 @@ type TypingState = {
   status: TypingStatus;
   engagement: TypingEngagement;
   config: TypingConfiguration;
+  resultConfig: ResultsConfiguration;
   session: TypingSession;
 };
 
@@ -118,6 +137,7 @@ type TypingAction = {
   setStatus: (status: TypingStatus) => void;
   setEngagement: (engagement: TypingEngagement) => void;
   setConfig: (config: TypingConfiguration) => void;
+  setResultConfig: (resultConfig: ResultsConfiguration) => void;
   setSession: (session: TypingSession) => void;
 };
 
@@ -134,6 +154,7 @@ export function TypingProvider({ children }: { children: ReactNode }) {
     status: "idle",
     engagement: "passive",
     config: DEFAULT_TYPING_CONFIG,
+    resultConfig: DEFAULT_RESULTS_CONFIGURATION,
     session: DEFAULT_TYPING_SESSION,
   });
 
@@ -152,6 +173,8 @@ export function TypingProvider({ children }: { children: ReactNode }) {
           prev.engagement === engagement ? prev : { ...prev, engagement },
         ),
       setConfig: (config) => setTypingState((prev) => ({ ...prev, config })),
+      setResultConfig: (resultConfig) =>
+        setTypingState((prev) => ({ ...prev, resultConfig })),
       setSession: (session) => setTypingState((prev) => ({ ...prev, session })),
     }),
     [],

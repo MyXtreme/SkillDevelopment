@@ -1,6 +1,8 @@
+import type { CharStatus } from "../typingResults/accuracy/accuracyMapAnalyzer";
+
 interface TokenConfig {
   char: string;
-  classNameKey: "idleChar" | "correctChar" | "incorrectChar";
+  classNameKey: CharStatus;
   isCaretBefore: boolean;
 }
 
