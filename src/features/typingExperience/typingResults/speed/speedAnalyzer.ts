@@ -57,7 +57,7 @@ export const ORIGIN_SAMPLE: SpeedSample = {
 
 const keystrokeOf = (s: SpeedSample) =>
   s.typedChars + s.backspaces + s.otherKeys;
-const uncorrectedOf = (s: SpeedSample) => s.textChars - s.correctChars;
+const uncorrectedOf = (s: SpeedSample) => s.typedChars - s.correctChars;
 
 function unitsBetween(unit: SpeedUnit, from: SpeedSample, to: SpeedSample) {
   switch (unit) {
