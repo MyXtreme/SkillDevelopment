@@ -74,7 +74,8 @@ export default function TypingResults({ onRetry, onNext }: TypingResultsProps) {
       </div>
     );
   }
-
+  console.log(results.accuracy.standard);
+  console.log(results.accuracy.strict);
   return (
     <div className={resultStyles.resultsArea}>
       <div
