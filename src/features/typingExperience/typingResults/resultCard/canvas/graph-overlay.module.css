@@ -1,0 +1,68 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cursor {
+  position: absolute;
+  width: 0;
+  border-left: 1px dashed var(--color-accent);
+  transform: translateX(-0.5px);
+}
+
+/* Active point: a small square with a surface ring, not a circle. */
+.marker {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px var(--color-bg);
+}
+
+/* Error lane: sits on the x-axis line; ticks grow upward. */
+.lane {
+  position: absolute;
+  height: 24px;
+}
+
+.hit {
+  position: absolute;
+  bottom: 0;
+  height: 24px;
+  pointer-events: auto;
+  cursor: help;
+}
+
+.tick {
+  position: absolute;
+  bottom: 1px;
+  width: 2px;
+  border-radius: 1px 1px 0 0;
+}
+
+.hitActive .tick,
+.hit:hover .tick {
+  width: 4px;
+  margin-left: -1px;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  gap: 6px;
+}
+
+.keyboardMistakes {
+  display: grid;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tick {
+    transition:
+      width 120ms var(--rc-ease),
+      margin 120ms var(--rc-ease);
+  }
+}

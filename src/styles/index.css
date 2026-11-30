@@ -44,6 +44,27 @@
 
   --color-incorrect: #e63946;
   --color-correct: #588157;
+
+  /* Result card data palette. Data marks only, never text.
+     Validated (colorblind + normal vision) against the iron gall surface;
+     a new theme re-validates and overrides these. */
+  --mistake-incorrect: #a3213a;
+  --mistake-double-tap: #00949c;
+  --mistake-miss: #b88600;
+  --mistake-repeated: #6f47c2;
+
+  --rhythm-steady: var(--color-accent);
+  --rhythm-acceleration: var(--color-accent);
+  --rhythm-slowdown: var(--color-secondary);
+  --rhythm-erratic: var(--color-primary);
+  --rhythm-pause: color-mix(in srgb, var(--color-secondary) 40%, transparent);
+  --rhythm-afk: var(--color-secondary);
+
+  /* Result card structure */
+  --rc-hairline: color-mix(in srgb, var(--color-secondary) 35%, transparent);
+  --rc-control-border: color-mix(in srgb, var(--color-primary) 28%, transparent);
+  --rc-radius: 6px;
+  --rc-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 *,
@@ -151,4 +172,17 @@ input[type="reset"] {
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
+}
+
+/* Narrow screens: the fixed 120px gutters leave no room for content. */
+@media (max-width: 1023px) {
+  :root {
+    --section-padding: 48px;
+  }
+}
+
+@media (max-width: 719px) {
+  :root {
+    --section-padding: 16px;
+  }
 }

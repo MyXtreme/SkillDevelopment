@@ -1,0 +1,188 @@
+.root {
+  position: relative;
+  display: grid;
+  gap: var(--space-xs);
+}
+
+/* The whole bar is one control; no box around it, it sits on the surface. */
+.button {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 2px 0;
+  text-align: left;
+  color: var(--color-primary);
+}
+
+.button:hover {
+  color: var(--color-primary);
+}
+
+.button:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.title {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-secondary);
+}
+
+.hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--color-secondary);
+  white-space: nowrap;
+}
+
+.hint svg {
+  width: 11px;
+  height: 9px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.button:hover .hint {
+  color: var(--color-accent);
+}
+
+.track {
+  position: relative;
+  display: flex;
+  height: 14px;
+  margin-inline: -1px;
+}
+
+/* Each slot owns a 1px surface gap on both sides: 2px between fills. */
+.segment {
+  position: relative;
+  flex: 0 1 0;
+  min-width: 0;
+  height: 100%;
+}
+
+.fill {
+  position: absolute;
+  inset: 0 1px;
+  border-radius: 2px;
+}
+
+.dimmed .fill {
+  opacity: 0.35;
+}
+
+.empty {
+  position: absolute;
+  inset: 0 1px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--rc-hairline);
+  border-radius: 2px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--color-secondary);
+}
+
+.tip {
+  position: absolute;
+  top: 40px;
+  z-index: 4;
+  display: grid;
+  gap: 2px;
+  transform: translateX(-50%);
+  padding: 6px 8px;
+  border: 1px solid var(--rc-control-border);
+  border-radius: var(--rc-radius);
+  background: var(--color-bg);
+  box-shadow: 0 6px 18px
+    color-mix(in srgb, var(--color-primary) 14%, transparent);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tipLabel {
+  color: var(--color-secondary);
+}
+
+.legend {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11px;
+}
+
+.legendRow {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  cursor: default;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.legendLabel {
+  color: var(--color-primary);
+}
+
+.legendValue {
+  color: var(--color-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .segment {
+    transition: flex-grow 360ms var(--rc-ease);
+  }
+
+  .fill {
+    animation: fade 300ms var(--rc-ease);
+    transition: opacity 160ms var(--rc-ease);
+  }
+
+  .title,
+  .legendRow {
+    animation: fade 300ms var(--rc-ease);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Mid widths: the legend lives in the tooltip, the hint is just the icon. */
+@media (min-width: 720px) and (max-width: 1023px) {
+  .legend,
+  .hintText {
+    display: none;
+  }
+}

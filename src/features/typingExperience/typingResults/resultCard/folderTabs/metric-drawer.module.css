@@ -1,0 +1,96 @@
+/* Folds open under the tab row: 0fr → 1fr animates to the content height. */
+.drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  border-bottom: 1px solid transparent;
+}
+
+.drawer[data-open="true"] {
+  grid-template-rows: 1fr;
+  border-bottom-color: var(--rc-hairline);
+}
+
+.clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Cells carry their divider on the left, shifted 1px out of their box;
+   the list clips it, so the first cell of every wrapped row has none. */
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  margin: var(--space-sm) var(--space-md);
+  overflow: hidden;
+}
+
+.stat {
+  flex: 1 0 auto;
+  min-width: 104px;
+  margin-left: -1px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-xxs) var(--space-md);
+  border-left: 1px solid var(--rc-hairline);
+}
+
+.statLabel {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-secondary);
+  white-space: nowrap;
+}
+
+.statValue {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drawer {
+    transition:
+      grid-template-rows 240ms var(--rc-ease),
+      border-color 240ms var(--rc-ease);
+  }
+
+  .drawer[data-open="true"] .stats {
+    animation: settle 280ms var(--rc-ease);
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Narrow: two per row, rows split by horizontal hairlines. */
+@media (max-width: 719px) {
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: var(--space-xs) var(--space-sm);
+  }
+
+  .stat {
+    min-width: 0;
+    margin-top: -1px;
+    padding: var(--space-xs) var(--space-sm);
+    border-top: 1px solid var(--rc-hairline);
+  }
+
+  .statLabel {
+    white-space: normal;
+  }
+}

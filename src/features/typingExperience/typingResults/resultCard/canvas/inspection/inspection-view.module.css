@@ -1,0 +1,230 @@
+.root {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+  min-height: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 26px;
+}
+
+.title {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-secondary);
+}
+
+.key {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--color-secondary);
+}
+
+.keyUncorrected,
+.keyCorrected {
+  margin-left: 6px;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--color-primary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.keyCorrected {
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--color-primary) 55%, transparent);
+}
+
+/* Outlined corner control. */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  height: 26px;
+  padding: 0 10px 0 8px;
+  border: 1px solid var(--rc-control-border);
+  border-radius: var(--rc-radius);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+.back svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.back:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.back:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.passageWrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+/* Same surface as the card; the minimap is the scrollbar on wide screens. */
+.scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rc-control-border) transparent;
+  outline: none;
+}
+
+.text {
+  position: relative;
+  font-size: 1.5rem;
+  line-height: 2.25rem;
+  padding-bottom: var(--space-sm);
+  color: var(--color-primary);
+}
+
+.word {
+  display: inline-block;
+  white-space: pre;
+  border-radius: 2px;
+}
+
+.correct {
+  color: var(--color-primary);
+}
+
+.untyped {
+  color: color-mix(in srgb, var(--color-secondary) 55%, transparent);
+}
+
+/* Mistakes: ink text, data-colored underline whose style names the type. */
+.marked {
+  text-decoration-line: underline;
+  text-decoration-color: var(--c);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 6px;
+  outline: none;
+  cursor: help;
+}
+
+.uncorrected {
+  text-decoration-thickness: 2px;
+  font-weight: 600;
+}
+
+.corrected {
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--c) 60%, transparent);
+}
+
+.uSolid {
+  text-decoration-style: solid;
+}
+.uDotted {
+  text-decoration-style: dotted;
+}
+.uDashed {
+  text-decoration-style: dashed;
+}
+.uDouble {
+  text-decoration-style: double;
+}
+.uWavy {
+  text-decoration-style: wavy;
+}
+
+.marked:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 1px;
+  border-radius: 2px;
+}
+
+/* Replay caret: an accent bar before the character. */
+.caret {
+  position: relative;
+}
+
+.caret::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 20%;
+  bottom: 20%;
+  width: 2px;
+  background: var(--color-accent);
+}
+
+/* Where a minimap click landed. */
+.pulse {
+  box-shadow: inset 0 -2px 0 var(--color-accent);
+}
+
+.tip {
+  position: absolute;
+  z-index: 4;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+
+.tip[data-below="true"] {
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pulse {
+    animation: pulse 900ms var(--rc-ease);
+  }
+
+  .caret::before {
+    animation: blink 1s step-end infinite;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  60% {
+    box-shadow: inset 0 -2px 0 var(--color-accent);
+  }
+  100% {
+    box-shadow: inset 0 -2px 0 transparent;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 719px) {
+  .text {
+    font-size: 1.15rem;
+    line-height: 1.85rem;
+  }
+
+  .key {
+    display: none;
+  }
+}

@@ -9,6 +9,11 @@ import {
 
 import { clamp } from "../../../../../shared/utils";
 import {
+  MISTAKE_META,
+  type FillTexture,
+} from "../../accuracy/mistakeMeta";
+import type { TimelineSlice } from "../../timeline/timelineIndex";
+import {
   formatTime,
   formatToStringIfEmptyFill,
 } from "../../../typingUtils/formatters";
@@ -38,6 +43,7 @@ const ACCURACY_RANK: Record<AccuracyMode, number> = {
   strict: 1,
   raw: 2,
 };
+/** Color follows the legend slot, so swapping a slot's metric keeps its color. */
 const LINE_COLORS = [
   "var(--color-accent)",
   "var(--color-primary)",
@@ -195,11 +201,38 @@ export function computeValueAxis(maxValue: number, heightPx: number): Axis {
 
 export interface TooltipModel {
   time: string;
-  rows: { id: SpeedMetricId; color: string; value: string }[];
+  rows: { id: SpeedMetricId; label: string; color: string; value: string }[];
 }
+
+export interface PlotArea {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number; // the x-axis line
+}
+
+/** A mark in the error lane: one per slice that had mistakes. */
+export interface ErrorTick {
+  sliceIndex: number;
+  x: number;
+  height: number;
+  colorVar: string;
+  texture: FillTexture;
+  hitLeft: number;
+  hitWidth: number;
+}
+
+const MAX_TICK_PX = 14;
+const MIN_HIT_PX = 10;
 
 export interface SpeedGraphModel<K extends SpeedMetricId = SpeedMetricId> {
   curve: CurveFactory;
+  plot: PlotArea;
+  xToPx: (t: number) => number;
+  yToPx: (value: number) => number;
+  /** Nearest point to a horizontal pixel position, -1 without points. */
+  indexAtPx: (px: number) => number;
+  errorTicks: ErrorTick[];
   lines: PlannedLine<K>[]; // rank order for color
   drawOrder: PlannedLine<K>[]; // reverse rank, so the first line sits on top
   fillLine: PlannedLine<K> | null;
@@ -225,12 +258,27 @@ interface ModelInput<K extends SpeedMetricId> {
   series: readonly SpeedPoint<K>[];
   visible: readonly K[];
   plotSize: PlotSize;
+  slices?: readonly TimelineSlice[];
+}
+
+function nearestIndex(series: readonly { t: number }[], t: number): number {
+  if (series.length === 0) return -1;
+  let low = 0;
+  let high = series.length - 1;
+  while (low < high) {
+    const mid = (low + high) >>> 1;
+    if (series[mid].t < t) low = mid + 1;
+    else high = mid;
+  }
+  if (low > 0 && t - series[low - 1].t < series[low].t - t) return low - 1;
+  return low;
 }
 
 export function buildSpeedGraphModel<K extends SpeedMetricId>({
   series,
   visible,
   plotSize,
+  slices = [],
 }: ModelInput<K>): SpeedGraphModel<K> {
   const lines = planLines(visible);
 
@@ -238,27 +286,73 @@ export function buildSpeedGraphModel<K extends SpeedMetricId>({
     plotSize.width - Y_AXIS_WIDTH - PLOT_MARGIN.left - PLOT_MARGIN.right;
   const plotHeight = plotSize.height - X_AXIS_HEIGHT - PLOT_MARGIN.top;
 
+  const x = computeTimeAxis(
+    series[0]?.t ?? 0,
+    series[series.length - 1]?.t ?? 0,
+    plotWidth,
+  );
+  const y = computeValueAxis(
+    maxValue(
+      series,
+      lines.map((line) => line.id),
+    ),
+    plotHeight,
+  );
+
+  const plot: PlotArea = {
+    left: PLOT_MARGIN.left + Y_AXIS_WIDTH,
+    right: plotSize.width - PLOT_MARGIN.right,
+    top: PLOT_MARGIN.top,
+    bottom: plotSize.height - X_AXIS_HEIGHT - PLOT_MARGIN.bottom,
+  };
+  const xSpan = x.domain[1] - x.domain[0] || 1;
+  const ySpan = y.domain[1] - y.domain[0] || 1;
+  const xToPx = (t: number) =>
+    plot.left + ((t - x.domain[0]) / xSpan) * (plot.right - plot.left);
+  const yToPx = (value: number) =>
+    plot.bottom - ((value - y.domain[0]) / ySpan) * (plot.bottom - plot.top);
+  const pxToT = (px: number) =>
+    x.domain[0] + ((px - plot.left) / (plot.right - plot.left || 1)) * xSpan;
+
+  const errorTicks: ErrorTick[] = [];
+  slices.forEach((slice, sliceIndex) => {
+    const point = series[slice.pointIndex];
+    if (!slice.dominant || slice.units === 0 || !point) return;
+    const meta = MISTAKE_META[slice.dominant];
+    const tickX = xToPx(point.t);
+    const prevX =
+      sliceIndex > 0 && series[slice.pointIndex - 1]
+        ? xToPx(series[slice.pointIndex - 1].t)
+        : plot.left;
+    const hitWidth = Math.max(MIN_HIT_PX, tickX - prevX);
+    errorTicks.push({
+      sliceIndex,
+      x: tickX,
+      height: Math.min(MAX_TICK_PX, 4 + 4 * Math.log2(1 + slice.units)),
+      colorVar: meta.colorVar,
+      texture: meta.texture,
+      hitLeft: tickX - hitWidth / 2,
+      hitWidth,
+    });
+  });
+
   return {
     curve: createSpeedCurve(plotSize),
+    plot,
+    xToPx,
+    yToPx,
+    indexAtPx: (px) => nearestIndex(series, pxToT(px)),
+    errorTicks,
     lines,
     drawOrder: [...lines].reverse(),
     fillLine: lines.find((line) => line.filled) ?? null,
-    x: computeTimeAxis(
-      series[0]?.t ?? 0,
-      series[series.length - 1]?.t ?? 0,
-      plotWidth,
-    ),
-    y: computeValueAxis(
-      maxValue(
-        series,
-        lines.map((line) => line.id),
-      ),
-      plotHeight,
-    ),
+    x,
+    y,
     tooltipFor: (point) => ({
       time: formatTime(point.t),
       rows: lines.map((line) => ({
         id: line.id,
+        label: line.label,
         color: line.color,
         value: formatToStringIfEmptyFill(point[line.id]),
       })),

@@ -1,0 +1,38 @@
+/* One surface: no background of its own, no border until a tab is pulled. */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  min-height: 520px;
+  margin-inline: auto;
+  color: var(--color-primary);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  flex: 1;
+  min-height: 320px;
+}
+
+@media (min-width: 720px) and (max-width: 1023px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr) 160px;
+  }
+}
+
+@media (max-width: 719px) {
+  /* Sized by its content; the results area scrolls. */
+  .card {
+    flex: 0 0 auto;
+    min-height: 0;
+  }
+
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(320px, auto);
+  }
+}

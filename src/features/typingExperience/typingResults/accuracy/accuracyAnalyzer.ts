@@ -8,6 +8,11 @@ import {
   accuracyBetween,
   toSamples,
 } from "../speed/speedAnalyzer";
+import {
+  buildMistakeBreakdown,
+  detectTranspositions,
+  type MistakeBreakdown,
+} from "./mistakeBreakdown";
 
 export type CharStatus = "correct" | "incorrect" | "idleChar";
 
@@ -30,13 +35,18 @@ export interface AccuracyAnalysis {
     byType: Partial<Record<MistakeType, number>>;
   };
 
+  /** Every mistake in time order, with transpositions recognised. */
+  mistakes: Mistake[];
+  breakdown: MistakeBreakdown;
+
   characterStates: CharState[];
   /** Tests that end on the text show what was never reached. */
   showUntypedCharacters: boolean;
 }
 
 export function analyzeAccuracy(session: TypingSession): AccuracyAnalysis {
-  const { text, typed, mistakeEvent } = session.body;
+  const { text, typed } = session.body;
+  const mistakeEvent = detectTranspositions(session.body.mistakeEvent);
   const samples = toSamples(session);
   const final = samples[samples.length - 1];
 
@@ -55,6 +65,8 @@ export function analyzeAccuracy(session: TypingSession): AccuracyAnalysis {
       uncorrected,
       byType,
     },
+    mistakes: mistakeEvent,
+    breakdown: buildMistakeBreakdown(mistakeEvent),
     characterStates: text ? describeCharacters(text, typed, mistakeEvent) : [],
     showUntypedCharacters:
       session.header.configuration.completeOn === "textEnd",

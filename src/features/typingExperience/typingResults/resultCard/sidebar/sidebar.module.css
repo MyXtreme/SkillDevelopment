@@ -1,0 +1,42 @@
+/* Same surface as the card; a hairline on its left is the only separation. */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-md) var(--space-md) var(--space-md) var(--space-md);
+  border-left: 1px solid var(--rc-hairline);
+}
+
+.mapHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--rc-hairline);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-secondary);
+}
+
+/* Narrow: the bar goes above the canvas, the minimap is dropped. */
+@media (max-width: 719px) {
+  .sidebar {
+    order: -1;
+    padding: var(--space-sm);
+    border-left: 0;
+    border-bottom: 1px solid var(--rc-hairline);
+  }
+
+  .mapHead {
+    display: none;
+  }
+}
+
+@media (min-width: 720px) and (max-width: 1023px) {
+  .mapHint {
+    display: none;
+  }
+}
