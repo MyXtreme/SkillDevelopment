@@ -1,0 +1,110 @@
+.tooltip {
+  display: grid;
+  gap: 6px;
+  min-width: 180px;
+  max-width: 260px;
+  padding: 8px 10px;
+  border: 1px solid var(--rc-control-border);
+  border-radius: var(--rc-radius);
+  background: var(--color-bg);
+  box-shadow: 0 6px 18px
+    color-mix(in srgb, var(--color-primary) 14%, transparent);
+  color: var(--color-primary);
+  font-size: 11px;
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  color: var(--color-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.final {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto auto auto;
+  align-items: center;
+  justify-content: start;
+  gap: 4px 8px;
+  padding-bottom: 8px;
+}
+
+/* Short rounded divider under the final-state row. */
+.final::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 40%;
+  height: var(--rc-divider-weight);
+  border-radius: var(--rc-divider-radius);
+  background: var(--rc-divider);
+}
+
+.diffLabel {
+  color: var(--color-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 10px;
+}
+
+.rows {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--c);
+}
+
+.type {
+  white-space: nowrap;
+}
+
+.count {
+  color: var(--color-secondary);
+}
+
+.diff {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.arrow {
+  color: var(--color-secondary);
+}
+
+/* A single character, outlined like a key cap. */
+.char {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  border: 1px solid var(--rc-control-border);
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 600;
+}
+
+.more {
+  color: var(--color-secondary);
+}

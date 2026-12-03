@@ -1,0 +1,66 @@
+.minimap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+}
+
+.minimap[data-mode="inspect"] {
+  cursor: grab;
+}
+
+.minimap[data-mode="inspect"]:active {
+  cursor: grabbing;
+}
+
+.minimap:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.svg {
+  display: block;
+  overflow: visible;
+}
+
+.range {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1;
+}
+
+.viewport {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .strip {
+    transition: opacity 160ms var(--rc-ease);
+  }
+
+  .viewport {
+    transition:
+      y 120ms var(--rc-ease),
+      height 120ms var(--rc-ease);
+  }
+}
+
+@media (forced-colors: active) {
+  .range,
+  .viewport {
+    stroke: Highlight;
+  }
+}
+
+/* Narrow screens: no room for a side map; the passage scrolls itself. */
+@media (max-width: 719px) {
+  .minimap {
+    display: none;
+  }
+}

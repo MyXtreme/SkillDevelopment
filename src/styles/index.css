@@ -29,21 +29,61 @@
   --corner-sm: 4px;
 
   /* Theme template: 
-    --color-bg: value;
+    --color-bg: value;              <- colour that fills most area of page
     --color-primary: value;         <- main colour for text or element
     --color-secondary: value;       <- main colours for secondary or muted elements
     --color-accent: value;          <- high contrast colour
   
   */
   /*Iron gall ink theme*/
-  --color-bg: #e0c9a6;
-  --color-primary: #3e353b;
-  --color-secondary: #766b72;
-  --color-accent: #355c7d;
+  --color-bg: #e3cfae;
+  --color-primary: #3a3236;
+  --color-secondary: #73676a;
+  --color-accent: #33597a;
   /*-------------------*/
 
   --color-incorrect: #e63946;
   --color-correct: #588157;
+
+  /* Result card data palette. Data marks only, never text, solid fills only.
+     Deliberately decoupled from the theme inks above: do not dull these to
+     match the surface, and do not retune the surface to match them.
+     Validated (colorblind + normal vision, contrast >= 3:1) against
+     --color-bg; a new theme re-validates and overrides these. */
+  --data-crimson: #b3263f;
+  --data-blue: #2a62c8;
+  --data-green: #3f7d1c;
+  --data-violet: #7340c8;
+  --data-amber: #9c6b00;
+  --data-magenta: #c2367f;
+
+  /* Slot order matches MISTAKE_TYPES_IN_ORDER / RHYTHM_TYPES_IN_ORDER, so
+     neighbours in the stacked bar are the validated adjacent pairs. */
+  --mistake-incorrect: var(--data-crimson);
+  --mistake-transposed: var(--data-blue);
+  --mistake-miss: var(--data-green);
+  --mistake-double-tap: var(--data-violet);
+  --mistake-repeated: var(--data-amber);
+  --mistake-spam: var(--data-magenta);
+
+  --rhythm-steady: var(--data-blue);
+  --rhythm-acceleration: var(--data-green);
+  --rhythm-slowdown: var(--data-violet);
+  --rhythm-erratic: var(--data-crimson);
+  --rhythm-pause: var(--data-amber);
+  --rhythm-afk: var(--data-magenta);
+
+  /* Result card structure. Dividers are short, 2px, with rounded ends. */
+  --rc-divider: color-mix(in srgb, var(--color-secondary) 32%, transparent);
+  --rc-divider-weight: 2px;
+  --rc-divider-radius: 2px;
+  --rc-control-border: color-mix(
+    in srgb,
+    var(--color-primary) 28%,
+    transparent
+  );
+  --rc-radius: 6px;
+  --rc-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 *,
@@ -151,4 +191,17 @@ input[type="reset"] {
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
+}
+
+/* Narrow screens: the fixed 120px gutters leave no room for content. */
+@media (max-width: 1023px) {
+  :root {
+    --section-padding: 48px;
+  }
+}
+
+@media (max-width: 719px) {
+  :root {
+    --section-padding: 16px;
+  }
 }

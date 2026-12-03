@@ -1,0 +1,197 @@
+.root {
+  position: relative;
+}
+
+/* The whole bar is one control: the track plus a swap icon, no label. */
+.button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-xs);
+  width: 100%;
+  padding: 4px 0;
+  color: var(--color-secondary);
+}
+
+/* The global button:hover accent applies to the icon only. */
+.button:hover {
+  color: var(--color-secondary);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+/* Rounded outer ends; segments are clipped to them. */
+.track {
+  position: relative;
+  display: flex;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.trackEmpty {
+  background: var(--rc-divider);
+}
+
+.segment {
+  position: relative;
+  flex: 0 1 0;
+  min-width: 0;
+  height: 100%;
+}
+
+/* A crisp 1px surface gap before every segment but the first. */
+.fill {
+  position: absolute;
+  inset: 0 0 0 1px;
+  background: var(--c);
+}
+
+.fillFirst {
+  left: 0;
+}
+
+.dimmed .fill {
+  opacity: 0.3;
+}
+
+/* Bidirectional swap cue: two opposite arrows. */
+.swap {
+  width: 14px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.7;
+}
+
+.button:hover .swap,
+.button:focus-visible .swap {
+  color: var(--color-accent);
+  opacity: 1;
+}
+
+.button[data-mode="inspect"] .swap {
+  transform: scaleX(-1);
+}
+
+/* Legend tooltip, under the bar, over the minimap. */
+.tip {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 4;
+  display: grid;
+  gap: 6px;
+  min-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--rc-control-border);
+  border-radius: var(--rc-radius);
+  background: var(--color-bg);
+  box-shadow: 0 6px 18px
+    color-mix(in srgb, var(--color-primary) 14%, transparent);
+  color: var(--color-primary);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tipTitle {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-secondary);
+}
+
+.tipEmpty {
+  color: var(--color-secondary);
+}
+
+.rows {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--c);
+}
+
+.label {
+  color: var(--color-primary);
+}
+
+.value {
+  color: var(--color-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.rowActive .label,
+.rowActive .value {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.rowMuted {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .segment {
+    transition: flex-grow 360ms var(--rc-ease);
+  }
+
+  .fill {
+    animation: fade 300ms var(--rc-ease);
+    transition: opacity 160ms var(--rc-ease);
+  }
+
+  .swap {
+    transition:
+      transform 240ms var(--rc-ease),
+      opacity 160ms var(--rc-ease),
+      color 160ms var(--rc-ease);
+  }
+
+  .tip {
+    animation: fade 140ms var(--rc-ease);
+  }
+
+  .row {
+    transition: opacity 120ms var(--rc-ease);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (forced-colors: active) {
+  .fill,
+  .swatch {
+    forced-color-adjust: none;
+  }
+}

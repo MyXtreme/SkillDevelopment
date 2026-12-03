@@ -21,6 +21,12 @@ import {
 } from "./smallAnalyzers";
 import type { SpeedMetricId, SpeedWindows } from "./speed/speedMetrics";
 
+import {
+  buildTimelineIndex,
+  type TimelineIndex,
+} from "./timeline/timelineIndex";
+import { analyzeRhythm, type RhythmAnalysis } from "./rhythm/rhythmAnalyzer";
+
 import { clamp } from "../../../shared/utils";
 
 export type { CharState, CharStatus } from "./accuracy/accuracyAnalyzer";
@@ -50,6 +56,10 @@ export interface TypingAnalysis {
   progress: ProgressAnalysis;
 
   derived: DerivedMetrics;
+
+  // View data for the result card, never persisted.
+  timeline: TimelineIndex;
+  rhythm: RhythmAnalysis;
 }
 
 function deriveCrossMetrics(
@@ -97,6 +107,13 @@ export function analyzeSession(
   const engagement = analyzeEngagement(session);
   const progress = analyzeProgress(session);
   const consistency = analyzeConsistency(session);
+  const timeline = buildTimelineIndex(
+    speed.series.map((point) => point.t),
+    body.keyEvent,
+    accuracy.mistakes,
+    Math.max(body.text.length, body.typed.length),
+  );
+  const rhythm = analyzeRhythm(session, timeline);
 
   return {
     sessionId: header.id,
@@ -112,6 +129,8 @@ export function analyzeSession(
     engagement,
     progress,
     derived: deriveCrossMetrics(speed.summary, totals, engagement, progress),
+    timeline,
+    rhythm,
   };
 }
 

@@ -15,6 +15,14 @@ export const PERFORMANCE_THRESHOLDS = {
   MIN_POINT_GAP_MS: 250,
 };
 
+/** How the results classify typing rhythm, per graph slice (~1s). */
+export const RHYTHM_THRESHOLDS = {
+  TREND_WINDOW: 3, // slices the current speed is compared against
+  TREND_RATIO: 0.15, // +/-15% from that baseline counts as a trend
+  ERRATIC_CV: 0.75, // spread of key gaps (std / mean) that reads as uneven
+  MIN_SEGMENT_MS: 600, // shorter typing fragments join their neighbour
+};
+
 export const MEASURE_CONFIG_OPTIONS = {
   DURATION_OPTIONS: [15, 30, 60],
   WORD_RANGE_OPTIONS: [25, 50, 100],

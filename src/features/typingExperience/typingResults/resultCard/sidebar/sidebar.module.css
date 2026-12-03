@@ -1,0 +1,53 @@
+/* Same surface as the card; a short rounded rule on its left is the only
+   separation. The bar on top is compact, the minimap takes the rest. */
+.sidebar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-md);
+}
+
+.sidebar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--space-lg);
+  bottom: var(--space-lg);
+  width: var(--rc-divider-weight);
+  border-radius: var(--rc-divider-radius);
+  background: var(--rc-divider);
+}
+
+/* Short centered rule between the bar and the minimap. */
+.divider {
+  flex: none;
+  align-self: center;
+  width: 64%;
+  height: var(--rc-divider-weight);
+  border-radius: var(--rc-divider-radius);
+  background: var(--rc-divider);
+}
+
+/* Narrow: the bar goes above the canvas, the minimap is dropped. */
+@media (max-width: 719px) {
+  .sidebar {
+    order: -1;
+    padding: var(--space-sm);
+  }
+
+  .sidebar::before {
+    top: auto;
+    bottom: 0;
+    left: var(--space-sm);
+    right: var(--space-sm);
+    width: auto;
+    height: var(--rc-divider-weight);
+  }
+
+  .divider {
+    display: none;
+  }
+}

@@ -1,0 +1,227 @@
+/* Hero tabs: borderless, prolonged, resting on the card's top edge. */
+.tabRow {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  padding-inline: var(--space-md);
+}
+
+/* The card's top edge: a soft rounded rule, inset from the sides. */
+.tabRow::after {
+  content: "";
+  position: absolute;
+  left: var(--space-md);
+  right: var(--space-md);
+  bottom: 0;
+  height: var(--rc-divider-weight);
+  border-radius: var(--rc-divider-radius);
+  background: var(--rc-divider);
+}
+
+/* The outline takes over the edge while a tab is pulled. */
+.tabRowOpen::after {
+  opacity: 0;
+}
+
+.tab {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: var(--space-sm) var(--space-md) var(--space-sm);
+  border-radius: var(--corner-md) var(--corner-md) 0 0;
+  color: var(--color-primary);
+}
+
+.label {
+  position: relative;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-secondary);
+}
+
+/* Hover state: a short rounded rule under the label, no tint. */
+.label::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -4px;
+  height: var(--rc-divider-weight);
+  border-radius: var(--rc-divider-radius);
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.value {
+  font-size: clamp(2rem, 7vw, 3.5rem);
+  line-height: 1.1;
+  font-weight: 500;
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  margin-left: 2px;
+  font-size: 0.45em;
+  color: var(--color-secondary);
+}
+
+.combo {
+  display: grid;
+  gap: var(--space-xs);
+  width: min(100%, 240px);
+}
+
+.comboRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.subValue {
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.tab.active .label {
+  color: var(--color-primary);
+}
+
+.tab:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: -4px;
+}
+
+/* Short vertical dividers between tabs: well under the tab's height. */
+.divider {
+  flex: 0 0 var(--rc-divider-weight);
+  align-self: center;
+  height: 42%;
+  border-radius: var(--rc-divider-radius);
+  background: var(--rc-divider);
+}
+
+.divider[data-hidden="true"] {
+  opacity: 0;
+}
+
+/* The outline: one path around the card and the pulled tab. */
+.outline {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+}
+
+.outline path {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.outline[data-open="true"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tab {
+    transition: transform 160ms var(--rc-ease);
+  }
+
+  .tab:active {
+    transform: scale(0.98);
+  }
+
+  .label::after {
+    transition: transform 200ms var(--rc-ease);
+  }
+
+  .value,
+  .subValue {
+    transition: transform 200ms var(--rc-ease);
+  }
+
+  .divider,
+  .tabRow::after {
+    transition: opacity 200ms var(--rc-ease);
+  }
+
+  .outline {
+    transition: opacity 200ms var(--rc-ease);
+  }
+
+  .outline[data-open="true"] path {
+    animation: drawOutline 320ms var(--rc-ease);
+  }
+}
+
+@media (hover: hover) {
+  .tab:not(.active):hover .label::after {
+    transform: scaleX(1);
+  }
+
+  .tab:not(.active):hover .value,
+  .tab:not(.active):hover .subValue {
+    transform: translateY(-1px);
+  }
+
+  /* The global button:hover accent would recolor the whole tab. */
+  .tab:hover {
+    color: var(--color-primary);
+  }
+}
+
+@keyframes drawOutline {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (max-width: 719px) {
+  .tabRow {
+    padding-inline: var(--space-sm);
+  }
+
+  .tab {
+    padding-inline: var(--space-xs);
+  }
+
+  .subValue {
+    font-size: 1rem;
+  }
+
+  .label {
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+  }
+
+  .combo {
+    gap: 2px;
+  }
+
+  .comboRow {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .outline path {
+    stroke: Highlight;
+  }
+}
