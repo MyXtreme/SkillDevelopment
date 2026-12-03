@@ -1,13 +1,29 @@
 /* Folds open under the tab row: 0fr → 1fr animates to the content height. */
 .drawer {
+  position: relative;
   display: grid;
   grid-template-rows: 0fr;
-  border-bottom: 1px solid transparent;
+}
+
+/* Bottom edge: a soft rounded rule, inset like the tab row's. */
+.drawer::after {
+  content: "";
+  position: absolute;
+  left: var(--space-md);
+  right: var(--space-md);
+  bottom: 0;
+  height: var(--rc-divider-weight);
+  border-radius: var(--rc-divider-radius);
+  background: var(--rc-divider);
+  opacity: 0;
 }
 
 .drawer[data-open="true"] {
   grid-template-rows: 1fr;
-  border-bottom-color: var(--rc-hairline);
+}
+
+.drawer[data-open="true"]::after {
+  opacity: 1;
 }
 
 .clip {
@@ -15,8 +31,9 @@
   overflow: hidden;
 }
 
-/* Cells carry their divider on the left, shifted 1px out of their box;
-   the list clips it, so the first cell of every wrapped row has none. */
+/* Cells carry their divider on the left, shifted out of their box by its
+   own width; the list clips it, so the first cell of every wrapped row has
+   none. */
 .stats {
   display: flex;
   flex-wrap: wrap;
@@ -25,14 +42,26 @@
 }
 
 .stat {
+  position: relative;
   flex: 1 0 auto;
   min-width: 104px;
-  margin-left: -1px;
+  margin-left: calc(-1 * var(--rc-divider-weight));
   display: flex;
   flex-direction: column;
   gap: 2px;
   padding: var(--space-xxs) var(--space-md);
-  border-left: 1px solid var(--rc-hairline);
+}
+
+/* Shorter than the cell, centered on it. */
+.stat::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: var(--rc-divider-weight);
+  border-radius: var(--rc-divider-radius);
+  background: var(--rc-divider);
 }
 
 .statLabel {
@@ -54,9 +83,11 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .drawer {
-    transition:
-      grid-template-rows 240ms var(--rc-ease),
-      border-color 240ms var(--rc-ease);
+    transition: grid-template-rows 240ms var(--rc-ease);
+  }
+
+  .drawer::after {
+    transition: opacity 240ms var(--rc-ease);
   }
 
   .drawer[data-open="true"] .stats {
@@ -75,8 +106,13 @@
   }
 }
 
-/* Narrow: two per row, rows split by horizontal hairlines. */
+/* Narrow: two per row, rows split by short horizontal rules. */
 @media (max-width: 719px) {
+  .drawer::after {
+    left: var(--space-sm);
+    right: var(--space-sm);
+  }
+
   .stats {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -85,9 +121,18 @@
 
   .stat {
     min-width: 0;
-    margin-top: -1px;
+    margin-left: 0;
+    margin-top: calc(-1 * var(--rc-divider-weight));
     padding: var(--space-xs) var(--space-sm);
-    border-top: 1px solid var(--rc-hairline);
+  }
+
+  .stat::before {
+    top: 0;
+    bottom: auto;
+    left: var(--space-sm);
+    right: var(--space-sm);
+    width: auto;
+    height: var(--rc-divider-weight);
   }
 
   .statLabel {

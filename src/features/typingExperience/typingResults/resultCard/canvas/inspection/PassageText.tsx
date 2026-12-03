@@ -4,14 +4,6 @@ import { MISTAKE_META } from "../../../accuracy/mistakeMeta";
 import type { PassageChar, PassageWord } from "../../passageModel";
 import styles from "./inspection-view.module.css";
 
-const UNDERLINE_CLASS = {
-  solid: styles.uSolid,
-  dotted: styles.uDotted,
-  dashed: styles.uDashed,
-  double: styles.uDouble,
-  wavy: styles.uWavy,
-};
-
 function charProps(char: PassageChar) {
   const { mark } = char;
   if (mark.kind === "correct") return { className: styles.correct };
@@ -20,7 +12,6 @@ function charProps(char: PassageChar) {
   return {
     className: clsx(
       styles.marked,
-      UNDERLINE_CLASS[meta.underline],
       mark.kind === "corrected" ? styles.corrected : styles.uncorrected,
     ),
     style: { "--c": meta.colorVar } as CSSProperties,
@@ -41,7 +32,7 @@ interface PassageTextProps {
 /**
  * The typed passage. Words are inline blocks holding their trailing space,
  * so the browser wraps exactly where the minimap model does. Mistakes are
- * underlines in their type's color and style; the text stays in ink.
+ * solid underlines in their type's color; the text stays in ink.
  */
 export const PassageText = memo(function PassageText({
   words,

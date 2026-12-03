@@ -7,78 +7,6 @@
   min-height: 0;
 }
 
-.head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  min-height: 26px;
-}
-
-.title {
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-secondary);
-}
-
-.key {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  font-size: 11px;
-  color: var(--color-secondary);
-}
-
-.keyUncorrected,
-.keyCorrected {
-  margin-left: 6px;
-  color: var(--color-primary);
-  text-decoration: underline;
-  text-decoration-color: var(--color-primary);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-}
-
-.keyCorrected {
-  text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in srgb, var(--color-primary) 55%, transparent);
-}
-
-/* Outlined corner control. */
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-  height: 26px;
-  padding: 0 10px 0 8px;
-  border: 1px solid var(--rc-control-border);
-  border-radius: var(--rc-radius);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-primary);
-  white-space: nowrap;
-}
-
-.back svg {
-  width: 10px;
-  height: 10px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.4;
-}
-
-.back:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}
-
-.back:focus-visible {
-  outline: 1px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
 .passageWrap {
   position: relative;
   flex: 1;
@@ -119,9 +47,10 @@
   color: color-mix(in srgb, var(--color-secondary) 55%, transparent);
 }
 
-/* Mistakes: ink text, data-colored underline whose style names the type. */
+/* Mistakes: ink text, a solid underline in the type's data color. */
 .marked {
   text-decoration-line: underline;
+  text-decoration-style: solid;
   text-decoration-color: var(--c);
   text-decoration-skip-ink: none;
   text-underline-offset: 6px;
@@ -137,22 +66,6 @@
 .corrected {
   text-decoration-thickness: 1px;
   text-decoration-color: color-mix(in srgb, var(--c) 60%, transparent);
-}
-
-.uSolid {
-  text-decoration-style: solid;
-}
-.uDotted {
-  text-decoration-style: dotted;
-}
-.uDashed {
-  text-decoration-style: dashed;
-}
-.uDouble {
-  text-decoration-style: double;
-}
-.uWavy {
-  text-decoration-style: wavy;
 }
 
 .marked:focus-visible {
@@ -222,9 +135,5 @@
   .text {
     font-size: 1.15rem;
     line-height: 1.85rem;
-  }
-
-  .key {
-    display: none;
   }
 }

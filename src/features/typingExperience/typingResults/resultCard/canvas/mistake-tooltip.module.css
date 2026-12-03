@@ -24,13 +24,25 @@
 }
 
 .final {
+  position: relative;
   display: grid;
   grid-template-columns: auto auto auto auto;
   align-items: center;
   justify-content: start;
   gap: 4px 8px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--rc-hairline);
+  padding-bottom: 8px;
+}
+
+/* Short rounded divider under the final-state row. */
+.final::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 40%;
+  height: var(--rc-divider-weight);
+  border-radius: var(--rc-divider-radius);
+  background: var(--rc-divider);
 }
 
 .diffLabel {
@@ -59,6 +71,7 @@
   width: 10px;
   height: 10px;
   border-radius: 2px;
+  background: var(--c);
 }
 
 .type {

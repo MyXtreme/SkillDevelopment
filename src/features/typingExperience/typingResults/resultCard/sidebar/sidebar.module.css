@@ -1,24 +1,34 @@
-/* Same surface as the card; a hairline on its left is the only separation. */
+/* Same surface as the card; a short rounded rule on its left is the only
+   separation. The bar on top is compact, the minimap takes the rest. */
 .sidebar {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
   min-width: 0;
   min-height: 0;
-  padding: var(--space-md) var(--space-md) var(--space-md) var(--space-md);
-  border-left: 1px solid var(--rc-hairline);
+  padding: var(--space-md);
 }
 
-.mapHead {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-xs);
-  padding-top: var(--space-sm);
-  border-top: 1px solid var(--rc-hairline);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-secondary);
+.sidebar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--space-lg);
+  bottom: var(--space-lg);
+  width: var(--rc-divider-weight);
+  border-radius: var(--rc-divider-radius);
+  background: var(--rc-divider);
+}
+
+/* Short centered rule between the bar and the minimap. */
+.divider {
+  flex: none;
+  align-self: center;
+  width: 64%;
+  height: var(--rc-divider-weight);
+  border-radius: var(--rc-divider-radius);
+  background: var(--rc-divider);
 }
 
 /* Narrow: the bar goes above the canvas, the minimap is dropped. */
@@ -26,17 +36,18 @@
   .sidebar {
     order: -1;
     padding: var(--space-sm);
-    border-left: 0;
-    border-bottom: 1px solid var(--rc-hairline);
   }
 
-  .mapHead {
-    display: none;
+  .sidebar::before {
+    top: auto;
+    bottom: 0;
+    left: var(--space-sm);
+    right: var(--space-sm);
+    width: auto;
+    height: var(--rc-divider-weight);
   }
-}
 
-@media (min-width: 720px) and (max-width: 1023px) {
-  .mapHint {
+  .divider {
     display: none;
   }
 }

@@ -4,12 +4,23 @@
   display: flex;
   align-items: stretch;
   padding-inline: var(--space-md);
-  border-bottom: 1px solid var(--rc-hairline);
+}
+
+/* The card's top edge: a soft rounded rule, inset from the sides. */
+.tabRow::after {
+  content: "";
+  position: absolute;
+  left: var(--space-md);
+  right: var(--space-md);
+  bottom: 0;
+  height: var(--rc-divider-weight);
+  border-radius: var(--rc-divider-radius);
+  background: var(--rc-divider);
 }
 
 /* The outline takes over the edge while a tab is pulled. */
-.tabRowOpen {
-  border-bottom-color: transparent;
+.tabRowOpen::after {
+  opacity: 0;
 }
 
 .tab {
@@ -33,12 +44,13 @@
   color: var(--color-secondary);
 }
 
-/* Hover hint: a hairline under the label, no tint. */
+/* Hover state: a short rounded rule under the label, no tint. */
 .label::after {
   content: "";
   position: absolute;
-  inset: auto 0 -2px;
-  height: 1px;
+  inset: auto 0 -4px;
+  height: var(--rc-divider-weight);
+  border-radius: var(--rc-divider-radius);
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
@@ -87,12 +99,13 @@
   outline-offset: -4px;
 }
 
-/* Short vertical dividers between tabs. */
+/* Short vertical dividers between tabs: well under the tab's height. */
 .divider {
-  flex: 0 0 1px;
+  flex: 0 0 var(--rc-divider-weight);
   align-self: center;
-  height: 55%;
-  background: var(--rc-hairline);
+  height: 42%;
+  border-radius: var(--rc-divider-radius);
+  background: var(--rc-divider);
 }
 
 .divider[data-hidden="true"] {
@@ -140,10 +153,8 @@
   }
 
   .divider,
-  .tabRow {
-    transition:
-      opacity 200ms var(--rc-ease),
-      border-color 200ms var(--rc-ease);
+  .tabRow::after {
+    transition: opacity 200ms var(--rc-ease);
   }
 
   .outline {

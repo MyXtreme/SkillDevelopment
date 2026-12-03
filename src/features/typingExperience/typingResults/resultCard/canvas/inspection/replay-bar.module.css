@@ -60,10 +60,11 @@
 }
 
 .divider {
-  flex: 0 0 1px;
+  flex: 0 0 var(--rc-divider-weight);
   align-self: center;
-  height: 55%;
-  background: var(--rc-hairline);
+  height: 40%;
+  border-radius: var(--rc-divider-radius);
+  background: var(--rc-divider);
 }
 
 /* Scrubber: a 2px track, a small rectangular thumb. */

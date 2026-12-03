@@ -3,7 +3,6 @@ import {
   PERFORMANCE_THRESHOLDS,
   RHYTHM_THRESHOLDS,
 } from "../../typingDefaults";
-import type { FillTexture } from "../accuracy/mistakeMeta";
 import type { TimelineIndex, TimelineSlice } from "../timeline/timelineIndex";
 
 export type RhythmType =
@@ -32,52 +31,45 @@ export interface RhythmAnalysis {
 export interface RhythmMeta {
   label: string;
   colorVar: string;
-  texture: FillTexture;
   order: number;
   description: string;
 }
 
-// Ink + accent only: rhythm is the calmer counterpart of the mistake palette.
+// Same six solid hues as the mistakes (the two never share a bar), one per type.
 export const RHYTHM_META: Record<RhythmType, RhythmMeta> = {
   steady: {
     label: "Steady",
     colorVar: "var(--rhythm-steady)",
-    texture: "solid",
     order: 0,
     description: "holding your pace",
   },
   acceleration: {
     label: "Acceleration",
     colorVar: "var(--rhythm-acceleration)",
-    texture: "hatch45",
     order: 1,
     description: "speeding up",
   },
   slowdown: {
     label: "Slowdown",
     colorVar: "var(--rhythm-slowdown)",
-    texture: "solid",
     order: 2,
     description: "slowing down",
   },
   erratic: {
     label: "Erratic",
     colorVar: "var(--rhythm-erratic)",
-    texture: "cross",
     order: 3,
     description: "uneven key timing",
   },
   pause: {
     label: "Pause",
     colorVar: "var(--rhythm-pause)",
-    texture: "solid",
     order: 4,
     description: "short hesitation",
   },
   afk: {
     label: "AFK",
     colorVar: "var(--rhythm-afk)",
-    texture: "outline",
     order: 5,
     description: "away from the keyboard",
   },

@@ -10,7 +10,7 @@ import type {
 } from "../../speed/graph/speedGraphModel";
 import type { TimelineSlice } from "../../timeline/timelineIndex";
 import { useResultActions, useResultSync } from "../ResultSyncContext";
-import { markColor, textureClass } from "../textures";
+import { markColor } from "../markColor";
 import { MistakeTooltip } from "./MistakeTooltip";
 import styles from "./graph-overlay.module.css";
 
@@ -100,7 +100,7 @@ export function GraphOverlay<K extends SpeedMetricId>({
             onPointerLeave={() => setTickSlice(null)}
           >
             <span
-              className={clsx(styles.tick, textureClass[tick.texture])}
+              className={styles.tick}
               style={{
                 ...markColor(tick.colorVar),
                 left: tick.x - tick.hitLeft - 1,

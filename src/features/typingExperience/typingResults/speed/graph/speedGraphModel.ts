@@ -8,10 +8,7 @@ import {
 } from "../speedMetrics";
 
 import { clamp } from "../../../../../shared/utils";
-import {
-  MISTAKE_META,
-  type FillTexture,
-} from "../../accuracy/mistakeMeta";
+import { MISTAKE_META } from "../../accuracy/mistakeMeta";
 import type { TimelineSlice } from "../../timeline/timelineIndex";
 import {
   formatTime,
@@ -217,7 +214,6 @@ export interface ErrorTick {
   x: number;
   height: number;
   colorVar: string;
-  texture: FillTexture;
   hitLeft: number;
   hitWidth: number;
 }
@@ -330,7 +326,6 @@ export function buildSpeedGraphModel<K extends SpeedMetricId>({
       x: tickX,
       height: Math.min(MAX_TICK_PX, 4 + 4 * Math.log2(1 + slice.units)),
       colorVar: meta.colorVar,
-      texture: meta.texture,
       hitLeft: tickX - hitWidth / 2,
       hitWidth,
     });

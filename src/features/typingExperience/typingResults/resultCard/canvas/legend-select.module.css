@@ -127,10 +127,19 @@
 }
 
 .remove {
-  margin-top: 4px;
-  border-top: 1px solid var(--rc-hairline);
-  border-radius: 0 0 4px 4px;
+  margin-top: 6px;
   color: var(--color-secondary);
+}
+
+.remove::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 8px;
+  right: 8px;
+  height: var(--rc-divider-weight);
+  border-radius: var(--rc-divider-radius);
+  background: var(--rc-divider);
 }
 
 @media (prefers-reduced-motion: no-preference) {

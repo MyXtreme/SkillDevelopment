@@ -26,12 +26,11 @@ function mistakeSegments(results: TypingAnalysis): BarSegment[] {
       key: tally.type,
       share: tally.share,
       colorVar: meta.colorVar,
-      texture: meta.texture,
       label: meta.label,
-      value: String(tally.units),
-      detail: streaks
-        ? `${tally.units} streak${tally.units === 1 ? "" : "s"} · ${tally.events} keys · ${pct(tally.share)}`
-        : `${tally.units} · ${pct(tally.share)}`,
+      count: streaks
+        ? `${tally.units} streak${tally.units === 1 ? "" : "s"} · ${tally.events} keys`
+        : String(tally.units),
+      percent: pct(tally.share),
     };
   });
 }
@@ -45,10 +44,9 @@ function rhythmSegments(results: TypingAnalysis): BarSegment[] {
         key: type,
         share: shareByType[type],
         colorVar: meta.colorVar,
-        texture: meta.texture,
         label: meta.label,
-        value: pct(shareByType[type]),
-        detail: `${secs(shareByType[type] * totalMs)} · ${meta.description}`,
+        count: secs(shareByType[type] * totalMs),
+        percent: pct(shareByType[type]),
       };
     },
   );
@@ -59,7 +57,7 @@ interface SidebarProps {
   words: readonly PassageWord[];
 }
 
-/** Mode switcher bar on top, passage minimap below. */
+/** Compact mode-switcher bar on top; the passage minimap takes the rest. */
 export function Sidebar({ results, words }: SidebarProps) {
   const view = useResultSync((state) => state.view);
   const { toggleView, setHighlight } = useResultActions();
@@ -72,7 +70,7 @@ export function Sidebar({ results, words }: SidebarProps) {
     <aside className={styles.sidebar} aria-label="Breakdown and passage map">
       <StackedBar
         title={inspect ? "Rhythm" : "Mistakes"}
-        actionHint={inspect ? "back to graph" : "inspect passage"}
+        swapLabel={inspect ? "Switch to the speed graph" : "Switch to the annotated passage"}
         slots={SLOTS}
         segments={inspect ? rhythm : mistakes}
         emptyLabel={inspect ? "no rhythm data" : "no mistakes"}
@@ -88,10 +86,7 @@ export function Sidebar({ results, words }: SidebarProps) {
           )
         }
       />
-      <div className={styles.mapHead} aria-hidden="true">
-        <span>passage</span>
-        <span className={styles.mapHint}>{inspect ? "drag" : "hover · click"}</span>
-      </div>
+      <span className={styles.divider} aria-hidden="true" />
       <PassageMinimap
         words={words}
         timeline={results.timeline}

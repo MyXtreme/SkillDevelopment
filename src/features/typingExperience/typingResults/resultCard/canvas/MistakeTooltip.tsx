@@ -3,7 +3,7 @@ import {
   MISTAKE_META,
   visibleCharacter,
 } from "../../accuracy/mistakeMeta";
-import { markColor, textureClass } from "../textures";
+import { markColor } from "../markColor";
 import styles from "./mistake-tooltip.module.css";
 
 interface MistakeRow {
@@ -80,7 +80,7 @@ export function MistakeTooltip({ heading, mistakes, final }: MistakeTooltipProps
           return (
             <li key={key} className={styles.row}>
               <span
-                className={`${styles.swatch} ${textureClass[meta.texture]}`}
+                className={styles.swatch}
                 style={markColor(meta.colorVar)}
                 aria-hidden="true"
               />

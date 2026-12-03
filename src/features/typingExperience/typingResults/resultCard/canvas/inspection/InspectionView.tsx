@@ -17,7 +17,6 @@ import {
   type PassageWord,
   PASSAGE_ID,
 } from "../../passageModel";
-import { useResultActions } from "../../ResultSyncContext";
 import { MistakeTooltip } from "../MistakeTooltip";
 import { PassageText } from "./PassageText";
 import { ReplayBar } from "./ReplayBar";
@@ -43,7 +42,6 @@ interface InspectionViewProps {
 
 /** The typed passage with every mistake classified, plus a replay. */
 export function InspectionView({ results, states, words }: InspectionViewProps) {
-  const { setView } = useResultActions();
   const { breakdown, mistakes } = results.accuracy;
   const frames = results.replay.frames;
   const player = useReplayPlayer(frames);
@@ -137,24 +135,6 @@ export function InspectionView({ results, states, words }: InspectionViewProps) 
 
   return (
     <div className={styles.root}>
-      <div className={styles.head}>
-        <span className={styles.title}>passage</span>
-        <span className={styles.key}>
-          <span className={styles.keyUncorrected}>underlined</span> left in
-          <span className={styles.keyCorrected}>faint</span> fixed
-        </span>
-        <button
-          type="button"
-          className={styles.back}
-          onClick={() => setView("graph")}
-        >
-          <svg viewBox="0 0 10 10" aria-hidden="true">
-            <path d="M6.5 1.5 3 5l3.5 3.5" />
-          </svg>
-          Back to graph
-        </button>
-      </div>
-
       <div ref={wrapRef} className={styles.passageWrap}>
         <div
           ref={scrollRef}
