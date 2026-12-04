@@ -22,7 +22,14 @@ const LINE_OPACITY = 0.85;
 const lineColor = (color: string) =>
   ({ "--line-color": color }) as CSSProperties;
 
-export function LineSample({ line }: { line: PlannedLine }) {
+export function LineSample({
+  line,
+  strokeWidth = line.strokeWidth,
+}: {
+  line: PlannedLine;
+  /** Overrides the plotted width, e.g. for a bolder legend swatch. */
+  strokeWidth?: number;
+}) {
   return (
     <svg className={styles.sample} viewBox="0 0 22 6" aria-hidden="true">
       <line
@@ -31,7 +38,7 @@ export function LineSample({ line }: { line: PlannedLine }) {
         x2="20"
         y2="3"
         stroke={line.color}
-        strokeWidth={line.strokeWidth}
+        strokeWidth={strokeWidth}
         strokeDasharray={line.strokeDasharray}
         strokeLinecap={line.strokeLinecap}
       />

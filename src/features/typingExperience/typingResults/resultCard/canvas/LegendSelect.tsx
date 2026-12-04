@@ -7,11 +7,16 @@ import {
   type ReactNode,
 } from "react";
 import clsx from "clsx";
+import { SquarePlus } from "lucide-react";
+import { CustomScroller } from "../../../../../components/scroller/CustomScroller";
+import { LineSample } from "../../speed/graph/speedGraph";
+import type { PlannedLine } from "../../speed/graph/speedGraphModel";
 import {
   SPEED_METRIC_IDS,
   SPEED_METRICS,
   type SpeedMetricGroup,
   type SpeedMetricId,
+  speedMetricShortLabel,
 } from "../../speed/speedMetrics";
 import styles from "./legend-select.module.css";
 
@@ -41,6 +46,12 @@ interface LegendSelectProps {
   /** Line sample for the current slot. */
   sample?: ReactNode;
   accent?: boolean;
+}
+
+/** Legend swatch: a touch heavier than the plotted line so the color
+    reads at this small size. */
+export function LegendSample({ line }: { line: PlannedLine }) {
+  return <LineSample line={line} strokeWidth={line.strokeWidth + 0.5} />;
 }
 
 /** A legend entry that is also the control choosing what the line shows. */
@@ -78,7 +89,9 @@ export function LegendSelect({
 
   const openList = () => {
     const current = options.findIndex((o) => o.value === value);
-    setActiveIndex(current >= 0 ? current : options.findIndex((o) => !o.disabled));
+    setActiveIndex(
+      current >= 0 ? current : options.findIndex((o) => !o.disabled),
+    );
     setOpen(true);
   };
 
@@ -177,14 +190,16 @@ export function LegendSelect({
         }}
       >
         {value === null ? (
-          <span className={styles.plus} aria-hidden="true">
-            +
-          </span>
+          <SquarePlus size={16} aria-hidden="true" />
         ) : (
           <>
             {sample}
-            <span className={styles.label}>{label}</span>
-            <svg className={styles.chevron} viewBox="0 0 10 6" aria-hidden="true">
+            <span className={styles.label}>{speedMetricShortLabel(value)}</span>
+            <svg
+              className={styles.chevron}
+              viewBox="0 0 10 6"
+              aria-hidden="true"
+            >
               <path d="M1 1l4 4 4-4" />
             </svg>
           </>
@@ -192,60 +207,70 @@ export function LegendSelect({
       </button>
 
       {open && (
-        <ul
-          ref={listRef}
-          id={listId}
-          role="listbox"
-          tabIndex={-1}
-          className={styles.list}
-          aria-label={value ? `Metric for ${label}` : "Metric to add"}
-          aria-activedescendant={optionId(activeIndex)}
-          onKeyDown={onListKeyDown}
-        >
-          {groups.map(({ group, options: groupOptions }) => (
-            <li key={group} role="presentation">
-              <div className={styles.groupLabel} aria-hidden="true">
-                {GROUP_LABELS[group]}
-              </div>
-              <ul role="group" aria-label={GROUP_LABELS[group]} className={styles.group}>
-                {groupOptions.map((option) => {
-                  const index = flatIndex++;
-                  return (
-                    <li
-                      key={option.value}
-                      id={optionId(index)}
-                      role="option"
-                      aria-selected={option.value === value}
-                      aria-disabled={option.disabled}
-                      className={clsx(styles.option, {
-                        [styles.active]: index === activeIndex,
-                        [styles.selected]: option.value === value,
-                      })}
-                      onPointerEnter={() => !option.disabled && setActiveIndex(index)}
-                      onClick={() => choose(option)}
-                    >
-                      {option.label}
-                    </li>
-                  );
-                })}
-              </ul>
-            </li>
-          ))}
-          {value !== null && canRemove && (
-            <li
-              id={optionId(options.length - 1)}
-              role="option"
-              aria-selected={false}
-              className={clsx(styles.option, styles.remove, {
-                [styles.active]: activeIndex === options.length - 1,
-              })}
-              onPointerEnter={() => setActiveIndex(options.length - 1)}
-              onClick={() => choose(options[options.length - 1])}
+        <div className={styles.list}>
+          <CustomScroller ariaLabel="Metrics">
+            <ul
+              ref={listRef}
+              id={listId}
+              role="listbox"
+              tabIndex={-1}
+              className={styles.options}
+              aria-label={value ? `Metric for ${label}` : "Metric to add"}
+              aria-activedescendant={optionId(activeIndex)}
+              onKeyDown={onListKeyDown}
             >
-              Remove line
-            </li>
-          )}
-        </ul>
+              {groups.map(({ group, options: groupOptions }) => (
+                <li key={group} role="presentation">
+                  <div className={styles.groupLabel} aria-hidden="true">
+                    {GROUP_LABELS[group]}
+                  </div>
+                  <ul
+                    role="group"
+                    aria-label={GROUP_LABELS[group]}
+                    className={styles.group}
+                  >
+                    {groupOptions.map((option) => {
+                      const index = flatIndex++;
+                      return (
+                        <li
+                          key={option.value}
+                          id={optionId(index)}
+                          role="option"
+                          aria-selected={option.value === value}
+                          aria-disabled={option.disabled}
+                          className={clsx(styles.option, {
+                            [styles.active]: index === activeIndex,
+                            [styles.selected]: option.value === value,
+                          })}
+                          onPointerEnter={() =>
+                            !option.disabled && setActiveIndex(index)
+                          }
+                          onClick={() => choose(option)}
+                        >
+                          {option.label}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </li>
+              ))}
+              {value !== null && canRemove && (
+                <li
+                  id={optionId(options.length - 1)}
+                  role="option"
+                  aria-selected={false}
+                  className={clsx(styles.option, styles.remove, {
+                    [styles.active]: activeIndex === options.length - 1,
+                  })}
+                  onPointerEnter={() => setActiveIndex(options.length - 1)}
+                  onClick={() => choose(options[options.length - 1])}
+                >
+                  Remove line
+                </li>
+              )}
+            </ul>
+          </CustomScroller>
+        </div>
       )}
     </div>
   );
