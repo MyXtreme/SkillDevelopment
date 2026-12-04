@@ -1,0 +1,151 @@
+/* Icon hover motion. Buttons opt in with data-motion and get data-play while
+   a one-shot motion runs (see hooks/iconMotion/useIconMotion.ts). Every
+   motion is small, eased in and out, and ends where it started. */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The hover colour fades on the icon itself, not on the button, so it can
+     share timing with the motion: a separate, shorter colour fade ending
+     mid-tilt forces a repaint part-way through and makes the turn hitch. */
+  [data-motion] > svg {
+    transition: color 140ms var(--rc-ease);
+  }
+
+  /* Tilt: colour and turn move together, an even ease in and out. */
+  [data-motion="tilt"] > svg {
+    transition:
+      transform 360ms cubic-bezier(0.4, 0, 0.2, 1),
+      color 360ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @media (hover: hover) {
+    [data-motion="tilt"]:hover > svg {
+      transform: rotate(10deg);
+    }
+  }
+
+  [data-motion="spin-ccw"][data-play] > svg {
+    animation: icon-spin-ccw 900ms cubic-bezier(0.45, 0, 0.25, 1);
+  }
+
+  [data-motion="nudge-right"][data-play] > svg {
+    animation: icon-nudge-right 800ms;
+  }
+
+  [data-motion="unroll"][data-play] .icon-scroll-paper {
+    animation: icon-scroll-paper 1100ms;
+  }
+
+  [data-motion="unroll"][data-play] .icon-scroll-line[data-line="1"] {
+    animation: icon-scroll-line-1 1100ms;
+  }
+
+  [data-motion="unroll"][data-play] .icon-scroll-line[data-line="2"] {
+    animation: icon-scroll-line-2 1100ms;
+  }
+
+  [data-motion="unroll"][data-play] .icon-scroll-line[data-line="3"] {
+    animation: icon-scroll-line-3 1100ms;
+  }
+}
+
+@keyframes icon-spin-ccw {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* Quick out, slow return. */
+@keyframes icon-nudge-right {
+  0% {
+    transform: translateX(0);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  25% {
+    transform: translateX(4px);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+/* The scroll (ScrollTextIcon): the paper grows up from its base roll, the
+   two lines move up to make room, a third line draws in below them, then
+   everything settles back. All four share timing so they move as one. */
+.icon-scroll-paper,
+.icon-scroll-line {
+  transform-box: view-box;
+}
+
+.icon-scroll-paper {
+  transform-origin: 12px 21px;
+}
+
+.icon-scroll-line[data-line="3"] {
+  opacity: 0;
+  transform-origin: 10px 13px;
+}
+
+@keyframes icon-scroll-paper {
+  0% {
+    transform: scaleY(1);
+    animation-timing-function: cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  40%,
+  60% {
+    transform: scaleY(1.08);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes icon-scroll-line-1 {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  40%,
+  60% {
+    transform: translateY(-2px);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes icon-scroll-line-2 {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  40%,
+  60% {
+    transform: translateY(-2.5px);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes icon-scroll-line-3 {
+  0%,
+  15% {
+    opacity: 0;
+    transform: scaleX(0);
+    animation-timing-function: cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  45%,
+  60% {
+    opacity: 1;
+    transform: scaleX(1);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { ArrowRight, RotateCcw, ScrollText, Send } from "lucide-react";
+import { ArrowRight, RotateCcw, Send } from "lucide-react";
+import { useIconMotion } from "../../../../../hooks/iconMotion/useIconMotion";
+import { ScrollTextIcon } from "./ScrollTextIcon";
 import styles from "./result-actions.module.css";
 
 // Stroke comes from the global --icon-stroke token (see styles/index.css).
@@ -28,6 +30,10 @@ export function ResultActions({
 }: ResultActionsProps) {
   const [notice, setNotice] = useState(false);
   const timer = useRef<number | undefined>(undefined);
+  const resetMotion = useIconMotion("spin-ccw");
+  const nextMotion = useIconMotion("nudge-right");
+  const metricsMotion = useIconMotion("unroll");
+  const shareMotion = useIconMotion("tilt");
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -45,6 +51,7 @@ export function ResultActions({
           className={styles.action}
           aria-label="Reset: same text again"
           title="reset"
+          {...resetMotion}
           onMouseDown={keepFocus}
           onClick={onRetry}
         >
@@ -56,6 +63,7 @@ export function ResultActions({
           data-primary
           aria-label="Next test"
           title="next"
+          {...nextMotion}
           onMouseDown={keepFocus}
           onClick={onNext}
         >
@@ -71,9 +79,10 @@ export function ResultActions({
             aria-haspopup="dialog"
             aria-label="All metrics"
             title="all metrics"
+            {...metricsMotion}
             onClick={onOpenMetrics}
           >
-            <ScrollText {...ICON} />
+            <ScrollTextIcon size={ICON.size} />
           </button>
           <span className={styles.shareWrap}>
             <button
@@ -81,6 +90,7 @@ export function ResultActions({
               className={styles.action}
               aria-label="Share result"
               title="share"
+              {...shareMotion}
               onMouseDown={keepFocus}
               onClick={onShare}
             >

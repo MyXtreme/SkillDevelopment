@@ -1,19 +1,18 @@
 /* One quiet row across the whole card, its buttons centered as a cluster
-   (independent of the grid columns above): session actions, then result
-   actions, a wider gap between the two groups. */
+   (independent of the grid columns above), evenly spaced. */
 .bar {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: var(--space-xs) var(--space-lg);
+  gap: var(--space-xs);
   padding: var(--space-xxs) var(--space-xs);
 }
 
+/* Groups only order the buttons; they lay out as direct children of .bar
+   so every neighbour gets the same gap. */
 .group {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xxs);
+  display: contents;
 }
 
 /* Square icon buttons. */
@@ -76,10 +75,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .action {
-    transition: color 140ms var(--rc-ease);
-  }
-
   .notice {
     transition:
       opacity 180ms var(--rc-ease),
