@@ -6,14 +6,17 @@ import { useState, type AnimationEvent, type PointerEvent } from "react";
  * - spin-ccw: one full counterclockwise turn.
  * - nudge-right: out to the right quickly, back slowly.
  * - unroll: the scroll grows taller and shows a third line, then settles.
+ * - fly: the paper plane flies off along its 45° heading and out of the
+ *   button; a fresh one glides in from the opposite side and lands.
  */
-export type IconMotion = "tilt" | "spin-ccw" | "nudge-right" | "unroll";
+export type IconMotion = "tilt" | "spin-ccw" | "nudge-right" | "unroll" | "fly";
 
 /** The animation whose end marks the end of a one-shot motion. */
 const LEAD_ANIMATION: Partial<Record<IconMotion, string>> = {
   "spin-ccw": "icon-spin-ccw",
   "nudge-right": "icon-nudge-right",
   unroll: "icon-scroll-paper",
+  fly: "icon-fly",
 };
 
 /**

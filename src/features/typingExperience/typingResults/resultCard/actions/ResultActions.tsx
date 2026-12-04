@@ -33,7 +33,7 @@ export function ResultActions({
   const resetMotion = useIconMotion("spin-ccw");
   const nextMotion = useIconMotion("nudge-right");
   const metricsMotion = useIconMotion("unroll");
-  const shareMotion = useIconMotion("tilt");
+  const shareMotion = useIconMotion("fly");
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 

@@ -31,6 +31,15 @@
     animation: icon-nudge-right 800ms;
   }
 
+  /* The button clips the plane, so it vanishes as it crosses the edge. */
+  [data-motion="fly"] {
+    overflow: hidden;
+  }
+
+  [data-motion="fly"][data-play] > svg {
+    animation: icon-fly 1100ms;
+  }
+
   [data-motion="unroll"][data-play] .icon-scroll-paper {
     animation: icon-scroll-paper 1100ms;
   }
@@ -66,6 +75,29 @@
   }
   100% {
     transform: translateX(0);
+  }
+}
+
+/* Paper plane (lucide Send). Its centre line runs from (9.34, 14.66) to
+   (20.7, 3.3): exactly 45°, nose up-right. It speeds up along that heading
+   until fully past the button edge (icon 20px centred in 40px: 30px clears
+   it, 32px clears the stroke too), waits a beat out of sight, then a new one
+   enters from the opposite corner on the same line and eases to a stop. */
+@keyframes icon-fly {
+  0% {
+    transform: translate(0, 0);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.35);
+  }
+  38% {
+    transform: translate(32px, -32px);
+    animation-timing-function: step-end;
+  }
+  50% {
+    transform: translate(-32px, 32px);
+    animation-timing-function: cubic-bezier(0.15, 0.7, 0.3, 1);
+  }
+  100% {
+    transform: translate(0, 0);
   }
 }
 
