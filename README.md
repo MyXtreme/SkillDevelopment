@@ -1,73 +1,40 @@
-# React + TypeScript + Vite
+# MyX
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A family of focused skill apps that share one look, one shell and one set
+of building blocks. **MyXtype** (typing) is the first; MyXread, MyXrecall
+and MyXevoke follow.
 
-Currently, two official plugins are available:
+## Workspace
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Path | Package | What it is |
+| --- | --- | --- |
+| `apps/myxtype` | `@myx/myxtype` | The typing app (Vite + React + Redux Toolkit) |
+| `packages/typing-core` | `@myx/typing-core` | Typing domain: session model, recording, metrics, insights. Framework-free |
+| `packages/ui` | `@myx/ui` | Presentational components, design tokens and themes |
+| `packages/hooks` | `@myx/hooks` | Generic React hooks |
+| `packages/input` | `@myx/input` | Keyboard input manager |
+| `packages/shell` | `@myx/shell` | The MyX frame, layout and preferences state, store parts |
+| `packages/utils` | `@myx/utils` | Pure helpers |
+| `tooling/*` | `@myx/tsconfig`, `@myx/eslint-config` | Shared configs |
+| `services/api` | — | Go API (planned, see its README) |
 
-## React Compiler
+Packages are consumed as TypeScript source; there is no package build step.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Getting started
 
-## Expanding the ESLint configuration
+Requires Node 22+ and pnpm 10 (`npm i -g pnpm` or `corepack enable`).
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+pnpm install
+pnpm dev      # MyXtype dev server
+pnpm check    # typecheck, lint, test and build everything
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Architecture in one paragraph
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Components only render. Each one gets its values and callbacks from a single
+view hook. The hook orchestrates: it reads Redux state through selectors,
+uses generic hooks, and calls pure helpers that each do one job. Domain
+calculations live in `@myx/typing-core`, whose `metrics/` part is the one
+the API will recompute on the server. See `docs/CLAUDE.md` for the rules and
+`docs/Project_Vision.md` for the product direction.

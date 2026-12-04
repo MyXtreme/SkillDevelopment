@@ -4,9 +4,11 @@ This document is the current source of truth for the project. It reflects the pr
 
 ## Project Purpose
 
-MyXtype is evolving from a simple typing website into a skill-development platform. Typing is the first implemented experience, and future skills such as Reading and Memory are part of the long-term vision.
+MyX is a family of skill-development apps that share one identity, one shell and one set of building blocks. **MyXtype** (typing) is the first app; **MyXread**, **MyXrecall** and **MyXevoke** follow as their own apps in the same repository.
 
-The goal is not only to measure typing performance, but to help users improve through meaningful practice, engaging experiences, and personalized feedback.
+The project began as a single app holding unrelated skills (typing, reading, memory). That structure is retired: each experience is now its own app, and what they have in common (theme, small components, settings, profile, input handling, preferences) is a shared package instead of being rebuilt in every app.
+
+The goal is not only to measure performance, but to help users improve through meaningful practice, engaging experiences, and personalized feedback.
 
 ## Product Direction
 
@@ -37,11 +39,11 @@ The project does not aim to copy the complexity of large mature platforms. Inste
 
 ## Technology Stack
 
-The project is currently built with:
-
-- React
-- TypeScript
-- Vite
+- pnpm workspaces + Turborepo (monorepo: `apps/*`, `packages/*`, `tooling/*`)
+- React, TypeScript (strict), Vite, CSS Modules
+- Redux Toolkit for application state
+- Vitest (unit, golden-fixture and jsdom flow tests)
+- Planned backend: Go, PostgreSQL, Redis (`services/api`)
 
 ## Architecture Philosophy
 
@@ -53,7 +55,7 @@ The architecture is intentionally modular and feature-oriented.
 - Presentational components kept separate from domain logic
 - Component styles colocated with the components they style
 - Logic and hooks organized by the feature or behavior they implement
-- Context API for global state
+- Redux Toolkit slices for app-wide state (no React Context stores)
 - Clear separation of responsibilities over large monolithic components
 
 ### Feature organization
@@ -64,16 +66,9 @@ Shared components and utilities should live outside a feature only when they are
 
 ### State ownership
 
-Application-wide state should live in shared context when it affects the whole app, such as:
+Application state lives in Redux Toolkit slices, not React Context. The shell package owns the state every MyX app shares (layout mode, theme and other small preferences); each app adds its own slices (for MyXtype: the session, typing preferences and the result view). Cross-slice behaviour is wired in one listener file per app, so slices stay independent.
 
-- current skill
-- theme
-- layout mode
-- global user preferences
-
-Typing-specific state should be owned by a dedicated typing context so that typing logic remains isolated from unrelated application concerns.
-
-UI components should remain mostly presentational. Lifecycle and effects belong in hooks; domain calculations belong in focused logic modules. Keep these pieces grouped by the typing behavior they support rather than gathering all hooks or all logic into unrelated top-level buckets.
+UI components are presentational. Each renders the values and callbacks of one view hook; the hook orchestrates lifecycle and state; domain calculations live in focused, pure modules (for typing, in `@myx/typing-core`).
 
 ## Typing Product Direction
 
@@ -165,17 +160,15 @@ The highest priority is to stabilize and polish the core Typing experience.
 
 ## Scope for Version 1
 
-The following are intentionally outside the scope of Version 1:
+Version 1 is MyXtype's core typing experience. Out of scope for it: AI personalization, analytics infrastructure, and the other MyX apps' features.
 
-- AI personalization
-- backend systems
-- authentication
-- analytics infrastructure
-- cloud synchronization
-- reading platform features
-- memory platform features
+The backend is now planned rather than excluded (see Backend Direction). Small preferences are already kept locally through a storage interface the API can later back.
 
-These areas may be considered later, but only after the core typing product is stable, polished, and useful.
+## Backend Direction
+
+A Go API with PostgreSQL and Redis will hold users, progress history and leaderboards. Sensitive computation moves to the server: clients upload the raw session events, and the server recomputes the metrics with a Go port of `@myx/typing-core/metrics`, checked against the shared golden fixtures. Client-side numbers remain for instant feedback only.
+
+Upcoming typing activities (practice, race/compete, explore) build on the activity definitions and on this backend.
 
 ## Long-Term Vision
 
