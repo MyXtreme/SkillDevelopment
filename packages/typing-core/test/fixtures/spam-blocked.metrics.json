@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "sessionId": "00000000-0000-4000-8000-000000000001",
+  "startedAt": 1767225600000,
+  "endedAt": 1767225606840,
+  "mode": {
+    "duration": 30,
+    "wordRange": 25,
+    "completeOn": "textEnd",
+    "caretAnimation": false,
+    "difficulty": {
+      "punctuation": false,
+      "numbers": false,
+      "uppercase": false
+    }
+  },
+  "totals": {
+    "typedChars": 49,
+    "errorChars": 44,
+    "backspaces": 3,
+    "otherKeys": 0,
+    "textChars": 43,
+    "correctChars": 5
+  },
+  "speed": {
+    "windows": {
+      "rollingWindowSec": 5,
+      "burstWindowSec": 3
+    },
+    "summary": {
+      "wpm": 8.771929824561402,
+      "strictWpm": 7.697815968492661,
+      "realWpm": 9.179926560587514,
+      "strictRealWpm": 8.055853920515574,
+      "rawWpm": 85.96491228070175,
+      "realRawWpm": 78.94736842105263,
+      "cpm": 43.85964912280701,
+      "strictCpm": 38.4890798424633,
+      "rawCpm": 429.82456140350877,
+      "kpm": 456.140350877193,
+      "rollingWpm": 0,
+      "rollingRawWpm": 81.81818181818181,
+      "burstWpm": 132
+    }
+  },
+  "accuracy": {
+    "standard": 11.627906976744185,
+    "strict": 10.204081632653061,
+    "errors": {
+      "total": 44,
+      "corrected": 6,
+      "uncorrected": 38,
+      "byType": {
+        "incorrect": 30,
+        "repeated": 4,
+        "spam": 3,
+        "miss": 7
+      }
+    }
+  },
+  "consistency": {
+    "score": 0,
+    "variance": 440.8163265306123,
+    "meanWpm": 8.571428571428571,
+    "peakWpm": 60,
+    "intervals": 7
+  },
+  "engagement": {
+    "pauseMs": 0,
+    "afkMs": 0,
+    "pauseCount": 0,
+    "averagePauseMs": 0
+  },
+  "progress": {
+    "reason": "textEnd",
+    "completed": true,
+    "durationMs": 6840,
+    "typedChars": 43,
+    "completion": 1
+  },
+  "derived": {
+    "uncorrectedCostWpm": 77.19298245614036,
+    "correctedCostWpm": 1.0741138560687418,
+    "correctionRate": 0.061224489795918366,
+    "keystrokeEfficiency": 0.9423076923076923,
+    "activeShare": 1
+  }
+}

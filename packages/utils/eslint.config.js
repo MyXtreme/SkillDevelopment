@@ -1,0 +1,3 @@
+import { myxConfig } from "@myx/eslint-config";
+
+export default myxConfig({ kind: "pure" });
