@@ -56,10 +56,15 @@ export function createSessionRecorder(
     }
   };
 
-  const start = () => {
+  /**
+   * Starts a run. Pass the configuration in effect when typing begins: the
+   * user may change settings between creating the recorder and the first key.
+   */
+  const start = (configuration?: TypingConfiguration) => {
     if (startTime !== null || startWallTime !== null || recording) {
       console.warn("recorder starting for second time");
     }
+    if (configuration) sessionHeader = { ...sessionHeader, configuration };
     startTime = performance.now();
     lastTickTime = startTime;
     startWallTime = Date.now();

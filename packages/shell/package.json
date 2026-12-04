@@ -3,23 +3,35 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "sideEffects": ["**/*.css"],
-  "exports": { ".": "./src/index.ts" },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
     "typecheck": "tsc",
     "lint": "eslint .",
     "test": "vitest run --passWithNoTests"
   },
-  "dependencies": { "@myx/ui": "workspace:*", "clsx": "^2.1.1", "lucide-react": "^1.87.0" },
-  "peerDependencies": { "react": "^19.2.6" },
+  "dependencies": {
+    "@myx/ui": "workspace:*",
+    "@reduxjs/toolkit": "^2.16.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.87.0",
+    "react-redux": "^9.3.1"
+  },
+  "peerDependencies": {
+    "react": "^19.2.6"
+  },
   "devDependencies": {
     "@myx/eslint-config": "workspace:*",
     "@myx/tsconfig": "workspace:*",
-    "eslint": "^10.3.0",
-    "typescript": "~6.0.2",
-    "vitest": "^3.2.7",
     "@types/react": "^19.2.14",
+    "eslint": "^10.3.0",
     "react": "^19.2.6",
-    "vite": "^8.0.12"
+    "typescript": "~6.0.2",
+    "vite": "^8.0.12",
+    "vitest": "^3.2.7"
   }
 }

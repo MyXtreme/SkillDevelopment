@@ -40,6 +40,13 @@ export {
   type MistakeStreakState,
 } from "./recording/classifyKeystroke";
 
+export {
+  routeKey,
+  type KeyContext,
+  type KeyIntent,
+  type KeyPress,
+} from "./recording/routeKey";
+
 // Metrics (authoritative)
 export {
   validateSession,

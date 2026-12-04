@@ -1,12 +1,10 @@
 import { MyxShell } from "@myx/shell";
-import { useAppContext } from "./appContext.tsx";
-import Main from "./layout/Main.tsx";
+import TypingScreen from "./TypingScreen";
 
 function App() {
-  const { app } = useAppContext();
   return (
-    <MyxShell appName="type" immersive={app.layoutMode === "focused"}>
-      <Main />
+    <MyxShell appName="type">
+      <TypingScreen />
     </MyxShell>
   );
 }
