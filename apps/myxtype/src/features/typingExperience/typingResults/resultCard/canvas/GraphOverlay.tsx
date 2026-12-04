@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import clsx from "clsx";
 import { X } from "lucide-react";
-import { formatTime } from "../../../typingUtils/formatters";
+import { formatTime } from "@myx/utils";
 import type { SpeedPoint } from "../../speed/speedAnalyzer";
 import type { SpeedMetricId } from "../../speed/speedMetrics";
 import { SpeedTooltip } from "../../speed/graph/speedGraph";

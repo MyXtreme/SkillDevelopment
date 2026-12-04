@@ -1,4 +1,4 @@
-import { formatClock } from "../../../../typingUtils/formatters";
+import { formatClock } from "@myx/utils";
 import type { ReplayPlayer } from "./useReplayPlayer";
 import styles from "./replay-bar.module.css";
 

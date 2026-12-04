@@ -1,0 +1,4 @@
+{
+  "extends": "@myx/tsconfig/react-library.json",
+  "include": ["src"]
+}

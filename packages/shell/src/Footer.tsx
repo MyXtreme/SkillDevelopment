@@ -1,9 +1,10 @@
 import clsx from "clsx";
-import { useAppContext } from "../appContext";
 
-function Footer() {
-  const { app } = useAppContext();
-  const immersive = app.layoutMode === "focused";
+export interface FooterProps {
+  immersive: boolean;
+}
+
+export function Footer({ immersive }: FooterProps) {
   return (
     <footer className={clsx("section", { "fade-out": immersive })} id="footer">
       <div className="container">
@@ -18,5 +19,3 @@ function Footer() {
     </footer>
   );
 }
-
-export default Footer;

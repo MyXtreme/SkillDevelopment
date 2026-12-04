@@ -7,7 +7,7 @@ import { MetricsSheet } from "./metricsSheet/MetricsSheet";
 import { buildPassageWords } from "./passageModel";
 import { Sidebar } from "./sidebar/Sidebar";
 import { SidebarDock } from "./sidebar/SidebarDock";
-import { useMediaQuery } from "./useMediaQuery";
+import { useMediaQuery } from "@myx/hooks";
 import styles from "./result-card.module.css";
 
 /** Must match the sidebar breakpoint in result-card.module.css. */

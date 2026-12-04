@@ -9,7 +9,7 @@ import {
 import type { TypingAnalysis } from "../../../analyzer";
 import type { CharState } from "../../../accuracy/accuracyAnalyzer";
 import { buildMistakeBreakdown } from "../../../accuracy/mistakeBreakdown";
-import { formatTime } from "../../../../typingUtils/formatters";
+import { formatTime } from "@myx/utils";
 import {
   buildPassageWords,
   statesAtFrame,

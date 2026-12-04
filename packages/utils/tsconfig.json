@@ -1,0 +1,4 @@
+{
+  "extends": "@myx/tsconfig/library.json",
+  "include": ["src"]
+}

@@ -1,4 +1,4 @@
-import { clamp } from "../../../../shared/utils";
+import { clamp } from "@myx/utils";
 import type {
   TypingCounters,
   TypingSession,

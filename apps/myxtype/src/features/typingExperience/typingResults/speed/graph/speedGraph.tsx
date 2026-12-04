@@ -1,6 +1,6 @@
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { formatTime } from "../../../typingUtils/formatters";
+import { formatTime } from "@myx/utils";
 import type { SpeedPoint } from "../speedAnalyzer";
 import type { SpeedMetricId } from "../speedMetrics";
 import {

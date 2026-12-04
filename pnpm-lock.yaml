@@ -17,6 +17,21 @@ importers:
 
   apps/myxtype:
     dependencies:
+      '@myx/hooks':
+        specifier: workspace:*
+        version: link:../../packages/hooks
+      '@myx/input':
+        specifier: workspace:*
+        version: link:../../packages/input
+      '@myx/shell':
+        specifier: workspace:*
+        version: link:../../packages/shell
+      '@myx/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@myx/utils':
+        specifier: workspace:*
+        version: link:../../packages/utils
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -60,6 +75,156 @@ importers:
       vite:
         specifier: ^8.0.12
         version: 8.4.1(@types/node@24.19.4)(esbuild@0.28.2)
+      vitest:
+        specifier: ^3.2.7
+        version: 3.2.7(@types/node@24.19.4)(lightningcss@1.33.0)
+
+  packages/hooks:
+    devDependencies:
+      '@myx/eslint-config':
+        specifier: workspace:*
+        version: link:../../tooling/eslint
+      '@myx/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
+      '@types/react':
+        specifier: ^19.2.14
+        version: 19.3.3
+      eslint:
+        specifier: ^10.3.0
+        version: 10.16.0
+      react:
+        specifier: ^19.2.6
+        version: 19.3.1
+      typescript:
+        specifier: ~6.0.2
+        version: 6.0.3
+      vite:
+        specifier: ^8.0.12
+        version: 8.4.1(@types/node@24.19.4)(esbuild@0.28.2)
+      vitest:
+        specifier: ^3.2.7
+        version: 3.2.7(@types/node@24.19.4)(lightningcss@1.33.0)
+
+  packages/input:
+    dependencies:
+      '@myx/hooks':
+        specifier: workspace:*
+        version: link:../hooks
+    devDependencies:
+      '@myx/eslint-config':
+        specifier: workspace:*
+        version: link:../../tooling/eslint
+      '@myx/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
+      '@types/react':
+        specifier: ^19.2.14
+        version: 19.3.3
+      eslint:
+        specifier: ^10.3.0
+        version: 10.16.0
+      react:
+        specifier: ^19.2.6
+        version: 19.3.1
+      typescript:
+        specifier: ~6.0.2
+        version: 6.0.3
+      vite:
+        specifier: ^8.0.12
+        version: 8.4.1(@types/node@24.19.4)(esbuild@0.28.2)
+      vitest:
+        specifier: ^3.2.7
+        version: 3.2.7(@types/node@24.19.4)(lightningcss@1.33.0)
+
+  packages/shell:
+    dependencies:
+      '@myx/ui':
+        specifier: workspace:*
+        version: link:../ui
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
+      lucide-react:
+        specifier: ^1.87.0
+        version: 1.87.0(@types/react@19.3.3)(react@19.3.1)
+    devDependencies:
+      '@myx/eslint-config':
+        specifier: workspace:*
+        version: link:../../tooling/eslint
+      '@myx/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
+      '@types/react':
+        specifier: ^19.2.14
+        version: 19.3.3
+      eslint:
+        specifier: ^10.3.0
+        version: 10.16.0
+      react:
+        specifier: ^19.2.6
+        version: 19.3.1
+      typescript:
+        specifier: ~6.0.2
+        version: 6.0.3
+      vite:
+        specifier: ^8.0.12
+        version: 8.4.1(@types/node@24.19.4)(esbuild@0.28.2)
+      vitest:
+        specifier: ^3.2.7
+        version: 3.2.7(@types/node@24.19.4)(lightningcss@1.33.0)
+
+  packages/ui:
+    dependencies:
+      '@myx/hooks':
+        specifier: workspace:*
+        version: link:../hooks
+      '@myx/utils':
+        specifier: workspace:*
+        version: link:../utils
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
+    devDependencies:
+      '@myx/eslint-config':
+        specifier: workspace:*
+        version: link:../../tooling/eslint
+      '@myx/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
+      '@types/react':
+        specifier: ^19.2.14
+        version: 19.3.3
+      eslint:
+        specifier: ^10.3.0
+        version: 10.16.0
+      react:
+        specifier: ^19.2.6
+        version: 19.3.1
+      typescript:
+        specifier: ~6.0.2
+        version: 6.0.3
+      vite:
+        specifier: ^8.0.12
+        version: 8.4.1(@types/node@24.19.4)(esbuild@0.28.2)
+      vitest:
+        specifier: ^3.2.7
+        version: 3.2.7(@types/node@24.19.4)(lightningcss@1.33.0)
+
+  packages/utils:
+    devDependencies:
+      '@myx/eslint-config':
+        specifier: workspace:*
+        version: link:../../tooling/eslint
+      '@myx/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
+      eslint:
+        specifier: ^10.3.0
+        version: 10.16.0
+      typescript:
+        specifier: ~6.0.2
+        version: 6.0.3
       vitest:
         specifier: ^3.2.7
         version: 3.2.7(@types/node@24.19.4)(lightningcss@1.33.0)

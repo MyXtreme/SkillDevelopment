@@ -2,7 +2,7 @@ import type { MistakeType } from "../../context/TypingContext";
 
 export interface MistakeMeta {
   label: string;
-  /** A CSS custom property defined in styles/index.css. */
+  /** A CSS custom property defined in styles/typing-tokens.css. */
   colorVar: string;
   order: number;
 }

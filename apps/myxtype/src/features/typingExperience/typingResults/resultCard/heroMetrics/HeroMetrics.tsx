@@ -1,7 +1,7 @@
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
 import clsx from "clsx";
 import type { TypingAnalysis } from "../../analyzer";
-import { formatToStringIfEmptyFill } from "../../../typingUtils/formatters";
+import { formatToStringIfEmptyFill } from "@myx/utils";
 import { useResultActions, useResultSync } from "../ResultSyncContext";
 import type { ResultView } from "../resultSyncStore";
 import { CANVAS_PANEL_ID, HERO_TAB_IDS } from "./heroTabIds";

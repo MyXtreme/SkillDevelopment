@@ -8,7 +8,7 @@ import {
 } from "react";
 import clsx from "clsx";
 import { SquarePlus } from "lucide-react";
-import { CustomScroller } from "../../../../../components/scroller/CustomScroller";
+import { CustomScroller } from "@myx/ui";
 import { LineSample } from "../../speed/graph/speedGraph";
 import type { PlannedLine } from "../../speed/graph/speedGraphModel";
 import {

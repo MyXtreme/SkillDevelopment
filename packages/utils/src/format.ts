@@ -44,3 +44,23 @@ export const formatWhole = (value: number) => String(Math.round(value));
 
 export const formatSeconds = (milliseconds: number) =>
   `${Math.round(milliseconds / 1000)}s`;
+
+/** A 0..1 share as a whole percent: 0.237 → "24%". */
+export const formatPercent = (share: number) => `${Math.round(share * 100)}%`;
+
+/** Like formatPercent, but a non-zero share under 1% reads "<1%". */
+export const formatShare = (share: number) =>
+  share > 0 && share < 0.01 ? "<1%" : formatPercent(share);
+
+/** A value already on a 0..100 scale: 93.4 → "93%". */
+export const formatPercentOf100 = (value: number) => `${Math.round(value)}%`;
+
+/** Milliseconds as seconds with tenths: 1530 → "1.5s". */
+export const formatTenths = (milliseconds: number) =>
+  `${(milliseconds / 1000).toFixed(1)}s`;
+
+/** Tenths under 10 seconds, whole seconds from there: 12400 → "12s". */
+export const formatDuration = (milliseconds: number) =>
+  milliseconds < 10000
+    ? formatTenths(milliseconds)
+    : `${Math.round(milliseconds / 1000)}s`;

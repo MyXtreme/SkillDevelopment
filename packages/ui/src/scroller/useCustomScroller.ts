@@ -6,7 +6,8 @@ import {
   useId,
   type PointerEvent,
 } from "react";
-import { clamp } from "../../shared/utils";
+import { prefersReducedMotion } from "@myx/hooks";
+import { clamp } from "@myx/utils";
 
 const MIN_THUMB_HEIGHT = 24;
 const EDGE_TOLERANCE = 1;
@@ -24,9 +25,6 @@ interface UseCustomScrollerOptions {
 
 const getMaxScrollTop = (viewport: HTMLElement) =>
   Math.max(viewport.scrollHeight - viewport.clientHeight, 0);
-
-const prefersReducedMotion = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function useCustomScroller({
   autoScroll = false,
@@ -135,33 +133,30 @@ export function useCustomScroller({
 
   useEffect(() => stopHoldScroll, [stopHoldScroll]);
 
-  const createArrowHandlers = (direction: 1 | -1) => ({
-    onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
-      const viewport = viewportRef.current;
-      if (!viewport || event.button !== 0) return;
-      event.currentTarget.setPointerCapture(event.pointerId);
-      stopHoldScroll();
-      isInteractingRef.current = true;
+  /** Hold an arrow to keep scrolling; the button carries data-direction. */
+  const handleArrowPointerDown = (event: PointerEvent<HTMLButtonElement>) => {
+    const viewport = viewportRef.current;
+    if (!viewport || event.button !== 0) return;
+    const direction = Number(event.currentTarget.dataset.direction) || 1;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    stopHoldScroll();
+    isInteractingRef.current = true;
 
-      let lastTime = performance.now();
-      const tick = (now: number) => {
-        const elapsed = Math.min(now - lastTime, MAX_FRAME_MS);
-        lastTime = now;
-        const before = viewport.scrollTop;
-        viewport.scrollTop = before + (direction * HOLD_SPEED * elapsed) / 1000;
+    let lastTime = performance.now();
+    const tick = (now: number) => {
+      const elapsed = Math.min(now - lastTime, MAX_FRAME_MS);
+      lastTime = now;
+      const before = viewport.scrollTop;
+      viewport.scrollTop = before + (direction * HOLD_SPEED * elapsed) / 1000;
 
-        if (viewport.scrollTop === before) {
-          holdFrameRef.current = null;
-          return;
-        }
-        holdFrameRef.current = requestAnimationFrame(tick);
-      };
+      if (viewport.scrollTop === before) {
+        holdFrameRef.current = null;
+        return;
+      }
       holdFrameRef.current = requestAnimationFrame(tick);
-    },
-    onPointerUp: endHold,
-    onPointerCancel: endHold,
-    onLostPointerCapture: endHold,
-  });
+    };
+    holdFrameRef.current = requestAnimationFrame(tick);
+  };
 
   const handleTrackPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) return;
@@ -232,11 +227,18 @@ export function useCustomScroller({
   return {
     viewportId,
     state: { isScrollable, canScrollUp, canScrollDown },
-    refs: { viewportRef, contentRef, trackRef, thumbRef },
+    viewportRef,
+    contentRef,
+    trackRef,
+    thumbRef,
     handlers: {
       onScroll: handleScroll,
-      upButton: createArrowHandlers(-1),
-      downButton: createArrowHandlers(1),
+      arrowButton: {
+        onPointerDown: handleArrowPointerDown,
+        onPointerUp: endHold,
+        onPointerCancel: endHold,
+        onLostPointerCapture: endHold,
+      },
       onThumbPointerDown: handleThumbPointerDown,
       onThumbPointerMove: handleThumbPointerMove,
       onThumbPointerUp: handleThumbPointerUp,

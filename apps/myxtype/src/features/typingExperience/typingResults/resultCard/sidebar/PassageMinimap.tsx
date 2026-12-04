@@ -4,7 +4,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { useElementSize } from "../../../../../hooks/resizeManager/useElementSize";
+import { useElementSize } from "@myx/hooks";
 import type { RhythmSegment } from "../../rhythm/rhythmAnalyzer";
 import {
   sliceForChar,

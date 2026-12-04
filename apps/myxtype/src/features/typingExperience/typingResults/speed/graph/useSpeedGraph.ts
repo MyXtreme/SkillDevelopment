@@ -3,7 +3,7 @@ import type { SpeedPoint } from "../speedAnalyzer";
 import { type SpeedMetricId } from "../speedMetrics";
 import { buildSpeedGraphModel } from "./speedGraphModel";
 import type { TimelineSlice } from "../../timeline/timelineIndex";
-import { useElementSize } from "../../../../../hooks/resizeManager/useElementSize";
+import { useElementSize } from "@myx/hooks";
 
 /** State and measuring for the graph; every decision lives in the model. */
 export function useSpeedGraph<K extends SpeedMetricId>(

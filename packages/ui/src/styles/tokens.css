@@ -1,0 +1,43 @@
+/* MyX design tokens shared by every app: type, spacing, corners, chrome
+   sizes. Colours are in themes.css; app-specific tokens stay in the app. */
+:root {
+  font-family: "Geist Mono", "IBM Plex Mono", "Roboto Mono", monospace;
+  font-size: 16px;
+
+  --nav-height: 80px;
+  --header-height: 64px;
+  --footer-height: 64px;
+
+  --section-padding: 120px;
+
+  --space-xxs: 4px;
+  --space-xs: 8px;
+  --space-sm: 16px;
+  --space-md: 24px;
+  --space-lg: 32px;
+  --space-xl: 48px;
+  --space-xxl: 64px;
+  --space-3xl: 80px;
+
+  --corner-lg: 12px;
+  --corner-md: 8px;
+  --corner-sm: 4px;
+
+  /* Icon stroke weights (lucide's default is 2). Header and footer icons sit
+     a touch above it; icons in the main section a little heavier still. */
+  --icon-stroke-chrome: 2.25;
+  --icon-stroke-main: 2.5;
+}
+
+/* Narrow screens: the fixed 120px gutters leave no room for content. */
+@media (max-width: 1023px) {
+  :root {
+    --section-padding: 48px;
+  }
+}
+
+@media (max-width: 719px) {
+  :root {
+    --section-padding: 16px;
+  }
+}

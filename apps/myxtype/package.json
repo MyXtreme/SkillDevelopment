@@ -12,6 +12,11 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@myx/hooks": "workspace:*",
+    "@myx/input": "workspace:*",
+    "@myx/shell": "workspace:*",
+    "@myx/ui": "workspace:*",
+    "@myx/utils": "workspace:*",
     "clsx": "^2.1.1",
     "lucide-react": "^1.87.0",
     "react": "^19.2.6",

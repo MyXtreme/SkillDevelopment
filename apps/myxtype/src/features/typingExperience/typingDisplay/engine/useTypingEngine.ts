@@ -3,7 +3,7 @@ import { useTypingContext, type EndReason } from "../../context/TypingContext";
 import { PERFORMANCE_THRESHOLDS } from "../../typingDefaults";
 import { createTypingSessionRecorder } from "./typingRecorderFactory";
 import { useAppContext } from "../../../../app/appContext";
-import useInputManager from "../../../../hooks/inputManager/useInputManager";
+import { useInputManager, type InputKeyEvent } from "@myx/input";
 import { createTypingPauseObserver } from "./typingObserverFactory";
 
 const useSecondTicker = (
@@ -127,7 +127,7 @@ export function useTypingEngine({ currentText, onBufferLow }: EngineProps) {
   }, [terminateEngineRun]);
 
   const handleIncomingInput = useCallback(
-    (e: any) => {
+    (e: InputKeyEvent) => {
       const { key, ctrlKey, altKey, metaKey } = e;
       const {
         engineStatus: currentStatus,

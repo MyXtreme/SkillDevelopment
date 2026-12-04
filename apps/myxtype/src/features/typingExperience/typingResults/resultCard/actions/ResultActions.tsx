@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { ArrowRight, RotateCcw, Send } from "lucide-react";
-import { IconSlot } from "../../../../../hooks/iconMotion/IconSlot";
-import { useIconMotion } from "../../../../../hooks/iconMotion/useIconMotion";
+import { IconButton } from "@myx/ui";
 import { ScrollTextIcon } from "./ScrollTextIcon";
 import styles from "./result-actions.module.css";
 
-// Stroke comes from the global --icon-stroke token (see styles/index.css).
+// Stroke comes from the global --icon-stroke token (see @myx/ui styles).
 const ICON = { size: 20, "aria-hidden": true } as const;
 
 const NOTICE_MS = 2200;
@@ -31,10 +30,6 @@ export function ResultActions({
 }: ResultActionsProps) {
   const [notice, setNotice] = useState(false);
   const timer = useRef<number | undefined>(undefined);
-  const resetMotion = useIconMotion("spin-ccw");
-  const nextMotion = useIconMotion("nudge-right");
-  const metricsMotion = useIconMotion("unroll");
-  const shareMotion = useIconMotion("nudge-up-right", "fly");
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -47,64 +42,57 @@ export function ResultActions({
   return (
     <div className={styles.bar} role="group" aria-label="Next actions">
       <div className={styles.group}>
-        <button
-          type="button"
+        <IconButton
+          variant="bare"
           className={styles.action}
-          aria-label="Reset: same text again"
+          label="Reset: same text again"
           title="reset"
-          {...resetMotion}
+          motion="spin-ccw"
           onMouseDown={keepFocus}
           onClick={onRetry}
         >
-          <IconSlot>
-            <RotateCcw {...ICON} />
-          </IconSlot>
-        </button>
-        <button
-          type="button"
+          <RotateCcw {...ICON} />
+        </IconButton>
+        <IconButton
+          variant="bare"
           className={styles.action}
           data-primary
-          aria-label="Next test"
+          label="Next test"
           title="next"
-          {...nextMotion}
+          motion="nudge-right"
           onMouseDown={keepFocus}
           onClick={onNext}
         >
-          <IconSlot>
-            <ArrowRight {...ICON} />
-          </IconSlot>
-        </button>
+          <ArrowRight {...ICON} />
+        </IconButton>
       </div>
 
       {onOpenMetrics && (
         <div className={styles.group}>
-          <button
-            type="button"
+          <IconButton
+            variant="bare"
             className={styles.action}
             aria-haspopup="dialog"
-            aria-label="All metrics"
+            label="All metrics"
             title="all metrics"
-            {...metricsMotion}
+            motion="unroll"
             onClick={onOpenMetrics}
           >
-            <IconSlot>
-              <ScrollTextIcon size={ICON.size} />
-            </IconSlot>
-          </button>
+            <ScrollTextIcon size={ICON.size} />
+          </IconButton>
           <span className={styles.shareWrap}>
-            <button
-              type="button"
+            <IconButton
+              variant="bare"
               className={styles.action}
-              aria-label="Share result"
+              label="Share result"
               title="share"
-              {...shareMotion}
+              motion="nudge-up-right"
+              pressMotion="fly"
               onMouseDown={keepFocus}
               onClick={onShare}
             >
-              <IconSlot>
-                <Send {...ICON} />
-              </IconSlot>
-            </button>
+              <Send {...ICON} />
+            </IconButton>
             <span className={styles.notice} data-show={notice} role="status">
               {notice ? "Shareable result card: coming soon" : ""}
             </span>

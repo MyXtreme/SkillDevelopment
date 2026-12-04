@@ -1,6 +1,7 @@
 import { type ReactNode } from "react";
+import clsx from "clsx";
 import styles from "./custom-scroller.module.css";
-import { useCustomScroller } from "./useCustomScroller.ts";
+import { useCustomScroller } from "./useCustomScroller";
 
 function ArrowUpIcon() {
   return (
@@ -31,7 +32,15 @@ export function CustomScroller({
   ariaLabel = "Scrollable content",
   autoScroll = false,
 }: CustomScrollerProps) {
-  const { viewportId, refs, state, handlers } = useCustomScroller({
+  const {
+    viewportId,
+    viewportRef,
+    contentRef,
+    trackRef,
+    thumbRef,
+    state,
+    handlers,
+  } = useCustomScroller({
     autoScroll,
   });
 
@@ -39,14 +48,14 @@ export function CustomScroller({
     <div className={styles.scroller}>
       <div
         id={viewportId}
-        ref={refs.viewportRef}
-        className={[styles.viewport, className].filter(Boolean).join(" ")}
+        ref={viewportRef}
+        className={clsx(styles.viewport, className)}
         role="region"
         tabIndex={state.isScrollable ? 0 : -1}
         aria-label={ariaLabel}
         onScroll={handlers.onScroll}
       >
-        <div ref={refs.contentRef}>{children}</div>
+        <div ref={contentRef}>{children}</div>
       </div>
 
       <div
@@ -59,19 +68,20 @@ export function CustomScroller({
           type="button"
           disabled={!state.canScrollUp}
           tabIndex={-1}
-          {...handlers.upButton}
+          data-direction="-1"
+          {...handlers.arrowButton}
         >
           <ArrowUpIcon />
         </button>
 
         <div
           className={styles.track}
-          ref={refs.trackRef}
+          ref={trackRef}
           onPointerDown={handlers.onTrackPointerDown}
         >
           <div
             className={styles.thumb}
-            ref={refs.thumbRef}
+            ref={thumbRef}
             onPointerDown={handlers.onThumbPointerDown}
             onPointerMove={handlers.onThumbPointerMove}
             onPointerUp={handlers.onThumbPointerUp}
@@ -84,7 +94,8 @@ export function CustomScroller({
           type="button"
           disabled={!state.canScrollDown}
           tabIndex={-1}
-          {...handlers.downButton}
+          data-direction="1"
+          {...handlers.arrowButton}
         >
           <ArrowDownIcon />
         </button>

@@ -1,6 +1,6 @@
 /* Icon motion. Buttons opt in with data-motion (the hover motion) and get
    data-play="<motion>" while a one-shot motion runs, on hover or on press
-   (see hooks/iconMotion/useIconMotion.ts). Every motion is small, eased in
+   (see iconMotion/useIconMotion.ts). Every motion is small, eased in
    and out, and ends where it started.
 
    Motion runs on .icon-slot, an HTML box wrapped around the icon, never on

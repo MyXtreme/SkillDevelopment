@@ -27,7 +27,7 @@ import {
 } from "./timeline/timelineIndex";
 import { analyzeRhythm, type RhythmAnalysis } from "./rhythm/rhythmAnalyzer";
 
-import { clamp } from "../../../shared/utils";
+import { clamp } from "@myx/utils";
 
 export type { CharState, CharStatus } from "./accuracy/accuracyAnalyzer";
 export type { ReplayAnalysis, ReplayFrame } from "./replay/replayAnalyzer";

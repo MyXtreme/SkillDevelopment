@@ -7,13 +7,13 @@ import {
   type SpeedMetricId,
 } from "../speedMetrics";
 
-import { clamp } from "../../../../../shared/utils";
+import { clamp } from "@myx/utils";
 import { MISTAKE_META } from "../../accuracy/mistakeMeta";
 import type { TimelineSlice } from "../../timeline/timelineIndex";
 import {
   formatTime,
   formatToStringIfEmptyFill,
-} from "../../../typingUtils/formatters";
+} from "@myx/utils";
 
 export const Y_AXIS_WIDTH = 40;
 /** Right axis: mistakes per slice, independent of the speed scale. */

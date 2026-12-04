@@ -1,17 +1,13 @@
-import "./App.css";
-
-import Navigation from "./layout/Navigation.tsx";
+import { MyxShell } from "@myx/shell";
+import { useAppContext } from "./appContext.tsx";
 import Main from "./layout/Main.tsx";
-import Footer from "./layout/Footer.tsx";
 
 function App() {
+  const { app } = useAppContext();
   return (
-    <div id="app">
-      <Navigation />
+    <MyxShell appName="type" immersive={app.layoutMode === "focused"}>
       <Main />
-
-      <Footer />
-    </div>
+    </MyxShell>
   );
 }
 

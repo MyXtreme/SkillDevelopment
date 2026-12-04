@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "./styles/index.css";
-import "./styles/icon-motion.css";
+import "@myx/ui/styles.css";
+import "./styles/typing-tokens.css";
 import App from "./app/App.tsx";
 import { AppProvider } from "./app/appContext.tsx";
 
