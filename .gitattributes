@@ -1,0 +1,3 @@
+* text=auto
+# Golden fixtures are compared byte-for-byte; keep LF on every OS.
+**/fixtures/*.json text eol=lf
