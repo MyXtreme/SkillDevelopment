@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import type { TypingAnalysis } from "../analyzer";
+import type { TypingAnalysis } from "@myx/typing-core";
 import { ResultActions } from "./actions/ResultActions";
 import { MainCanvas } from "./canvas/MainCanvas";
 import { HeroMetrics } from "./heroMetrics/HeroMetrics";

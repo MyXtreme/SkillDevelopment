@@ -1,12 +1,10 @@
 import { useCallback, useMemo } from "react";
-import type { MistakeType } from "../../../context/TypingContext";
-import type { TypingAnalysis } from "../../analyzer";
-import { MISTAKE_META } from "../../accuracy/mistakeMeta";
+import type { MistakeType, TypingAnalysis, RhythmType } from "@myx/typing-core";
+import { MISTAKE_META } from "../../presentation/mistakeMeta";
 import {
   RHYTHM_META,
   RHYTHM_TYPES_IN_ORDER,
-  type RhythmType,
-} from "../../rhythm/rhythmAnalyzer";
+} from "../../presentation/rhythmMeta";
 import type { PassageWord } from "../passageModel";
 import { useResultActions, useResultSync } from "../ResultSyncContext";
 import { PassageMinimap } from "./PassageMinimap";

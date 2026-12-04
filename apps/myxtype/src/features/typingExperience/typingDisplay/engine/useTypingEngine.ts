@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useTypingContext, type EndReason } from "../../context/TypingContext";
-import { PERFORMANCE_THRESHOLDS } from "../../typingDefaults";
-import { createTypingSessionRecorder } from "./typingRecorderFactory";
+import { useTypingContext } from "../../context/TypingContext";
+import {
+  type EndReason,
+  PERFORMANCE_THRESHOLDS,
+  createSessionRecorder,
+  createPauseObserver,
+} from "@myx/typing-core";
 import { useAppContext } from "../../../../app/appContext";
 import { useInputManager, type InputKeyEvent } from "@myx/input";
-import { createTypingPauseObserver } from "./typingObserverFactory";
 
 const useSecondTicker = (
   active: boolean,
@@ -44,9 +47,9 @@ export function useTypingEngine({ currentText, onBufferLow }: EngineProps) {
 
   const [typedText, setTypedText] = useState("");
   const [time, setTime] = useState(0);
-  const [recorder] = useState(() => createTypingSessionRecorder(config));
+  const [recorder] = useState(() => createSessionRecorder(config));
   const [pauseObserver] = useState(() =>
-    createTypingPauseObserver(() => recorder.getElapsedMs(), {
+    createPauseObserver(() => recorder.getElapsedMs(), {
       onAfkStart: () => typingAction.setEngagement("passive"),
       onResume: () => typingAction.setEngagement("active"),
     }),

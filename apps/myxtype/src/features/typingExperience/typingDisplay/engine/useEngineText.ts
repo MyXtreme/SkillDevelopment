@@ -1,6 +1,13 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useTypingContext } from "../../context/TypingContext";
-import { randomTexGeneration } from "../../typingUtils/textGenerationUtils";
+import { generateText, type TypingConfiguration } from "@myx/typing-core";
+
+const textFor = (config: TypingConfiguration, exactWords: boolean) =>
+  generateText({
+    ...config.difficulty,
+    wordCount:
+      exactWords && config.completeOn === "textEnd" ? config.wordRange : null,
+  });
 
 export function useEngineText() {
   const { typingState, typingAction } = useTypingContext();
@@ -10,12 +17,7 @@ export function useEngineText() {
   const [currentText, setCurrentText] = useState<string>(() => {
     return (
       sessionText ||
-      randomTexGeneration(
-        config.difficulty.numbers,
-        config.difficulty.punctuation,
-        config.difficulty.uppercase,
-        config.completeOn === "textEnd" ? config.wordRange : null,
-      )
+      textFor(config, true)
     );
   });
 
@@ -32,12 +34,7 @@ export function useEngineText() {
     if (sessionText) {
       targetText = sessionText;
     } else {
-      targetText = randomTexGeneration(
-        config.difficulty.numbers,
-        config.difficulty.punctuation,
-        config.difficulty.uppercase,
-        config.completeOn === "textEnd" ? config.wordRange : null,
-      );
+      targetText = textFor(config, true);
     }
 
     setCurrentText(targetText);
@@ -51,11 +48,7 @@ export function useEngineText() {
   }, [status, config.difficulty, config.completeOn, config.wordRange]);
 
   const appendBuffer = useCallback(() => {
-    const extraText = randomTexGeneration(
-      configRef.current.difficulty.numbers,
-      configRef.current.difficulty.punctuation,
-      configRef.current.difficulty.uppercase,
-    );
+    const extraText = textFor(configRef.current, false);
     setCurrentText((prev) => {
       const updatedText = prev + extraText;
       typingAction.setSession({

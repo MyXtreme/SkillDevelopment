@@ -1,19 +1,18 @@
 import { curveCatmullRom, type CurveFactory } from "d3-shape";
-import type { SpeedPoint } from "../speedAnalyzer";
 import {
+  type SpeedPoint,
   SPEED_METRICS,
   type AccuracyMode,
-  type SpeedMetricGroup,
   type SpeedMetricId,
-} from "../speedMetrics";
-
-import { clamp } from "@myx/utils";
-import { MISTAKE_META } from "../../accuracy/mistakeMeta";
-import type { TimelineSlice } from "../../timeline/timelineIndex";
+  type TimelineSlice,
+} from "@myx/typing-core";
 import {
-  formatTime,
-  formatToStringIfEmptyFill,
-} from "@myx/utils";
+  SPEED_METRIC_DISPLAY,
+  type SpeedMetricGroup,
+} from "../../presentation/speedMetricLabels";
+import { MISTAKE_META } from "../../presentation/mistakeMeta";
+
+import { clamp, formatTime, formatToStringIfEmptyFill } from "@myx/utils";
 
 export const Y_AXIS_WIDTH = 40;
 /** Right axis: mistakes per slice, independent of the speed scale. */
@@ -127,8 +126,8 @@ export function planLines<K extends SpeedMetricId>(
     .filter((id) => SPEED_METRICS[id].scope === "cumulative")
     .sort(
       (a, b) =>
-        GROUP_RANK[SPEED_METRICS[a].group] -
-          GROUP_RANK[SPEED_METRICS[b].group] ||
+        GROUP_RANK[SPEED_METRIC_DISPLAY[a].group] -
+          GROUP_RANK[SPEED_METRIC_DISPLAY[b].group] ||
         ACCURACY_RANK[SPEED_METRICS[a].accuracy] -
           ACCURACY_RANK[SPEED_METRICS[b].accuracy] ||
         ordered.indexOf(a) - ordered.indexOf(b),
@@ -138,7 +137,7 @@ export function planLines<K extends SpeedMetricId>(
     const stroke = STROKE_BY_ACCURACY[SPEED_METRICS[id].accuracy];
     return {
       id,
-      label: SPEED_METRICS[id].label,
+      label: SPEED_METRIC_DISPLAY[id].label,
       color: LINE_COLORS[rank],
       strokeWidth: 2.5,
       strokeDasharray: stroke.dash,

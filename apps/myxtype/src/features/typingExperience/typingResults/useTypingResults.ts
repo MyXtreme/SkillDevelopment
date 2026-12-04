@@ -1,14 +1,13 @@
 import { useMemo } from "react";
 import { useTypingContext } from "../context/TypingContext";
-import { analyzeSession, analyzeMetrics } from "./analyzer";
-import { validateTypingSession } from "./validateTypingSession";
+import { analyzeSession, metricsOf, validateSession } from "@myx/typing-core";
 
 export function useTypingSessionResults() {
   const { typingState } = useTypingContext();
   const { session, status, resultConfig } = typingState;
 
   const check = useMemo(
-    () => validateTypingSession(session, status),
+    () => validateSession(session, status),
     [session, status],
   );
 
@@ -18,7 +17,7 @@ export function useTypingSessionResults() {
   );
 
   const metrics = useMemo(
-    () => (results ? analyzeMetrics(results) : null),
+    () => (results ? metricsOf(results) : null),
     [results],
   );
   return {

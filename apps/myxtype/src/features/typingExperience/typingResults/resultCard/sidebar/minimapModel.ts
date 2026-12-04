@@ -1,6 +1,5 @@
-import type { MistakeType } from "../../../context/TypingContext";
-import { MISTAKE_META } from "../../accuracy/mistakeMeta";
-import type { RhythmSegment } from "../../rhythm/rhythmAnalyzer";
+import type { MistakeType, RhythmSegment } from "@myx/typing-core";
+import { MISTAKE_META } from "../../presentation/mistakeMeta";
 import {
   rowOfChar,
   wrapPassage,

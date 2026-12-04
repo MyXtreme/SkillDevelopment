@@ -13,11 +13,13 @@ import { LineSample } from "../../speed/graph/speedGraph";
 import type { PlannedLine } from "../../speed/graph/speedGraphModel";
 import {
   SPEED_METRIC_IDS,
-  SPEED_METRICS,
-  type SpeedMetricGroup,
   type SpeedMetricId,
+} from "@myx/typing-core";
+import {
+  SPEED_METRIC_DISPLAY,
   speedMetricShortLabel,
-} from "../../speed/speedMetrics";
+  type SpeedMetricGroup,
+} from "../../presentation/speedMetricLabels";
 import styles from "./legend-select.module.css";
 
 const GROUP_LABELS: Record<SpeedMetricGroup, string> = {
@@ -74,10 +76,10 @@ export function LegendSelect({
   const groups = GROUPS.map((group) => ({
     group,
     options: SPEED_METRIC_IDS.filter(
-      (id) => SPEED_METRICS[id].group === group,
+      (id) => SPEED_METRIC_DISPLAY[id].group === group,
     ).map<Option>((id) => ({
       value: id,
-      label: SPEED_METRICS[id].label,
+      label: SPEED_METRIC_DISPLAY[id].label,
       disabled: taken.includes(id),
     })),
   }));
@@ -163,7 +165,7 @@ export function LegendSelect({
     }
   };
 
-  const label = value ? SPEED_METRICS[value].label : "Add line";
+  const label = value ? SPEED_METRIC_DISPLAY[value].label : "Add line";
   let flatIndex = 0;
 
   return (

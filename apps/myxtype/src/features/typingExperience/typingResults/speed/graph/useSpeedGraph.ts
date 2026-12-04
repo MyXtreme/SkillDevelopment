@@ -1,8 +1,10 @@
 import { useId, useMemo } from "react";
-import type { SpeedPoint } from "../speedAnalyzer";
-import { type SpeedMetricId } from "../speedMetrics";
+import type {
+  SpeedPoint,
+  SpeedMetricId,
+  TimelineSlice,
+} from "@myx/typing-core";
 import { buildSpeedGraphModel } from "./speedGraphModel";
-import type { TimelineSlice } from "../../timeline/timelineIndex";
 import { useElementSize } from "@myx/hooks";
 
 /** State and measuring for the graph; every decision lives in the model. */

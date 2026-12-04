@@ -1,8 +1,9 @@
-import type { CharStatus } from "../typingResults/accuracy/accuracyMapAnalyzer";
+/** CSS module class for each character of the live test. */
+export type CharClassKey = "correctChar" | "incorrectChar" | "idleChar";
 
 interface TokenConfig {
   char: string;
-  classNameKey: CharStatus;
+  classNameKey: CharClassKey;
   isCaretBefore: boolean;
 }
 
@@ -14,7 +15,7 @@ export function generateTextTokens(
   const charsTyped: number = typedText.length;
 
   return expectedChars.map((char, index) => {
-    let classNameKey: TokenConfig["classNameKey"] = "idleChar";
+    let classNameKey: CharClassKey = "idleChar";
 
     if (index < charsTyped) {
       classNameKey =

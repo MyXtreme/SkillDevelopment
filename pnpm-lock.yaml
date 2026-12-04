@@ -26,6 +26,9 @@ importers:
       '@myx/shell':
         specifier: workspace:*
         version: link:../../packages/shell
+      '@myx/typing-core':
+        specifier: workspace:*
+        version: link:../../packages/typing-core
       '@myx/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -170,6 +173,28 @@ importers:
       vite:
         specifier: ^8.0.12
         version: 8.4.1(@types/node@24.19.4)(esbuild@0.28.2)
+      vitest:
+        specifier: ^3.2.7
+        version: 3.2.7(@types/node@24.19.4)(lightningcss@1.33.0)
+
+  packages/typing-core:
+    dependencies:
+      '@myx/utils':
+        specifier: workspace:*
+        version: link:../utils
+    devDependencies:
+      '@myx/eslint-config':
+        specifier: workspace:*
+        version: link:../../tooling/eslint
+      '@myx/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
+      eslint:
+        specifier: ^10.3.0
+        version: 10.16.0
+      typescript:
+        specifier: ~6.0.2
+        version: 6.0.3
       vitest:
         specifier: ^3.2.7
         version: 3.2.7(@types/node@24.19.4)(lightningcss@1.33.0)

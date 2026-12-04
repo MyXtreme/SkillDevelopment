@@ -1,6 +1,6 @@
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
 import clsx from "clsx";
-import type { TypingAnalysis } from "../../analyzer";
+import type { TypingAnalysis } from "@myx/typing-core";
 import { formatToStringIfEmptyFill } from "@myx/utils";
 import { useResultActions, useResultSync } from "../ResultSyncContext";
 import type { ResultView } from "../resultSyncStore";

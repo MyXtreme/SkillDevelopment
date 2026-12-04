@@ -9,12 +9,13 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "@myx/hooks": "workspace:*",
     "@myx/input": "workspace:*",
     "@myx/shell": "workspace:*",
+    "@myx/typing-core": "workspace:*",
     "@myx/ui": "workspace:*",
     "@myx/utils": "workspace:*",
     "clsx": "^2.1.1",

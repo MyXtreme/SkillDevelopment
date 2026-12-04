@@ -5,11 +5,11 @@ import {
   type PointerEvent,
 } from "react";
 import { useElementSize } from "@myx/hooks";
-import type { RhythmSegment } from "../../rhythm/rhythmAnalyzer";
 import {
+  type RhythmSegment,
   sliceForChar,
   type TimelineIndex,
-} from "../../timeline/timelineIndex";
+} from "@myx/typing-core";
 import { PASSAGE_ID, type PassageWord } from "../passageModel";
 import {
   useResultActions,

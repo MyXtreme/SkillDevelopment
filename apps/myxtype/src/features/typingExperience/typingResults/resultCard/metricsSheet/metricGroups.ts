@@ -1,5 +1,5 @@
-import type { TypingAnalysis } from "../../analyzer";
-import { MISTAKE_META } from "../../accuracy/mistakeMeta";
+import type { TypingAnalysis } from "@myx/typing-core";
+import { MISTAKE_META } from "../../presentation/mistakeMeta";
 
 export interface MetricStat {
   id: string;

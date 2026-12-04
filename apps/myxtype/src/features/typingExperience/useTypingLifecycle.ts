@@ -1,5 +1,6 @@
 import { useCallback } from "react";
-import { useTypingContext, type TypingSession } from "./context/TypingContext";
+import { useTypingContext } from "./context/TypingContext";
+import type { TypingSession } from "@myx/typing-core";
 import { useAppContext } from "../../app/appContext";
 
 interface Handler {

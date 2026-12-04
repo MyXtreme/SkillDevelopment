@@ -1,6 +1,6 @@
 import { memo, type CSSProperties } from "react";
 import clsx from "clsx";
-import { MISTAKE_META } from "../../../accuracy/mistakeMeta";
+import { MISTAKE_META } from "../../../presentation/mistakeMeta";
 import type { PassageChar, PassageWord } from "../../passageModel";
 import styles from "./inspection-view.module.css";
 

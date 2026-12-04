@@ -6,9 +6,11 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import type { TypingAnalysis } from "../../../analyzer";
-import type { CharState } from "../../../accuracy/accuracyAnalyzer";
-import { buildMistakeBreakdown } from "../../../accuracy/mistakeBreakdown";
+import {
+  type TypingAnalysis,
+  type CharState,
+  buildMistakeBreakdown,
+} from "@myx/typing-core";
 import { formatTime } from "@myx/utils";
 import {
   buildPassageWords,

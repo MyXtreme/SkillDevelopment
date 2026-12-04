@@ -1,5 +1,5 @@
 import { useEffect, useRef, type MouseEvent } from "react";
-import type { TypingAnalysis } from "../../analyzer";
+import type { TypingAnalysis } from "@myx/typing-core";
 import { formatMetric, METRIC_GROUPS } from "./metricGroups";
 import styles from "./metrics-sheet.module.css";
 

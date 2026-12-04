@@ -1,12 +1,12 @@
 import type { KeyboardEvent, PointerEvent } from "react";
 import { useTypingContext } from "../../../context/TypingContext";
-import type { TypingAnalysis } from "../../analyzer";
-import { SpeedGraphView } from "../../speed/graph/speedGraph";
-import { useSpeedGraph } from "../../speed/graph/useSpeedGraph";
 import type {
+  TypingAnalysis,
   ActiveSpeedMetrics,
   SpeedMetricId,
-} from "../../speed/speedMetrics";
+} from "@myx/typing-core";
+import { SpeedGraphView } from "../../speed/graph/speedGraph";
+import { useSpeedGraph } from "../../speed/graph/useSpeedGraph";
 import {
   useResultActions,
   useResultSnapshot,

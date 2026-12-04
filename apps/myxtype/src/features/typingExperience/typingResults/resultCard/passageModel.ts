@@ -1,6 +1,8 @@
-import type { MistakeType } from "../../context/TypingContext";
-import type { CharState } from "../accuracy/accuracyAnalyzer";
-import type { MistakeBreakdown } from "../accuracy/mistakeBreakdown";
+import type {
+  MistakeType,
+  CharState,
+  MistakeBreakdown,
+} from "@myx/typing-core";
 
 export const PASSAGE_ID = "rc-passage";
 

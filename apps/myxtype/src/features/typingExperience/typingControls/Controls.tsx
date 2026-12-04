@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { useState } from "react";
 import { useAppContext } from "../../../app/appContext";
-import { type TypingConfiguration } from "../context/TypingContext";
+import type { TypingConfiguration } from "@myx/typing-core";
 import { MEASURE_CONFIG_OPTIONS } from "../typingDefaults";
 
 import controlStyles from "./controls.module.css";

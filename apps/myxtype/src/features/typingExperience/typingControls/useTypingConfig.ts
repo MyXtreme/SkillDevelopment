@@ -1,7 +1,5 @@
-import {
-  useTypingContext,
-  type TypingConfiguration,
-} from "../context/TypingContext";
+import { useTypingContext } from "../context/TypingContext";
+import type { TypingConfiguration } from "@myx/typing-core";
 
 interface ConfigAction {
   setDuration: (duration: number) => void;

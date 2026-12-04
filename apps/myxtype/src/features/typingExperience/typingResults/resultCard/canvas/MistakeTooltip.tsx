@@ -1,8 +1,5 @@
-import type { Mistake } from "../../../context/TypingContext";
-import {
-  MISTAKE_META,
-  visibleCharacter,
-} from "../../accuracy/mistakeMeta";
+import type { Mistake } from "@myx/typing-core";
+import { MISTAKE_META, visibleCharacter } from "../../presentation/mistakeMeta";
 import { markColor } from "../markColor";
 import styles from "./mistake-tooltip.module.css";
 

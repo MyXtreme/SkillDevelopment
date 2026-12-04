@@ -1,5 +1,4 @@
-import type { TypingAnalysis } from "../../analyzer";
-import type { CharState } from "../../accuracy/accuracyAnalyzer";
+import type { TypingAnalysis, CharState } from "@myx/typing-core";
 import type { PassageWord } from "../passageModel";
 import { CANVAS_PANEL_ID, HERO_TAB_IDS } from "../heroMetrics/heroTabIds";
 import { useResultSync } from "../ResultSyncContext";

@@ -2,14 +2,16 @@ import { useState, type CSSProperties } from "react";
 import clsx from "clsx";
 import { X } from "lucide-react";
 import { formatTime } from "@myx/utils";
-import type { SpeedPoint } from "../../speed/speedAnalyzer";
-import type { SpeedMetricId } from "../../speed/speedMetrics";
+import type {
+  SpeedPoint,
+  SpeedMetricId,
+  TimelineSlice,
+} from "@myx/typing-core";
 import { SpeedTooltip } from "../../speed/graph/speedGraph";
 import type {
   PlotSize,
   SpeedGraphModel,
 } from "../../speed/graph/speedGraphModel";
-import type { TimelineSlice } from "../../timeline/timelineIndex";
 import { useResultActions, useResultSync } from "../ResultSyncContext";
 import { markColor } from "../markColor";
 import { MistakeTooltip } from "./MistakeTooltip";

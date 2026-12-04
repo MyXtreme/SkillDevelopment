@@ -1,5 +1,4 @@
-import type { MistakeType } from "../../context/TypingContext";
-import type { RhythmType } from "../rhythm/rhythmAnalyzer";
+import type { MistakeType, RhythmType } from "@myx/typing-core";
 
 export type ResultView = "graph" | "inspect";
 export type HoverSource = "graph" | "minimap" | "keyboard";

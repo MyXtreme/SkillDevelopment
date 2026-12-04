@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ReplayFrame } from "../../../analyzer";
+import type { ReplayFrame } from "@myx/typing-core";
 
 export type ReplayRate = 1 | 2 | 4;
 const RATES: ReplayRate[] = [1, 2, 4];
