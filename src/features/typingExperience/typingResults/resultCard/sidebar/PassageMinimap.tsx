@@ -2,7 +2,6 @@ import {
   useMemo,
   useRef,
   type KeyboardEvent,
-  type MouseEvent,
   type PointerEvent,
 } from "react";
 import { useElementSize } from "../../../../../hooks/resizeManager/useElementSize";
@@ -73,7 +72,7 @@ export function PassageMinimap({ words, timeline, rhythm }: PassageMinimapProps)
   const lensTop = lensRects[0]?.y ?? 0;
   const lensBottom = (lensRects[lensRects.length - 1]?.y ?? 0) + model.barHeight;
 
-  const charFromEvent = (event: MouseEvent<HTMLElement>) => {
+  const charFromEvent = (event: PointerEvent<HTMLElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     return model.charAt(
       event.clientX - box.left - GUTTER,
@@ -110,12 +109,6 @@ export function PassageMinimap({ words, timeline, rhythm }: PassageMinimapProps)
     }
   };
 
-  const onClick = (event: MouseEvent<HTMLDivElement>) => {
-    if (inspect) return;
-    const charIndex = charFromEvent(event);
-    if (charIndex >= 0) actions.inspectAt(charIndex);
-  };
-
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const { rows } = model;
     if (rows.length === 0) return;
@@ -130,12 +123,6 @@ export function PassageMinimap({ words, timeline, rhythm }: PassageMinimapProps)
       return;
     }
 
-    if (event.key === "Enter" || event.key === " ") {
-      const current = state.hover ? timeline.slices[state.hover.sliceIndex] : undefined;
-      event.preventDefault();
-      actions.inspectAt(current?.charStart ?? 0);
-      return;
-    }
     if (!step) return;
     event.preventDefault();
     // Step through the slices, as the graph does with left/right.
@@ -158,7 +145,7 @@ export function PassageMinimap({ words, timeline, rhythm }: PassageMinimapProps)
       aria-label={
         inspect
           ? "Passage minimap. Up and down arrows scroll the passage."
-          : "Passage minimap. Up and down arrows step through time, Enter inspects."
+          : "Passage minimap. Up and down arrows step through time."
       }
       aria-controls={inspect ? PASSAGE_ID : undefined}
       aria-orientation={inspect ? "vertical" : undefined}
@@ -170,7 +157,6 @@ export function PassageMinimap({ words, timeline, rhythm }: PassageMinimapProps)
       onPointerDown={onPointerDown}
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
-      onClick={onClick}
       onKeyDown={onKeyDown}
       onBlur={() => actions.clearHover("keyboard")}
     >

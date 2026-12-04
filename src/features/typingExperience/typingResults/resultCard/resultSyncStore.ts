@@ -17,7 +17,7 @@ export interface ResultSyncState {
   view: ResultView;
   /** The one source of truth for the graph cursor and the minimap range. */
   hover: TimelineHover | null;
-  /** A hovered stacked-bar segment: the minimap dims everything else. */
+  /** A selected stacked-bar segment: the minimap dims everything else. */
   highlight: SegmentHighlight;
   /** Minimap click → scroll the passage there. The nonce re-fires a target. */
   inspectTarget: { charIndex: number; nonce: number } | null;
