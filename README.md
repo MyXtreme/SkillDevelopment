@@ -1,22 +1,21 @@
 # MyX
 
 A family of focused skill apps that share one look, one shell and one set
-of building blocks. **MyXtype** (typing) is the first; MyXread, MyXrecall
-and MyXevoke follow.
+of building blocks. **MyXtype** (typing) is the first; MyXread follow.
 
 ## Workspace
 
-| Path | Package | What it is |
-| --- | --- | --- |
-| `apps/myxtype` | `@myx/myxtype` | The typing app (Vite + React + Redux Toolkit) |
-| `packages/typing-core` | `@myx/typing-core` | Typing domain: session model, recording, metrics, insights. Framework-free |
-| `packages/ui` | `@myx/ui` | Presentational components, design tokens and themes |
-| `packages/hooks` | `@myx/hooks` | Generic React hooks |
-| `packages/input` | `@myx/input` | Keyboard input manager |
-| `packages/shell` | `@myx/shell` | The MyX frame, layout and preferences state, store parts |
-| `packages/utils` | `@myx/utils` | Pure helpers |
-| `tooling/*` | `@myx/tsconfig`, `@myx/eslint-config` | Shared configs |
-| `services/api` | — | Go API (planned, see its README) |
+| Path                   | Package                               | What it is                                                                 |
+| ---------------------- | ------------------------------------- | -------------------------------------------------------------------------- |
+| `apps/myxtype`         | `@myx/myxtype`                        | The typing app (Vite + React + Redux Toolkit)                              |
+| `packages/typing-core` | `@myx/typing-core`                    | Typing domain: session model, recording, metrics, insights. Framework-free |
+| `packages/ui`          | `@myx/ui`                             | Presentational components, design tokens and themes                        |
+| `packages/hooks`       | `@myx/hooks`                          | Generic React hooks                                                        |
+| `packages/input`       | `@myx/input`                          | Keyboard input manager                                                     |
+| `packages/shell`       | `@myx/shell`                          | The MyX frame, layout and preferences state, store parts                   |
+| `packages/utils`       | `@myx/utils`                          | Pure helpers                                                               |
+| `tooling/*`            | `@myx/tsconfig`, `@myx/eslint-config` | Shared configs                                                             |
+| `services/api`         | —                                     | Go API (planned, see its README)                                           |
 
 Packages are consumed as TypeScript source; there is no package build step.
 
