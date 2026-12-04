@@ -1,24 +1,26 @@
-import { memo, type CSSProperties } from "react";
+import { memo } from "react";
 import clsx from "clsx";
 import { MISTAKE_META } from "../../presentation/mistakeMeta";
-import type { PassageChar, PassageWord } from "../../passageModel";
+import { cssVar } from "../../presentation/cssVar";
+import { isMarked, type PassageChar, type PassageWord } from "../../passageModel";
 import styles from "./inspection-view.module.css";
 
+/** Class and color for a character's mark. */
 function charProps(char: PassageChar) {
   const { mark } = char;
   if (mark.kind === "correct") return { className: styles.correct };
   if (mark.kind === "untyped") return { className: styles.untyped };
-  const meta = MISTAKE_META[mark.type];
   return {
     className: clsx(
       styles.marked,
       mark.kind === "corrected" ? styles.corrected : styles.uncorrected,
     ),
-    style: { "--c": meta.colorVar } as CSSProperties,
+    style: cssVar("--c", MISTAKE_META[mark.type].colorVar),
   };
 }
 
-const display = (character: string) =>
+/** Line breaks and tabs printed visibly in the passage. */
+const glyph = (character: string) =>
   character === "\n" ? "↵\n" : character === "\t" ? "→" : character;
 
 interface PassageTextProps {
@@ -39,9 +41,7 @@ export const PassageText = memo(function PassageText({
   caretIndex,
   focusIndex,
 }: PassageTextProps) {
-  const lastIndex = words.length
-    ? words[words.length - 1].charEnd
-    : 0;
+  const textEnd = words.length ? words[words.length - 1].charEnd : 0;
 
   return (
     <>
@@ -49,7 +49,7 @@ export const PassageText = memo(function PassageText({
         <span key={word.charStart} className={styles.word} data-word>
           {word.chars.map((char) => {
             const props = charProps(char);
-            const marked = char.mark.kind === "uncorrected" || char.mark.kind === "corrected";
+            const marked = isMarked(char.mark);
             const caret = caretIndex === char.index;
             return (
               <span
@@ -61,13 +61,13 @@ export const PassageText = memo(function PassageText({
                 className={clsx(props.className, caret && styles.caret)}
                 style={props.style}
               >
-                {display(char.shown)}
+                {glyph(char.shown)}
               </span>
             );
           })}
         </span>
       ))}
-      {caretIndex !== null && caretIndex >= lastIndex && (
+      {caretIndex !== null && caretIndex >= textEnd && (
         <span className={clsx(styles.word, styles.caret)} data-caret>
           {" "}
         </span>

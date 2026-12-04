@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import type { MouseEvent } from "react";
+import { useTransientFlag } from "@myx/hooks";
 import { ArrowRight, RotateCcw, Send } from "lucide-react";
 import { IconButton } from "@myx/ui";
 import { ScrollTextIcon } from "./ScrollTextIcon";
@@ -28,16 +29,7 @@ export function ResultActions({
   onNext,
   onOpenMetrics,
 }: ResultActionsProps) {
-  const [notice, setNotice] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  const onShare = () => {
-    window.clearTimeout(timer.current);
-    setNotice(true);
-    timer.current = window.setTimeout(() => setNotice(false), NOTICE_MS);
-  };
+  const [notice, onShare] = useTransientFlag(NOTICE_MS);
 
   return (
     <div className={styles.bar} role="group" aria-label="Next actions">

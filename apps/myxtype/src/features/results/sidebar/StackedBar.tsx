@@ -1,18 +1,10 @@
-import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
-import { markColor } from "../presentation/markColor";
+import { cssVar } from "../presentation/cssVar";
+import type { BarSegment } from "./stackedBarLayout";
+import { useStackedBar } from "./useStackedBar";
 import styles from "./stacked-bar.module.css";
 
-export interface BarSegment {
-  key: string;
-  share: number; // 0..1
-  colorVar: string;
-  label: string;
-  /** Exact amount, e.g. "12" or "4.2s"; shown for the selected segment. */
-  count: string;
-  /** Share of the bar, e.g. "34%". */
-  percent: string;
-}
+export type { BarSegment } from "./stackedBarLayout";
 
 interface StackedBarProps {
   /** Names the data shown, e.g. "Rhythm"; shown above the bar. */
@@ -26,8 +18,6 @@ interface StackedBarProps {
   /** The selected segment's key, or null when the selection is cleared. */
   onSelect: (key: string | null) => void;
 }
-
-const MIN_VISIBLE_SHARE = 0.035;
 
 /**
  * A compact 100% bar under a title. Hovering it shows a plain legend (color
@@ -43,141 +33,78 @@ export function StackedBar({
   mode,
   onSelect,
 }: StackedBarProps) {
-  const rootRef = useRef<HTMLElement>(null);
-  const [hovered, setHovered] = useState(false);
-  // Scoped to the mode, so a new subject (view switch) starts unselected.
-  const [selection, setSelection] = useState<{ mode: string; key: string } | null>(null);
-  const selectedKey = selection?.mode === mode ? selection.key : null;
-  const setSelectedKey = (key: string | null) =>
-    setSelection(key === null ? null : { mode, key });
-
-  const empty = segments.every((segment) => segment.share <= 0);
-  const positions = Array.from({ length: slots }, (_, i) => segments[i]);
-  const firstVisible = positions.findIndex((s) => s && s.share > 0);
-  const legend = segments.filter((segment) => segment.share > 0);
-  const selected = legend.find((segment) => segment.key === selectedKey);
-
-  const select = (key: string | null) => {
-    setSelectedKey(key);
-    onSelect(key);
-  };
-
-  // Clicking anywhere outside the bar clears the selection.
-  useEffect(() => {
-    if (selectedKey === null) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setSelection(null);
-        onSelect(null);
-      }
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [selectedKey, onSelect]);
-
-  const open = hovered && !empty;
+  const bar = useStackedBar({ slots, segments, mode, onSelect });
 
   return (
-    <section
-      ref={rootRef}
-      className={styles.root}
-      aria-label={title}
-      onPointerEnter={() => setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
-      onFocus={() => setHovered(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-          setHovered(false);
-        }
-      }}
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && selectedKey !== null) {
-          event.stopPropagation();
-          select(null);
-        }
-      }}
-    >
+    <section {...bar.rootProps} className={styles.root} aria-label={title}>
       <header className={styles.header}>
         <span className={styles.title}>{title}</span>
-        {selected && (
+        {bar.selected && (
           <span className={styles.selection}>
             <span
               className={styles.swatch}
-              style={markColor(selected.colorVar)}
+              style={cssVar("--c", bar.selected.colorVar)}
             />
-            {selected.label} · {selected.percent}
+            {bar.selected.label} · {bar.selected.percent}
           </span>
         )}
       </header>
 
       <div
-        className={clsx(styles.track, empty && styles.trackEmpty)}
-        role={empty ? undefined : "group"}
-        aria-label={empty ? emptyLabel : `${title} segments`}
+        className={clsx(styles.track, bar.empty && styles.trackEmpty)}
+        role={bar.empty ? undefined : "group"}
+        aria-label={bar.empty ? emptyLabel : `${title} segments`}
       >
-        {positions.map((segment, index) => {
-          const share = segment?.share ?? 0;
-          const visible = segment !== undefined && share > 0;
-          const isSelected = visible && segment.key === selectedKey;
-          return (
-            <span
-              key={index}
-              className={clsx(styles.segment, {
-                [styles.dimmed]: selectedKey !== null && !isSelected,
-                [styles.selected]: isSelected,
-              })}
-              style={{
-                flexGrow: visible ? Math.max(share, MIN_VISIBLE_SHARE) : 0,
-              }}
-            >
-              {visible && (
-                <button
-                  key={mode}
-                  type="button"
-                  className={clsx(
-                    styles.fill,
-                    index === firstVisible && styles.fillFirst,
-                  )}
-                  style={markColor(segment.colorVar)}
-                  aria-pressed={isSelected}
-                  aria-label={`${segment.label}: ${segment.count}, ${segment.percent}`}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => select(isSelected ? null : segment.key)}
-                />
-              )}
-            </span>
-          );
-        })}
+        {bar.slots.map(({ index, segment, selected, dimmed, grow, first }) => (
+          <span
+            key={index}
+            className={clsx(styles.segment, {
+              [styles.dimmed]: dimmed,
+              [styles.selected]: selected,
+            })}
+            style={{ flexGrow: grow }}
+          >
+            {segment && (
+              <button
+                key={mode}
+                type="button"
+                className={clsx(styles.fill, first && styles.fillFirst)}
+                style={cssVar("--c", segment.colorVar)}
+                aria-pressed={selected}
+                aria-label={`${segment.label}: ${segment.count}, ${segment.percent}`}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => bar.toggle(segment.key)}
+              />
+            )}
+          </span>
+        ))}
       </div>
 
-      {open && (
+      {bar.tipOpen && (
         <div className={styles.tip} role="tooltip">
           <ul className={styles.rows}>
-            {legend.map((segment) => {
-              const active = segment.key === selectedKey;
-              return (
-                <li
-                  key={`${mode}-${segment.key}`}
-                  className={clsx(styles.row, {
-                    [styles.rowActive]: active,
-                    [styles.rowMuted]: selectedKey !== null && !active,
-                  })}
-                >
-                  <span
-                    className={styles.swatch}
-                    style={markColor(segment.colorVar)}
-                  />
-                  <span className={styles.label}>{segment.label}</span>
-                  {active && (
-                    <span className={styles.value}>
-                      {segment.count} · {segment.percent}
-                    </span>
-                  )}
-                </li>
-              );
-            })}
+            {bar.legend.map(({ segment, active, muted }) => (
+              <li
+                key={`${mode}-${segment.key}`}
+                className={clsx(styles.row, {
+                  [styles.rowActive]: active,
+                  [styles.rowMuted]: muted,
+                })}
+              >
+                <span
+                  className={styles.swatch}
+                  style={cssVar("--c", segment.colorVar)}
+                />
+                <span className={styles.label}>{segment.label}</span>
+                {active && (
+                  <span className={styles.value}>
+                    {segment.count} · {segment.percent}
+                  </span>
+                )}
+              </li>
+            ))}
           </ul>
-          {selectedKey === null && (
+          {!bar.hasSelection && (
             <span className={styles.hint}>Click a segment for details</span>
           )}
         </div>

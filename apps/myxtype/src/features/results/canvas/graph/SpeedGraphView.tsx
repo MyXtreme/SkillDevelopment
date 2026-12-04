@@ -1,4 +1,4 @@
-import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { formatTime } from "@myx/utils";
 import type { SpeedPoint, SpeedMetricId } from "@myx/typing-core";
@@ -12,14 +12,12 @@ import {
   type SpeedGraphModel,
   type TooltipModel,
 } from "./speedGraphModel";
+import { cssVar } from "../../presentation/cssVar";
 import styles from "./speed-graph.module.css";
 
 const AXIS_TICK = { fill: "var(--color-secondary)", fontSize: 11 };
 const AXIS_LINE = { stroke: "var(--color-secondary)", strokeOpacity: 0.4 };
 const LINE_OPACITY = 0.85;
-
-const lineColor = (color: string) =>
-  ({ "--line-color": color }) as CSSProperties;
 
 export function LineSample({
   line,
@@ -45,13 +43,19 @@ export function LineSample({
   );
 }
 
+/** Legend swatch: a touch heavier than the plotted line so the color
+    reads at this small size. */
+export function LegendSample({ line }: { line: PlannedLine }) {
+  return <LineSample line={line} strokeWidth={line.strokeWidth + 0.5} />;
+}
+
 export function SpeedTooltip({ tooltip }: { tooltip: TooltipModel }) {
   return (
     <div className={styles.tooltip}>
       <div className={styles.tooltipTime}>{tooltip.time}</div>
       {tooltip.rows.map((row) => (
         <div key={row.id} className={styles.tooltipRow}>
-          <span className={styles.swatch} style={lineColor(row.color)} />
+          <span className={styles.swatch} style={cssVar("--line-color", row.color)} />
           <span className={styles.tooltipLabel}>{row.label}</span>
           <span className={styles.tooltipValue}>{row.value}</span>
         </div>

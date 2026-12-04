@@ -1,8 +1,11 @@
-import type {
-  MistakeType,
-  CharState,
-  MistakeBreakdown,
+import {
+  buildMistakeBreakdown,
+  type CharState,
+  type Mistake,
+  type MistakeBreakdown,
+  type MistakeType,
 } from "@myx/typing-core";
+import { lastIndexAtOrBefore } from "@myx/utils";
 
 export const PASSAGE_ID = "rc-passage";
 
@@ -35,6 +38,10 @@ export interface PassageRow {
   charEnd: number;
   words: { word: number; column: number }[];
 }
+
+/** A character that carries a mistake (still wrong or fixed). */
+export const isMarked = (mark: CharMark) =>
+  mark.kind === "uncorrected" || mark.kind === "corrected";
 
 const MARK_RANK: Record<CharMark["kind"], number> = {
   untyped: 0,
@@ -131,15 +138,9 @@ export function wrapPassage(
   return rows;
 }
 
+/** The row a character sits on (the first row for anything before it). */
 export function rowOfChar(rows: readonly PassageRow[], charIndex: number) {
-  let low = 0;
-  let high = rows.length - 1;
-  while (low < high) {
-    const mid = (low + high + 1) >>> 1;
-    if (rows[mid].charStart <= charIndex) low = mid;
-    else high = mid - 1;
-  }
-  return Math.max(0, low);
+  return Math.max(0, lastIndexAtOrBefore(rows, charIndex, (row) => row.charStart));
 }
 
 /** Replay: the passage as it stood after a frame, against the final layout. */
@@ -163,4 +164,44 @@ export function statesAtFrame(
         : null,
     };
   });
+}
+
+/** Tests that end on the text show what was never reached; others do not. */
+export const visibleCharStates = (
+  states: readonly CharState[],
+  showUntyped: boolean,
+): readonly CharState[] =>
+  showUntyped ? states : states.filter((state) => state.typed !== null);
+
+/**
+ * Replay: the passage as it stood at a frame, with only the mistakes made
+ * so far, laid out on the final text so nothing reflows.
+ */
+export function buildReplayWords(
+  states: readonly CharState[],
+  mistakes: readonly Mistake[],
+  frame: { elapsedMs: number; text: string } | undefined,
+): PassageWord[] {
+  const elapsed = frame?.elapsedMs ?? 0;
+  const soFar = buildMistakeBreakdown(
+    mistakes.filter((mistake) => mistake.elapsedMs <= elapsed),
+  );
+  return buildPassageWords(statesAtFrame(states, frame?.text ?? ""), soFar);
+}
+
+/** Every printed character by its index in the text. */
+export function indexPassageChars(words: readonly PassageWord[]) {
+  const map = new Map<number, PassageChar>();
+  for (const word of words) {
+    for (const char of word.chars) map.set(char.index, char);
+  }
+  return map;
+}
+
+/** The first character with a mistake, where keyboard focus starts. */
+export function firstMarkedIndex(words: readonly PassageWord[]): number | null {
+  for (const word of words) {
+    for (const char of word.chars) if (isMarked(char.mark)) return char.index;
+  }
+  return null;
 }

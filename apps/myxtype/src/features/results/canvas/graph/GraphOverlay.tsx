@@ -1,24 +1,14 @@
-import { useState, type CSSProperties } from "react";
 import clsx from "clsx";
 import { X } from "lucide-react";
-import { formatTime } from "@myx/utils";
-import type {
-  SpeedPoint,
-  SpeedMetricId,
-  TimelineSlice,
-} from "@myx/typing-core";
-import { SpeedTooltip } from "./SpeedGraphView";
-import type {
-  PlotSize,
-  SpeedGraphModel,
-} from "./speedGraphModel";
-import { useResultActions, useResultSync } from "../../state/hooks";
-import { markColor } from "../../presentation/markColor";
+import type { SpeedMetricId, SpeedPoint, TimelineSlice } from "@myx/typing-core";
+import { cssVar } from "../../presentation/cssVar";
 import { MistakeTooltip } from "../MistakeTooltip";
+import { SpeedTooltip } from "./SpeedGraphView";
+import type { PlotSize, SpeedGraphModel } from "./speedGraphModel";
+import { useGraphOverlay } from "./useGraphOverlay";
 import styles from "./graph-overlay.module.css";
 
-const TOOLTIP_GAP = 14;
-const TOOLTIP_FLIP_PX = 180;
+const MARK_PX = 10;
 
 interface GraphOverlayProps<K extends SpeedMetricId> {
   series: readonly SpeedPoint<K>[];
@@ -27,106 +17,57 @@ interface GraphOverlayProps<K extends SpeedMetricId> {
   plotSize: PlotSize;
 }
 
-const MARK_HIT_PX = 18;
-const MARK_PX = 10;
-
 /**
  * Everything drawn over the chart from shared state: the cursor and tooltip
  * (whoever moved the hover, graph or minimap), and the mistake marks, placed
  * on their own right-hand scale (mistakes per second), each with its own
  * pointer target.
  */
-export function GraphOverlay<K extends SpeedMetricId>({
-  series,
-  slices,
-  model,
-  plotSize,
-}: GraphOverlayProps<K>) {
-  const hover = useResultSync((state) => state.hover);
-  const { setHover } = useResultActions();
-  const [tickSlice, setTickSlice] = useState<number | null>(null);
-
-  const sliceIndex = hover?.sliceIndex ?? -1;
-  const slice = slices[sliceIndex];
-  const point = slice ? series[slice.pointIndex] : undefined;
-  const cursorX = point ? model.xToPx(point.t) : 0;
-  const onTick = tickSlice !== null && tickSlice === sliceIndex;
-  const flip = cursorX > plotSize.width - TOOLTIP_FLIP_PX;
-
-  const tooltipStyle: CSSProperties = flip
-    ? { right: plotSize.width - cursorX + TOOLTIP_GAP, top: model.plot.top }
-    : { left: cursorX + TOOLTIP_GAP, top: model.plot.top };
+export function GraphOverlay<K extends SpeedMetricId>(props: GraphOverlayProps<K>) {
+  const { cursor, marks, tooltip } = useGraphOverlay(props);
 
   return (
     <div className={styles.overlay}>
-      {point && (
+      {cursor && (
         <>
           <div
             className={styles.cursor}
-            style={{
-              left: cursorX,
-              top: model.plot.top,
-              height: model.plot.bottom - model.plot.top,
-            }}
+            style={{ left: cursor.x, top: cursor.top, height: cursor.height }}
           />
-          {!onTick &&
-            model.lines.map((line) => (
-              <span
-                key={line.id}
-                className={styles.marker}
-                style={{
-                  left: cursorX,
-                  top: model.yToPx(point[line.id]),
-                  background: line.color,
-                }}
-              />
-            ))}
+          {cursor.markers.map((marker) => (
+            <span
+              key={marker.id}
+              className={styles.marker}
+              style={{ left: cursor.x, top: marker.y, background: marker.color }}
+            />
+          ))}
         </>
       )}
 
-      {model.errorTicks.map((tick) => (
+      {marks.map((mark) => (
         <span
-          key={tick.sliceIndex}
-          className={clsx(styles.hit, {
-            [styles.hitActive]: tick.sliceIndex === sliceIndex,
-          })}
-          style={{
-            ...markColor(tick.colorVar),
-            left: tick.x - MARK_HIT_PX / 2,
-            top: tick.y - MARK_HIT_PX / 2,
-            width: MARK_HIT_PX,
-            height: MARK_HIT_PX,
-          }}
-          onPointerMove={(event) => {
-            event.stopPropagation();
-            setTickSlice(tick.sliceIndex);
-            setHover({ source: "graph", sliceIndex: tick.sliceIndex });
-          }}
-          onPointerLeave={() => setTickSlice(null)}
+          key={mark.key}
+          className={clsx(styles.hit, { [styles.hitActive]: mark.active })}
+          style={{ ...cssVar("--c", mark.colorVar), ...mark.box }}
+          onPointerMove={mark.onPointerMove}
+          onPointerLeave={mark.onPointerLeave}
         >
-          <X
-            className={styles.mark}
-            size={MARK_PX}
-            aria-hidden="true"
-          />
+          <X className={styles.mark} size={MARK_PX} aria-hidden="true" />
         </span>
       ))}
 
-      {point && slice && (
-        <div className={styles.tooltip} style={tooltipStyle}>
-          {onTick ? (
-            <MistakeTooltip
-              heading={formatTime(point.t)}
-              mistakes={slice.mistakes}
-            />
+      {tooltip && (
+        <div className={styles.tooltip} style={tooltip.position}>
+          {tooltip.onTick ? (
+            <MistakeTooltip heading={tooltip.time} mistakes={tooltip.mistakes} />
           ) : (
             <>
-              <SpeedTooltip tooltip={model.tooltipFor(point)} />
-              {hover?.source === "keyboard" && slice.mistakes.length > 0 && (
+              <SpeedTooltip tooltip={tooltip.speeds} />
+              {tooltip.showKeyboardMistakes && (
                 <div className={styles.keyboardMistakes}>
                   <MistakeTooltip
                     heading="in this second"
-                    mistakes={slice.mistakes}
+                    mistakes={tooltip.mistakes}
                   />
                 </div>
               )}

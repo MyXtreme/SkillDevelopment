@@ -1,4 +1,10 @@
 import type { TypingAnalysis } from "@myx/typing-core";
+import {
+  formatDuration,
+  formatPercent,
+  formatPercentOf100,
+  formatWhole,
+} from "@myx/utils";
 import { MISTAKE_META } from "../presentation/mistakeMeta";
 
 export interface MetricStat {
@@ -17,11 +23,10 @@ export interface MetricGroup {
   stats: readonly MetricStat[];
 }
 
-const whole = (value: number) => String(Math.round(value));
-const percent = (value: number) => `${Math.round(value * 100)}%`;
-const percentOf100 = (value: number) => `${Math.round(value)}%`;
-const seconds = (ms: number) =>
-  ms < 10000 ? `${(ms / 1000).toFixed(1)}s` : `${Math.round(ms / 1000)}s`;
+const whole = formatWhole;
+const percent = formatPercent;
+const percentOf100 = formatPercentOf100;
+const seconds = formatDuration;
 
 /**
  * Everything below the hero pair, grouped for the metrics sheet. Add an entry
@@ -195,7 +200,24 @@ export const METRIC_GROUPS: readonly MetricGroup[] = [
   },
 ];
 
-export function formatMetric(stat: MetricStat, analysis: TypingAnalysis) {
+export interface FormattedStat {
+  id: string;
+  label: string;
+  value: string;
+  hint?: string;
+}
+
+export interface FormattedGroup {
+  id: string;
+  title: string;
+  lead: FormattedStat;
+  stats: FormattedStat[];
+}
+
+export function formatMetric(
+  stat: MetricStat,
+  analysis: TypingAnalysis,
+): FormattedStat {
   const label =
     typeof stat.label === "function" ? stat.label(analysis) : stat.label;
   const raw = stat.value(analysis);
@@ -205,5 +227,14 @@ export function formatMetric(stat: MetricStat, analysis: TypingAnalysis) {
       : typeof raw === "string"
         ? raw
         : (stat.format ?? whole)(raw);
-  return { label, value };
+  return { id: stat.id, label, value, hint: stat.hint };
 }
+
+/** Every group with its numbers ready to show. */
+export const formatMetricGroups = (analysis: TypingAnalysis): FormattedGroup[] =>
+  METRIC_GROUPS.map((group) => ({
+    id: group.id,
+    title: group.title,
+    lead: formatMetric(group.lead, analysis),
+    stats: group.stats.map((stat) => formatMetric(stat, analysis)),
+  }));

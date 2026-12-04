@@ -1,4 +1,9 @@
-import type { MistakeType, RhythmSegment } from "@myx/typing-core";
+import type {
+  MistakeType,
+  RhythmSegment,
+  TimelineSlice,
+} from "@myx/typing-core";
+import { clamp } from "@myx/utils";
 import { MISTAKE_META } from "../presentation/mistakeMeta";
 import {
   rowOfChar,
@@ -6,7 +11,10 @@ import {
   type PassageRow,
   type PassageWord,
 } from "../passageModel";
-import type { SegmentHighlight } from "../state/resultViewSlice";
+import type {
+  PassageViewport,
+  SegmentHighlight,
+} from "../state/resultViewSlice";
 
 /** Columns of the abstract map: narrow and tall, like an editor minimap. */
 export const MINIMAP_COLUMN_PX = 5;
@@ -163,3 +171,60 @@ export function stripMatches(
       segment.charStart < strip.charEnd,
   );
 }
+
+/** Strips outside a selected stacked-bar segment fade back. */
+const DIMMED_OPACITY = 0.18;
+
+export const stripOpacity = (
+  strip: MinimapStrip,
+  highlight: SegmentHighlight,
+  rhythm: readonly RhythmSegment[],
+) =>
+  stripMatches(strip, highlight, rhythm)
+    ? strip.opacity
+    : strip.opacity * DIMMED_OPACITY;
+
+export interface MinimapLens {
+  top: number;
+  bottom: number;
+}
+
+/**
+ * The lens frames the visible rows in Inspection mode and the hovered
+ * slice's characters in Graph mode; null when there is nothing to frame.
+ */
+export function minimapLens(
+  model: MinimapModel,
+  inspect: boolean,
+  slice: TimelineSlice | undefined,
+  viewport: PassageViewport | null,
+): MinimapLens | null {
+  const rects = inspect
+    ? viewport
+      ? model.rangeRects(viewport.firstChar, viewport.lastChar + 1)
+      : []
+    : slice
+      ? model.rangeRects(slice.charStart, Math.max(slice.charEnd, slice.charStart + 1))
+      : [];
+  if (rects.length === 0) return null;
+  return {
+    top: rects[0].y,
+    bottom: rects[rects.length - 1].y + model.barHeight,
+  };
+}
+
+/** The last character the map covers (its scrollbar range). */
+export const lastMapChar = (model: MinimapModel) =>
+  model.rows[model.rows.length - 1]?.charEnd ?? 0;
+
+/** Inspection: the character a row step scrolls the passage to. */
+export const scrollStepTarget = (
+  model: MinimapModel,
+  viewport: PassageViewport,
+  direction: 1 | -1,
+) =>
+  clamp(
+    direction > 0 ? viewport.lastChar + 1 : viewport.firstChar - 1,
+    0,
+    lastMapChar(model) - 1,
+  );

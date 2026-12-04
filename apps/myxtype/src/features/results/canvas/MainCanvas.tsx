@@ -1,6 +1,6 @@
 import type { TypingAnalysis, CharState } from "@myx/typing-core";
 import type { PassageWord } from "../passageModel";
-import { CANVAS_PANEL_ID, HERO_TAB_IDS } from "../hero/heroTabIds";
+import { CANVAS_PANEL_ID, HERO_TAB_IDS } from "../hero/heroTabs";
 import { useResultSync } from "../state/hooks";
 import { InspectionView } from "./inspection/InspectionView";
 import { ResultGraph } from "./graph/ResultGraph";

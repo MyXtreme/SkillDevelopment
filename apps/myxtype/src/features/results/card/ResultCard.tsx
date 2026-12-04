@@ -1,17 +1,12 @@
-import { useMemo, useState } from "react";
 import type { TypingAnalysis } from "@myx/typing-core";
 import { ResultActions } from "../actions/ResultActions";
 import { MainCanvas } from "../canvas/MainCanvas";
 import { HeroMetrics } from "../hero/HeroMetrics";
 import { MetricsSheet } from "../metricsSheet/MetricsSheet";
-import { buildPassageWords } from "../passageModel";
 import { Sidebar } from "../sidebar/Sidebar";
 import { SidebarDock } from "../sidebar/SidebarDock";
-import { useMediaQuery } from "@myx/hooks";
+import { useResultCard } from "./useResultCard";
 import styles from "./result-card.module.css";
-
-/** Must match the sidebar breakpoint in result-card.module.css. */
-const SIDEBAR_DOCKED = "(max-width: 899px)";
 
 interface ResultCardProps {
   results: TypingAnalysis;
@@ -25,23 +20,10 @@ interface ResultCardProps {
  * underneath.
  */
 export function ResultCard({ results, onRetry, onNext }: ResultCardProps) {
-  const docked = useMediaQuery(SIDEBAR_DOCKED);
-  const [metricsOpen, setMetricsOpen] = useState(false);
-
-  const { characterStates, showUntypedCharacters, breakdown } = results.accuracy;
-  const states = useMemo(
-    () =>
-      showUntypedCharacters
-        ? characterStates
-        : characterStates.filter((state) => state.typed !== null),
-    [characterStates, showUntypedCharacters],
+  const card = useResultCard(results);
+  const sidebar = (
+    <Sidebar results={results} words={card.words} docked={card.docked} />
   );
-  const words = useMemo(
-    () => buildPassageWords(states, breakdown),
-    [states, breakdown],
-  );
-
-  const sidebar = <Sidebar results={results} words={words} docked={docked} />;
 
   return (
     <section className={styles.card} aria-label="Test results">
@@ -49,9 +31,9 @@ export function ResultCard({ results, onRetry, onNext }: ResultCardProps) {
         <HeroMetrics results={results} />
       </div>
       <div className={styles.canvas}>
-        <MainCanvas results={results} states={states} words={words} />
+        <MainCanvas results={results} states={card.states} words={card.words} />
       </div>
-      {docked ? (
+      {card.docked ? (
         <SidebarDock>{sidebar}</SidebarDock>
       ) : (
         <div className={styles.sidebar}>{sidebar}</div>
@@ -60,13 +42,13 @@ export function ResultCard({ results, onRetry, onNext }: ResultCardProps) {
         <ResultActions
           onRetry={onRetry}
           onNext={onNext}
-          onOpenMetrics={() => setMetricsOpen(true)}
+          onOpenMetrics={card.openMetrics}
         />
       </div>
       <MetricsSheet
         results={results}
-        open={metricsOpen}
-        onClose={() => setMetricsOpen(false)}
+        open={card.metricsOpen}
+        onClose={card.closeMetrics}
       />
     </section>
   );

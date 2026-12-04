@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useRef, type RefObject } from "react";
+import { prefersReducedMotion } from "@myx/hooks";
 import { useResultActions, useResultSync } from "../../state/hooks";
 
 const PULSE_MS = 900;
-
-const prefersReducedMotion = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Top of an element inside the scroll container's content. */
 function topWithin(container: HTMLElement, element: HTMLElement) {

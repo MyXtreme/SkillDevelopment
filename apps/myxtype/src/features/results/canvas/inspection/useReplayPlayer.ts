@@ -1,25 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReplayFrame } from "@myx/typing-core";
+import { lastIndexAtOrBefore } from "@myx/utils";
 
 export type ReplayRate = 1 | 2 | 4;
 const RATES: ReplayRate[] = [1, 2, 4];
 
 /** Last frame at or before a time, -1 before the first key. */
-function frameAt(frames: readonly ReplayFrame[], elapsedMs: number): number {
-  let low = 0;
-  let high = frames.length - 1;
-  let found = -1;
-  while (low <= high) {
-    const mid = (low + high) >>> 1;
-    if (frames[mid].elapsedMs <= elapsedMs) {
-      found = mid;
-      low = mid + 1;
-    } else {
-      high = mid - 1;
-    }
-  }
-  return found;
-}
+const frameAt = (frames: readonly ReplayFrame[], elapsedMs: number) =>
+  lastIndexAtOrBefore(frames, elapsedMs, (frame) => frame.elapsedMs);
 
 export interface ReplayPlayer {
   /** True while the replay owns the passage (playing or scrubbed). */
