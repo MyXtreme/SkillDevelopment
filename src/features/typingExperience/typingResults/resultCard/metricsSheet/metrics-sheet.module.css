@@ -1,0 +1,186 @@
+/* Native modal: the browser centers it; we only shape the surface. */
+.sheet {
+  width: min(960px, calc(100vw - 2 * var(--space-sm)));
+  max-height: calc(100svh - 2 * var(--space-lg));
+  padding: 0;
+  border: 1px solid var(--rc-control-border);
+  border-radius: var(--corner-lg);
+  background: var(--color-bg);
+  color: var(--color-primary);
+  box-shadow: 0 18px 48px
+    color-mix(in srgb, var(--color-primary) 22%, transparent);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.sheet::backdrop {
+  background: color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.title {
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-secondary);
+}
+
+.close {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--color-secondary);
+}
+
+.close:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: var(--corner-sm);
+}
+
+/* Three groups side by side; each one a short receipt. */
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-lg);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.groupHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-xs);
+  border-bottom: var(--rc-divider-weight) solid var(--rc-divider);
+}
+
+.groupTitle {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.lead {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.leadValue {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.leadLabel {
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-secondary);
+}
+
+.rows {
+  display: grid;
+  gap: 2px;
+}
+
+/* Label left, value right, a dotted leader between: easy to scan down. */
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  padding-block: 3px;
+}
+
+.row::before {
+  content: "";
+  order: 1;
+  flex: 1;
+  min-width: var(--space-sm);
+  border-bottom: 1px dotted var(--rc-divider);
+  transform: translateY(-4px);
+}
+
+.label {
+  order: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-secondary);
+  white-space: nowrap;
+}
+
+.value {
+  order: 2;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.row[title] .label {
+  cursor: help;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] {
+    animation: rise 220ms var(--rc-ease);
+  }
+
+  .sheet[open]::backdrop {
+    animation: fade 220ms var(--rc-ease);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 719px) {
+  .panel {
+    padding: var(--space-sm);
+  }
+}

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import type { MistakeType } from "../../../context/TypingContext";
 import type { TypingAnalysis } from "../../analyzer";
 import { MISTAKE_META } from "../../accuracy/mistakeMeta";
@@ -55,36 +55,44 @@ function rhythmSegments(results: TypingAnalysis): BarSegment[] {
 interface SidebarProps {
   results: TypingAnalysis;
   words: readonly PassageWord[];
+  /** In the edge dock on narrow screens, not beside the canvas. */
+  docked?: boolean;
 }
 
-/** Compact mode-switcher bar on top; the passage minimap takes the rest. */
-export function Sidebar({ results, words }: SidebarProps) {
+/** Breakdown bar on top (rhythm with the graph, mistakes with the passage); the minimap takes the rest. */
+export function Sidebar({ results, words, docked = false }: SidebarProps) {
   const view = useResultSync((state) => state.view);
-  const { toggleView, setHighlight } = useResultActions();
+  const { setHighlight } = useResultActions();
   const inspect = view === "inspect";
 
   const mistakes = useMemo(() => mistakeSegments(results), [results]);
   const rhythm = useMemo(() => rhythmSegments(results), [results]);
 
+  const onSelect = useCallback(
+    (key: string | null) =>
+      setHighlight(
+        key === null
+          ? null
+          : inspect
+            ? { kind: "mistake", type: key as MistakeType }
+            : { kind: "rhythm", type: key as RhythmType },
+      ),
+    [inspect, setHighlight],
+  );
+
   return (
-    <aside className={styles.sidebar} aria-label="Breakdown and passage map">
+    <aside
+      className={styles.sidebar}
+      data-docked={docked}
+      aria-label="Breakdown and passage map"
+    >
       <StackedBar
-        title={inspect ? "Rhythm" : "Mistakes"}
-        swapLabel={inspect ? "Switch to the speed graph" : "Switch to the annotated passage"}
+        title={inspect ? "Mistake types" : "Rhythm"}
         slots={SLOTS}
-        segments={inspect ? rhythm : mistakes}
-        emptyLabel={inspect ? "no rhythm data" : "no mistakes"}
+        segments={inspect ? mistakes : rhythm}
+        emptyLabel={inspect ? "no mistakes" : "no rhythm data"}
         mode={view}
-        onActivate={toggleView}
-        onHighlight={(key) =>
-          setHighlight(
-            key === null
-              ? null
-              : inspect
-                ? { kind: "rhythm", type: key as RhythmType }
-                : { kind: "mistake", type: key as MistakeType },
-          )
-        }
+        onSelect={onSelect}
       />
       <span className={styles.divider} aria-hidden="true" />
       <PassageMinimap

@@ -4,6 +4,7 @@ import { formatTime } from "../../../typingUtils/formatters";
 import type { SpeedPoint } from "../speedAnalyzer";
 import type { SpeedMetricId } from "../speedMetrics";
 import {
+  ERROR_AXIS_WIDTH,
   PLOT_MARGIN,
   X_AXIS_HEIGHT,
   Y_AXIS_WIDTH,
@@ -16,11 +17,19 @@ import styles from "./speed-graph.module.css";
 
 const AXIS_TICK = { fill: "var(--color-secondary)", fontSize: 11 };
 const AXIS_LINE = { stroke: "var(--color-secondary)", strokeOpacity: 0.4 };
+const LINE_OPACITY = 0.85;
 
 const lineColor = (color: string) =>
   ({ "--line-color": color }) as CSSProperties;
 
-export function LineSample({ line }: { line: PlannedLine }) {
+export function LineSample({
+  line,
+  strokeWidth = line.strokeWidth,
+}: {
+  line: PlannedLine;
+  /** Overrides the plotted width, e.g. for a bolder legend swatch. */
+  strokeWidth?: number;
+}) {
   return (
     <svg className={styles.sample} viewBox="0 0 22 6" aria-hidden="true">
       <line
@@ -29,7 +38,7 @@ export function LineSample({ line }: { line: PlannedLine }) {
         x2="20"
         y2="3"
         stroke={line.color}
-        strokeWidth={line.strokeWidth}
+        strokeWidth={strokeWidth}
         strokeDasharray={line.strokeDasharray}
         strokeLinecap={line.strokeLinecap}
       />
@@ -98,7 +107,11 @@ export function SpeedGraphView<K extends SpeedMetricId>({
               width={plotSize.width}
               height={plotSize.height}
               data={series as SpeedPoint<K>[]}
-              margin={PLOT_MARGIN}
+              // Room on the right for the mistakes scale, drawn below.
+              margin={{
+                ...PLOT_MARGIN,
+                right: PLOT_MARGIN.right + ERROR_AXIS_WIDTH,
+              }}
             >
               <defs>
                 {model.fillLine && (
@@ -106,7 +119,7 @@ export function SpeedGraphView<K extends SpeedMetricId>({
                     <stop
                       offset="0%"
                       stopColor={model.fillLine.color}
-                      stopOpacity={0.22}
+                      stopOpacity={0.14}
                     />
                     <stop
                       offset="100%"
@@ -154,10 +167,14 @@ export function SpeedGraphView<K extends SpeedMetricId>({
                   type={model.curve}
                   dataKey={line.id}
                   stroke={line.color}
+                  // Softer than the hero numbers: the graph supports the score.
+                  strokeOpacity={LINE_OPACITY}
                   strokeWidth={line.strokeWidth}
                   strokeDasharray={line.strokeDasharray}
                   strokeLinecap={line.strokeLinecap}
                   fill={line.filled ? `url(#${gradientId})` : "none"}
+                  // The axis floor, not zero: it may start above 0.
+                  baseValue="dataMin"
                   dot={false}
                   activeDot={false}
                   isAnimationActive={false}
@@ -166,6 +183,23 @@ export function SpeedGraphView<K extends SpeedMetricId>({
             </AreaChart>
           )}
         </div>
+        {plotSize.width > 0 && model.errors.ticks.length > 0 && (
+          <div
+            className={styles.errorAxis}
+            style={{ left: model.plot.right, width: ERROR_AXIS_WIDTH }}
+            aria-hidden="true"
+          >
+            {model.errors.ticks.map((tick) => (
+              <span
+                key={tick}
+                className={styles.errorTick}
+                style={{ top: model.errorToPx(tick) }}
+              >
+                {tick}
+              </span>
+            ))}
+          </div>
+        )}
         {plotSize.width > 0 && overlay}
       </div>
     </div>

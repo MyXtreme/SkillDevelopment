@@ -84,6 +84,25 @@
   );
   --rc-radius: 6px;
   --rc-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Icon stroke weights (lucide's default is 2). Header and footer icons sit
+     a touch above it; icons in the main section a little heavier still. */
+  --icon-stroke-chrome: 2.25;
+  --icon-stroke-main: 2.5;
+}
+
+/* Every lucide icon takes the stroke of the section it sits in. :where()
+   keeps this at zero specificity, so a component can still set its own. */
+:where(.lucide) {
+  stroke-width: var(--icon-stroke, 2);
+}
+
+:where(#navigation, #footer) {
+  --icon-stroke: var(--icon-stroke-chrome);
+}
+
+:where(#main) {
+  --icon-stroke: var(--icon-stroke-main);
 }
 
 *,

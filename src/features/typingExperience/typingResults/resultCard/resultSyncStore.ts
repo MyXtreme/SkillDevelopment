@@ -2,7 +2,6 @@ import type { MistakeType } from "../../context/TypingContext";
 import type { RhythmType } from "../rhythm/rhythmAnalyzer";
 
 export type ResultView = "graph" | "inspect";
-export type DetailTab = "speed" | "accuracy" | "consistency";
 export type HoverSource = "graph" | "minimap" | "keyboard";
 export type SegmentHighlight =
   | { kind: "mistake"; type: MistakeType }
@@ -16,10 +15,9 @@ export interface TimelineHover {
 
 export interface ResultSyncState {
   view: ResultView;
-  activeTab: DetailTab | null;
   /** The one source of truth for the graph cursor and the minimap range. */
   hover: TimelineHover | null;
-  /** A hovered stacked-bar segment: the minimap dims everything else. */
+  /** A selected stacked-bar segment: the minimap dims everything else. */
   highlight: SegmentHighlight;
   /** Minimap click → scroll the passage there. The nonce re-fires a target. */
   inspectTarget: { charIndex: number; nonce: number } | null;
@@ -37,8 +35,6 @@ export interface PassageViewport {
 export interface ResultSyncActions {
   setView(view: ResultView): void;
   toggleView(): void;
-  toggleTab(tab: DetailTab): void;
-  closeTab(): void;
   setHover(hover: TimelineHover | null): void;
   clearHover(source: HoverSource): void;
   setHighlight(highlight: SegmentHighlight): void;
@@ -81,7 +77,6 @@ export function createResultSyncStore(
 ): ResultSyncStore {
   let state: ResultSyncState = {
     view: "graph",
-    activeTab: null,
     hover: null,
     highlight: null,
     inspectTarget: null,
@@ -107,11 +102,6 @@ export function createResultSyncStore(
         view: state.view === "graph" ? "inspect" : "graph",
         ...VIEW_RESET,
       }),
-    toggleTab: (tab) =>
-      set({ activeTab: state.activeTab === tab ? null : tab }),
-    closeTab: () => {
-      if (state.activeTab !== null) set({ activeTab: null });
-    },
     setHover: (hover) => {
       if (!sameHover(state.hover, hover)) set({ hover });
     },

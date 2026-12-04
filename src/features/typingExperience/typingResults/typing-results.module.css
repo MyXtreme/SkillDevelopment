@@ -1,3 +1,6 @@
+/* The card sits centered between the header and the footer, nudged a little
+   above the middle (eye level, ~45-50% of the window); it only scrolls when
+   the window is shorter than its floor. */
 .resultsArea {
   flex: 1;
   min-height: 0;
@@ -7,8 +10,7 @@
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
-  margin-block: var(--space-sm);
-  position: relative;
+  padding-block: var(--space-sm) clamp(var(--space-sm), 6svh, var(--space-xl));
 }
 
 .resultWrapper {
@@ -18,20 +20,11 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: var(--space-md);
 }
 
 .label {
   font-size: 1rem;
   color: var(--color-secondary);
   text-transform: uppercase;
-}
-
-.actionButtons {
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-  gap: 1rem;
-  padding-block: var(--space-sm) 0;
-  width: 100%;
 }

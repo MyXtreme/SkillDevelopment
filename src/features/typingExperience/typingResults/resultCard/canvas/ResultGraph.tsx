@@ -1,7 +1,7 @@
 import type { KeyboardEvent, PointerEvent } from "react";
 import { useTypingContext } from "../../../context/TypingContext";
 import type { TypingAnalysis } from "../../analyzer";
-import { LineSample, SpeedGraphView } from "../../speed/graph/speedGraph";
+import { SpeedGraphView } from "../../speed/graph/speedGraph";
 import { useSpeedGraph } from "../../speed/graph/useSpeedGraph";
 import type {
   ActiveSpeedMetrics,
@@ -12,7 +12,7 @@ import {
   useResultSnapshot,
 } from "../ResultSyncContext";
 import { GraphOverlay } from "./GraphOverlay";
-import { LegendSelect } from "./LegendSelect";
+import { LegendSample, LegendSelect } from "./LegendSelect";
 import styles from "./main-canvas.module.css";
 
 const MAX_LINES = 3;
@@ -87,7 +87,7 @@ export function ResultGraph({ results }: { results: TypingAnalysis }) {
           key={slot}
           value={line.id}
           accent={slot === 0}
-          sample={<LineSample line={line} />}
+          sample={<LegendSample line={line} />}
           taken={visible.filter((id) => id !== line.id)}
           canRemove={visible.length > 1}
           onSelect={(id) =>

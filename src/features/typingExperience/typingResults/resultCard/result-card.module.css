@@ -1,38 +1,139 @@
-/* One surface: no background of its own, no border until a tab is pulled. */
+/*
+ * One row, read left to right by weight:
+ *   [hero numbers] [canvas] [sidebar]
+ *   [         next actions          ]
+ *
+ * Shrinking is staged. The numbers hold their size inside a width tier while
+ * the canvas (1fr) and the sidebar (fluid clamp) absorb the change; at the
+ * next tier the numbers step down once, then the canvas and sidebar take over
+ * again. Short windows cap the numbers too. Below 900px the sidebar leaves
+ * the row for a dock on the screen's right edge; below 560px the numbers sit
+ * side by side above the canvas.
+ */
 .card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
+  --rc-hero-step: 5.5rem;
+  --rc-hero-cap: 99rem;
+  --rc-hero-size: min(var(--rc-hero-step), var(--rc-hero-cap));
+  --rc-sidebar-width: clamp(150px, 15vw, 240px);
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) var(--rc-sidebar-width);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "hero canvas sidebar"
+    "actions actions actions";
+  gap: var(--space-sm) var(--space-md);
+
+  /* Takes this height when it can; shrinks with the window down to a floor,
+     past which the results area scrolls. */
+  flex: 0 1 clamp(320px, 48svh, 500px);
+  min-height: 280px;
   width: 100%;
-  max-width: 1200px;
-  min-height: 520px;
+  max-width: 1360px;
   margin-inline: auto;
   color: var(--color-primary);
 }
 
-.body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
-  flex: 1;
-  min-height: 320px;
+.hero {
+  grid-area: hero;
+  display: flex;
+  min-height: 0;
 }
 
-@media (min-width: 720px) and (max-width: 1023px) {
-  .body {
-    grid-template-columns: minmax(0, 1fr) 160px;
+.hero > * {
+  flex: 1;
+}
+
+.canvas {
+  grid-area: canvas;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.canvas > * {
+  flex: 1;
+}
+
+.sidebar {
+  grid-area: sidebar;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.sidebar > * {
+  flex: 1;
+}
+
+.actions {
+  grid-area: actions;
+  min-width: 0;
+}
+
+/* Width tiers for the hero numbers. */
+@media (max-width: 1439px) {
+  .card {
+    --rc-hero-step: 4.75rem;
+  }
+}
+
+@media (max-width: 1199px) {
+  .card {
+    --rc-hero-step: 4rem;
+  }
+}
+
+@media (max-width: 1023px) {
+  .card {
+    --rc-hero-step: 3.5rem;
+  }
+}
+
+/* The sidebar is docked: the canvas takes its column back. */
+@media (max-width: 899px) {
+  .card {
+    --rc-hero-step: 3.25rem;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "hero canvas"
+      "actions actions";
   }
 }
 
 @media (max-width: 719px) {
-  /* Sized by its content; the results area scrolls. */
   .card {
-    flex: 0 0 auto;
-    min-height: 0;
+    --rc-hero-step: 2.75rem;
+    gap: var(--space-sm);
   }
+}
 
-  .body {
+/* Height tiers: a short window caps the numbers so both still fit. */
+@media (max-height: 820px) {
+  .card {
+    --rc-hero-cap: 4.25rem;
+  }
+}
+
+@media (max-height: 680px) {
+  .card {
+    --rc-hero-cap: 3.5rem;
+    gap: var(--space-sm);
+  }
+}
+
+/* Phones: numbers on top, canvas under them, sized by content; the results
+   area scrolls. */
+@media (max-width: 559px) {
+  .card {
+    --rc-hero-step: 2.5rem;
+    flex: none;
+    min-height: 0;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(320px, auto);
+    grid-template-rows: auto minmax(260px, 44svh) auto;
+    grid-template-areas:
+      "hero"
+      "canvas"
+      "actions";
   }
 }

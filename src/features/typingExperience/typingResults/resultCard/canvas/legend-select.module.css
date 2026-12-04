@@ -2,29 +2,22 @@
   position: relative;
 }
 
-/* Outlined control: a rectangle with a small corner, never a pill. */
+/* Borderless control: line swatch, short label, chevron. */
 .trigger {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: 26px;
-  padding: 0 8px;
-  border: 1px solid var(--rc-control-border);
+  padding: 0 6px;
+  border: 1px solid transparent;
   border-radius: var(--rc-radius);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
   color: var(--color-primary);
 }
 
 .trigger:hover,
 .trigger.open {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}
-
-.trigger.accent {
-  border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
 }
 
 .trigger:focus-visible {
@@ -36,13 +29,11 @@
   width: 26px;
   justify-content: center;
   padding: 0;
-  border-style: dashed;
   color: var(--color-secondary);
 }
 
-.plus {
-  font-size: 14px;
-  line-height: 1;
+.add:hover {
+  color: var(--color-primary);
 }
 
 .label {
@@ -67,18 +58,23 @@
   top: calc(100% + 4px);
   left: 0;
   z-index: 5;
+  display: flex;
+  flex-direction: column;
   min-width: 180px;
   max-height: 280px;
-  overflow-y: auto;
-  margin: 0;
   padding: 4px;
-  list-style: none;
   border: 1px solid var(--rc-control-border);
   border-radius: var(--rc-radius);
   background: var(--color-bg);
   box-shadow: 0 8px 24px
     color-mix(in srgb, var(--color-primary) 16%, transparent);
   font-size: 12px;
+}
+
+.options {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   outline: none;
 }
 

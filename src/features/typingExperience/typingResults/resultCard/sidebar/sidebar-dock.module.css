@@ -1,0 +1,86 @@
+/* Pinned to the right edge of the screen, vertically centered. Closed, the
+   panel sits just off-screen and only the handle shows. */
+.dock {
+  --dock-panel: min(280px, 82vw);
+
+  position: fixed;
+  top: 50%;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  transform: translate(var(--dock-panel), -50%);
+}
+
+.dock[data-open="true"] {
+  transform: translate(0, -50%);
+}
+
+/* A thick half-pill on the edge. */
+.handle {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 96px;
+  border-radius: 12px 0 0 12px;
+  background: color-mix(in srgb, var(--color-primary) 14%, var(--color-bg));
+  box-shadow: -2px 0 10px
+    color-mix(in srgb, var(--color-primary) 10%, transparent);
+  color: var(--color-secondary);
+}
+
+.grip {
+  width: 3px;
+  height: 32px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+@media (hover: hover) {
+  .handle:hover {
+    color: var(--color-accent);
+  }
+
+  .handle:hover .grip {
+    opacity: 1;
+  }
+}
+
+.handle:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: -3px;
+}
+
+.panel {
+  display: flex;
+  width: var(--dock-panel);
+  height: min(460px, 72svh);
+  border: 1px solid var(--rc-control-border);
+  border-right: 0;
+  border-radius: var(--corner-lg) 0 0 var(--corner-lg);
+  background: var(--color-bg);
+}
+
+/* Shadow only while out, so nothing leaks past the edge when closed. */
+.dock[data-open="true"] .panel {
+  box-shadow: -10px 0 32px
+    color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+
+.panel > * {
+  flex: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dock {
+    transition: transform 280ms var(--rc-ease);
+  }
+
+  .handle,
+  .grip {
+    transition:
+      color 140ms var(--rc-ease),
+      opacity 140ms var(--rc-ease);
+  }
+}

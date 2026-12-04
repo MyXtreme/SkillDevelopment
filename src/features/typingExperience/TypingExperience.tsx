@@ -21,10 +21,13 @@ function TypingView() {
       {isFinished && (
         <TypingResults onRetry={handler.retry} onNext={handler.continue} />
       )}
-      <section
-        className={clsx({ "fade-out": immersive })}
-        id="bottomer"
-      ></section>
+      {/* Typing only: the results screen uses this height for the card. */}
+      {!isFinished && (
+        <section
+          className={clsx({ "fade-out": immersive })}
+          id="bottomer"
+        ></section>
+      )}
     </main>
   );
 }
