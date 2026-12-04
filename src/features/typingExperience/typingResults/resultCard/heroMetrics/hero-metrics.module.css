@@ -1,0 +1,167 @@
+/* WPM over ACC, a short rule between them. Each half takes the same share of
+   the column, so the pair stays balanced against the canvas height. The
+   number size comes from the card (--rc-hero-size), which steps it down in
+   tiers while the canvas and sidebar absorb the rest. */
+.metrics {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  justify-items: stretch;
+  min-width: 0;
+  min-height: 0;
+}
+
+.divider {
+  grid-row: 2;
+  justify-self: center;
+  width: 56%;
+  height: var(--rc-divider-weight);
+  border-radius: var(--rc-divider-radius);
+  background: var(--rc-divider);
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--corner-lg);
+  color: var(--color-primary);
+}
+
+.tab:nth-of-type(1) {
+  grid-row: 1;
+}
+
+.tab:nth-of-type(2) {
+  grid-row: 3;
+}
+
+/* Selected: an accent tick on the edge that faces the canvas. */
+.tab::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 3px;
+  height: 40%;
+  border-radius: 2px;
+  background: var(--color-accent);
+  transform: translateY(-50%) scaleY(0);
+  opacity: 0;
+}
+
+.selected::after {
+  transform: translateY(-50%) scaleY(1);
+  opacity: 1;
+}
+
+.label {
+  font-size: calc(var(--rc-hero-size) * 0.17 + 0.3rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-secondary);
+}
+
+.selected .label {
+  color: var(--color-primary);
+}
+
+.value {
+  font-size: var(--rc-hero-size);
+  line-height: 1;
+  font-weight: 700;
+  /* The one place the accent sits at full strength at rest. */
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.unit {
+  margin-left: 2px;
+  font-size: 0.42em;
+  font-weight: 600;
+  color: var(--color-secondary);
+}
+
+.tab:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: -4px;
+}
+
+@media (hover: hover) {
+  /* The global button:hover accent would recolor the whole tab. */
+  .tab:hover {
+    color: var(--color-primary);
+  }
+
+  .tab:not(.selected):hover::after {
+    transform: translateY(-50%) scaleY(0.6);
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tab {
+    transition: transform 160ms var(--rc-ease);
+  }
+
+  .tab:active {
+    transform: scale(0.98);
+  }
+
+  .tab::after {
+    transition:
+      transform 220ms var(--rc-ease),
+      opacity 220ms var(--rc-ease);
+  }
+}
+
+/* Phones: the pair sits side by side above the canvas, the tick underneath. */
+@media (max-width: 559px) {
+  .metrics {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .divider {
+    grid-row: 1;
+    grid-column: 2;
+    width: var(--rc-divider-weight);
+    height: 56%;
+    align-self: center;
+  }
+
+  .tab:nth-of-type(1),
+  .tab:nth-of-type(2) {
+    grid-row: 1;
+  }
+
+  .tab:nth-of-type(2) {
+    grid-column: 3;
+  }
+
+  .tab::after {
+    top: auto;
+    bottom: 0;
+    right: auto;
+    left: 50%;
+    width: 40%;
+    height: 3px;
+    transform: translateX(-50%) scaleX(0);
+  }
+
+  .selected::after {
+    transform: translateX(-50%) scaleX(1);
+  }
+}
+
+@media (max-width: 559px) and (hover: hover) {
+  .tab:not(.selected):hover::after {
+    transform: translateX(-50%) scaleX(0.6);
+  }
+}

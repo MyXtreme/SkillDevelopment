@@ -55,10 +55,12 @@ function rhythmSegments(results: TypingAnalysis): BarSegment[] {
 interface SidebarProps {
   results: TypingAnalysis;
   words: readonly PassageWord[];
+  /** In the edge dock on narrow screens, not beside the canvas. */
+  docked?: boolean;
 }
 
 /** Compact mode-switcher bar on top; the passage minimap takes the rest. */
-export function Sidebar({ results, words }: SidebarProps) {
+export function Sidebar({ results, words, docked = false }: SidebarProps) {
   const view = useResultSync((state) => state.view);
   const { toggleView, setHighlight } = useResultActions();
   const inspect = view === "inspect";
@@ -67,7 +69,11 @@ export function Sidebar({ results, words }: SidebarProps) {
   const rhythm = useMemo(() => rhythmSegments(results), [results]);
 
   return (
-    <aside className={styles.sidebar} aria-label="Breakdown and passage map">
+    <aside
+      className={styles.sidebar}
+      data-docked={docked}
+      aria-label="Breakdown and passage map"
+    >
       <StackedBar
         title={inspect ? "Rhythm" : "Mistakes"}
         swapLabel={inspect ? "Switch to the speed graph" : "Switch to the annotated passage"}

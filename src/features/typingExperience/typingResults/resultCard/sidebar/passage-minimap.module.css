@@ -91,10 +91,3 @@
     box-shadow: none;
   }
 }
-
-/* Narrow screens: no room for a side map; the passage scrolls itself. */
-@media (max-width: 719px) {
-  .minimap {
-    display: none;
-  }
-}

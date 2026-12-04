@@ -2,23 +2,11 @@ import resultStyles from "./typing-results.module.css";
 import { useTypingSessionResults } from "./useTypingResults";
 import { ResultCard } from "./resultCard/ResultCard";
 import { ResultSyncProvider } from "./resultCard/ResultSyncContext";
+import { ResultActions } from "./resultCard/actions/ResultActions";
 
 interface TypingResultsProps {
   onRetry: () => void;
   onNext: () => void;
-}
-
-function ResultsActions({ onRetry, onNext }: TypingResultsProps) {
-  return (
-    <div className={resultStyles.actionButtons}>
-      <button onMouseDown={(e) => e.preventDefault()} onClick={onRetry}>
-        reset
-      </button>
-      <button onMouseDown={(e) => e.preventDefault()} onClick={onNext}>
-        next
-      </button>
-    </div>
-  );
 }
 
 export default function TypingResults({ onRetry, onNext }: TypingResultsProps) {
@@ -28,15 +16,14 @@ export default function TypingResults({ onRetry, onNext }: TypingResultsProps) {
     <div className={resultStyles.resultsArea}>
       {results ? (
         <ResultSyncProvider>
-          <div className={resultStyles.anchor} aria-hidden="true" />
-          <ResultCard results={results} />
+          <ResultCard results={results} onRetry={onRetry} onNext={onNext} />
         </ResultSyncProvider>
       ) : (
         <div className={resultStyles.resultWrapper}>
           <span className={resultStyles.label}>{error}</span>
+          <ResultActions onRetry={onRetry} onNext={onNext} />
         </div>
       )}
-      <ResultsActions onRetry={onRetry} onNext={onNext} />
     </div>
   );
 }
