@@ -16,6 +16,8 @@ import {
 } from "../../../typingUtils/formatters";
 
 export const Y_AXIS_WIDTH = 40;
+/** Right axis: mistakes per slice, independent of the speed scale. */
+export const ERROR_AXIS_WIDTH = 32;
 export const X_AXIS_HEIGHT = 30;
 export const PLOT_MARGIN = { top: 8, right: 12, left: 0, bottom: 0 };
 const MIN_X_TICK_PX = 56; // a label like "10:01" plus air
@@ -207,7 +209,8 @@ export function computeValueAxis(
 
   const { bottom, top } = bounds(step);
   const ticks: number[] = [];
-  for (let value = bottom; value <= top + 1e-9; value += step) ticks.push(value);
+  for (let value = bottom; value <= top + 1e-9; value += step)
+    ticks.push(value);
   return { domain: [bottom, top], ticks };
 }
 
@@ -227,23 +230,42 @@ export interface PlotArea {
   bottom: number; // the x-axis line
 }
 
-/** A mistake mark on the main line: one per slice that had mistakes. */
+/**
+ * A mistake mark: one per slice that had mistakes, placed on the error axis
+ * by how many it had, colored by the type that occurred most.
+ */
 export interface ErrorTick {
   sliceIndex: number;
   x: number;
-  y: number; // on the first (main) line at that moment
-  size: number; // grows with the mistakes in the slice
+  y: number; // on the error axis, not tied to any speed line
+  units: number;
   colorVar: string;
 }
 
-const MIN_MARK_PX = 7;
-const MAX_MARK_PX = 12;
+/**
+ * 0 to the busiest slice's count plus one, so the busiest marks sit one
+ * step under the top instead of on the plot's edge.
+ */
+export function computeErrorAxis(maxUnits: number, heightPx: number): Axis {
+  const maxTicks = Math.max(2, Math.floor(heightPx / MIN_Y_TICK_PX));
+  const target = Math.max(0, Math.round(maxUnits)) + 1;
+  const step =
+    VALUE_STEPS.find(
+      (candidate) => Math.ceil(target / candidate) + 1 <= maxTicks,
+    ) ?? VALUE_STEPS[VALUE_STEPS.length - 1];
+  const top = Math.ceil(target / step) * step;
+  const ticks: number[] = [];
+  for (let value = 0; value <= top; value += step) ticks.push(value);
+  return { domain: [0, top], ticks };
+}
 
 export interface SpeedGraphModel<K extends SpeedMetricId = SpeedMetricId> {
   curve: CurveFactory;
   plot: PlotArea;
   xToPx: (t: number) => number;
   yToPx: (value: number) => number;
+  /** Mistakes per slice → vertical pixel, on the right-hand scale. */
+  errorToPx: (units: number) => number;
   /** Nearest point to a horizontal pixel position, -1 without points. */
   indexAtPx: (px: number) => number;
   errorTicks: ErrorTick[];
@@ -252,6 +274,7 @@ export interface SpeedGraphModel<K extends SpeedMetricId = SpeedMetricId> {
   fillLine: PlannedLine<K> | null;
   x: Axis;
   y: Axis;
+  errors: Axis;
   tooltipFor: (point: SpeedPoint<K>) => TooltipModel;
 }
 
@@ -301,7 +324,11 @@ export function buildSpeedGraphModel<K extends SpeedMetricId>({
   const lines = planLines(visible);
 
   const plotWidth =
-    plotSize.width - Y_AXIS_WIDTH - PLOT_MARGIN.left - PLOT_MARGIN.right;
+    plotSize.width -
+    Y_AXIS_WIDTH -
+    ERROR_AXIS_WIDTH -
+    PLOT_MARGIN.left -
+    PLOT_MARGIN.right;
   const plotHeight = plotSize.height - X_AXIS_HEIGHT - PLOT_MARGIN.top;
 
   const x = computeTimeAxis(
@@ -314,10 +341,14 @@ export function buildSpeedGraphModel<K extends SpeedMetricId>({
     lines.map((line) => line.id),
   );
   const y = computeValueAxis(range.min, range.max, plotHeight);
+  const errors = computeErrorAxis(
+    slices.reduce((max, slice) => Math.max(max, slice.units), 0),
+    plotHeight,
+  );
 
   const plot: PlotArea = {
     left: PLOT_MARGIN.left + Y_AXIS_WIDTH,
-    right: plotSize.width - PLOT_MARGIN.right,
+    right: plotSize.width - PLOT_MARGIN.right - ERROR_AXIS_WIDTH,
     top: PLOT_MARGIN.top,
     bottom: plotSize.height - X_AXIS_HEIGHT - PLOT_MARGIN.bottom,
   };
@@ -327,24 +358,20 @@ export function buildSpeedGraphModel<K extends SpeedMetricId>({
     plot.left + ((t - x.domain[0]) / xSpan) * (plot.right - plot.left);
   const yToPx = (value: number) =>
     plot.bottom - ((value - y.domain[0]) / ySpan) * (plot.bottom - plot.top);
+  const errorToPx = (units: number) =>
+    plot.bottom - (units / (errors.domain[1] || 1)) * (plot.bottom - plot.top);
   const pxToT = (px: number) =>
     x.domain[0] + ((px - plot.left) / (plot.right - plot.left || 1)) * xSpan;
 
-  const mainLine = lines[0];
   const errorTicks: ErrorTick[] = [];
   slices.forEach((slice, sliceIndex) => {
     const point = series[slice.pointIndex];
-    if (!slice.dominant || slice.units === 0 || !point || !mainLine) return;
-    const value = point[mainLine.id];
+    if (!slice.dominant || slice.units === 0 || !point) return;
     errorTicks.push({
       sliceIndex,
       x: xToPx(point.t),
-      y: clamp(
-        yToPx(Number.isFinite(value) ? value : y.domain[0]),
-        plot.top,
-        plot.bottom,
-      ),
-      size: Math.min(MAX_MARK_PX, MIN_MARK_PX + 2 * Math.log2(slice.units)),
+      y: errorToPx(slice.units),
+      units: slice.units,
       colorVar: MISTAKE_META[slice.dominant].colorVar,
     });
   });
@@ -354,6 +381,7 @@ export function buildSpeedGraphModel<K extends SpeedMetricId>({
     plot,
     xToPx,
     yToPx,
+    errorToPx,
     indexAtPx: (px) => nearestIndex(series, pxToT(px)),
     errorTicks,
     lines,
@@ -361,6 +389,7 @@ export function buildSpeedGraphModel<K extends SpeedMetricId>({
     fillLine: lines.find((line) => line.filled) ?? null,
     x,
     y,
+    errors,
     tooltipFor: (point) => ({
       time: formatTime(point.t),
       rows: lines.map((line) => ({

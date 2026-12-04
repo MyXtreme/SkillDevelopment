@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { ArrowRight, RotateCcw, ScrollText, Send } from "lucide-react";
 import styles from "./result-actions.module.css";
+
+const ICON = { size: 20, strokeWidth: 2, "aria-hidden": true } as const;
 
 const NOTICE_MS = 2200;
 
@@ -14,10 +17,14 @@ interface ResultActionsProps {
 const keepFocus = (event: MouseEvent) => event.preventDefault();
 
 /**
- * What to do next. Text for now; icons come later. The session actions sit
- * left, the ones about this result sit right.
+ * What to do next, as icon buttons (the name is the label and the tooltip).
+ * The session actions sit left, the ones about this result sit right.
  */
-export function ResultActions({ onRetry, onNext, onOpenMetrics }: ResultActionsProps) {
+export function ResultActions({
+  onRetry,
+  onNext,
+  onOpenMetrics,
+}: ResultActionsProps) {
   const [notice, setNotice] = useState(false);
   const timer = useRef<number | undefined>(undefined);
 
@@ -35,19 +42,23 @@ export function ResultActions({ onRetry, onNext, onOpenMetrics }: ResultActionsP
         <button
           type="button"
           className={styles.action}
+          aria-label="Reset: same text again"
+          title="reset"
           onMouseDown={keepFocus}
           onClick={onRetry}
         >
-          reset
+          <RotateCcw {...ICON} />
         </button>
         <button
           type="button"
           className={styles.action}
           data-primary
+          aria-label="Next test"
+          title="next"
           onMouseDown={keepFocus}
           onClick={onNext}
         >
-          next
+          <ArrowRight {...ICON} />
         </button>
       </div>
 
@@ -57,18 +68,22 @@ export function ResultActions({ onRetry, onNext, onOpenMetrics }: ResultActionsP
             type="button"
             className={styles.action}
             aria-haspopup="dialog"
+            aria-label="All metrics"
+            title="all metrics"
             onClick={onOpenMetrics}
           >
-            all metrics
+            <ScrollText {...ICON} />
           </button>
           <span className={styles.shareWrap}>
             <button
               type="button"
               className={styles.action}
+              aria-label="Share result"
+              title="share"
               onMouseDown={keepFocus}
               onClick={onShare}
             >
-              share
+              <Send {...ICON} />
             </button>
             <span className={styles.notice} data-show={notice} role="status">
               {notice ? "Shareable result card: coming soon" : ""}

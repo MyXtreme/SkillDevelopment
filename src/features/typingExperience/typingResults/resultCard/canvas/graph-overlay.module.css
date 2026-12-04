@@ -21,8 +21,8 @@
   box-shadow: 0 0 0 2px var(--color-bg);
 }
 
-/* Mistake marks: a small x on the main line, in the type's data color,
-   ringed with the surface so it reads over the stroke. */
+/* Mistake marks: an X in the color of the slice's most frequent mistake
+   type, high or low by how many mistakes the slice had. */
 .hit {
   position: absolute;
   z-index: 2;
@@ -30,30 +30,11 @@
   place-items: center;
   pointer-events: auto;
   cursor: help;
+  color: var(--c);
 }
 
 .mark {
-  position: relative;
-  border-radius: 50%;
-  background: var(--color-bg);
-  box-shadow: 0 0 0 2px var(--color-bg);
-}
-
-.mark::before,
-.mark::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 130%;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--c);
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-
-.mark::after {
-  transform: translate(-50%, -50%) rotate(-45deg);
+  display: block;
 }
 
 .hitActive .mark,

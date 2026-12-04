@@ -17,17 +17,18 @@
   gap: var(--space-xxs);
 }
 
+/* Square icon buttons. */
 .action {
-  padding: var(--space-xs) var(--space-sm);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: var(--corner-md);
-  font-size: 0.9rem;
-  letter-spacing: 0.04em;
   color: var(--color-primary);
 }
 
 .action[data-primary] {
   color: var(--color-accent);
-  font-weight: 600;
 }
 
 .action:focus-visible {
@@ -90,9 +91,3 @@
   }
 }
 
-@media (max-width: 559px) {
-  .action {
-    padding-inline: var(--space-xs);
-    font-size: 0.85rem;
-  }
-}

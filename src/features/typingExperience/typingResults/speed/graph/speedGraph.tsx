@@ -4,6 +4,7 @@ import { formatTime } from "../../../typingUtils/formatters";
 import type { SpeedPoint } from "../speedAnalyzer";
 import type { SpeedMetricId } from "../speedMetrics";
 import {
+  ERROR_AXIS_WIDTH,
   PLOT_MARGIN,
   X_AXIS_HEIGHT,
   Y_AXIS_WIDTH,
@@ -99,7 +100,11 @@ export function SpeedGraphView<K extends SpeedMetricId>({
               width={plotSize.width}
               height={plotSize.height}
               data={series as SpeedPoint<K>[]}
-              margin={PLOT_MARGIN}
+              // Room on the right for the mistakes scale, drawn below.
+              margin={{
+                ...PLOT_MARGIN,
+                right: PLOT_MARGIN.right + ERROR_AXIS_WIDTH,
+              }}
             >
               <defs>
                 {model.fillLine && (
@@ -171,6 +176,23 @@ export function SpeedGraphView<K extends SpeedMetricId>({
             </AreaChart>
           )}
         </div>
+        {plotSize.width > 0 && model.errors.ticks.length > 0 && (
+          <div
+            className={styles.errorAxis}
+            style={{ left: model.plot.right, width: ERROR_AXIS_WIDTH }}
+            aria-hidden="true"
+          >
+            {model.errors.ticks.map((tick) => (
+              <span
+                key={tick}
+                className={styles.errorTick}
+                style={{ top: model.errorToPx(tick) }}
+              >
+                {tick}
+              </span>
+            ))}
+          </div>
+        )}
         {plotSize.width > 0 && overlay}
       </div>
     </div>

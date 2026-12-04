@@ -1,7 +1,8 @@
 import clsx from "clsx";
+import { Settings, UserRound } from "lucide-react";
 import { useAppContext } from "../appContext";
 
-function Navigation() {
+export default function Navigation() {
   const { app } = useAppContext();
   const immersive = app.layoutMode === "focused";
   return (
@@ -9,10 +10,25 @@ function Navigation() {
       {/* TODO: add logo */}
       <div className="container">
         <h1>MyXtype</h1>
-        <div className={clsx("placeholder1", { "fade-out": immersive })}></div>
+        {/* TODO: open settings */}
+        <button
+          type="button"
+          className={clsx("icon-button", { "fade-out": immersive })}
+          aria-label="Settings"
+          title="settings"
+        >
+          <Settings size={24} aria-hidden="true" />
+        </button>
       </div>
-      <div className={clsx("placeholder1", { "fade-out": immersive })}></div>
+      {/* TODO: open profile */}
+      <button
+        type="button"
+        className={clsx("icon-button", { "fade-out": immersive })}
+        aria-label="Profile"
+        title="profile"
+      >
+        <UserRound size={24} aria-hidden="true" />
+      </button>
     </nav>
   );
 }
-export default Navigation;
