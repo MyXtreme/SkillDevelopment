@@ -1,7 +1,7 @@
 /*
  * One row, read left to right by weight:
  *   [hero numbers] [canvas] [sidebar]
- *                  [ next actions  ]
+ *   [         next actions          ]
  *
  * Shrinking is staged. The numbers hold their size inside a width tier while
  * the canvas (1fr) and the sidebar (fluid clamp) absorb the change; at the
@@ -21,7 +21,7 @@
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas:
     "hero canvas sidebar"
-    ".    actions actions";
+    "actions actions actions";
   gap: var(--space-sm) var(--space-md);
 
   /* Takes this height when it can; shrinks with the window down to a floor,
@@ -97,7 +97,7 @@
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas:
       "hero canvas"
-      ".    actions";
+      "actions actions";
   }
 }
 

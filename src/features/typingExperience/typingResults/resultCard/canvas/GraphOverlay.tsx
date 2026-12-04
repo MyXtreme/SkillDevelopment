@@ -26,7 +26,7 @@ interface GraphOverlayProps<K extends SpeedMetricId> {
 }
 
 const MARK_HIT_PX = 18;
-const MARK_PX = 12;
+const MARK_PX = 10;
 
 /**
  * Everything drawn over the chart from shared state: the cursor and tooltip
@@ -105,7 +105,6 @@ export function GraphOverlay<K extends SpeedMetricId>({
           <X
             className={styles.mark}
             size={MARK_PX}
-            strokeWidth={3.5}
             aria-hidden="true"
           />
         </span>

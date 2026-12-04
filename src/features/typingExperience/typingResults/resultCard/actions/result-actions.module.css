@@ -1,14 +1,13 @@
-/* One quiet strip under the canvas and sidebar: session actions left,
-   result actions right. */
+/* One quiet row across the whole card, its buttons centered as a cluster
+   (independent of the grid columns above): session actions, then result
+   actions, a wider gap between the two groups. */
 .bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   flex-wrap: wrap;
-  gap: var(--space-xs) var(--space-md);
+  gap: var(--space-xs) var(--space-lg);
   padding: var(--space-xxs) var(--space-xs);
-  border-radius: var(--corner-lg);
-  background: color-mix(in srgb, var(--color-primary) 5%, transparent);
 }
 
 .group {
@@ -39,7 +38,6 @@
 @media (hover: hover) {
   .action:hover {
     color: var(--color-accent);
-    background: color-mix(in srgb, var(--color-primary) 7%, transparent);
   }
 }
 
@@ -79,9 +77,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .action {
-    transition:
-      color 140ms var(--rc-ease),
-      background-color 140ms var(--rc-ease);
+    transition: color 140ms var(--rc-ease);
   }
 
   .notice {

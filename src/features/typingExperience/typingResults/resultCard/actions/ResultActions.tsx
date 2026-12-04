@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { ArrowRight, RotateCcw, ScrollText, Send } from "lucide-react";
 import styles from "./result-actions.module.css";
 
-const ICON = { size: 20, strokeWidth: 2, "aria-hidden": true } as const;
+// Stroke comes from the global --icon-stroke token (see styles/index.css).
+const ICON = { size: 20, "aria-hidden": true } as const;
 
 const NOTICE_MS = 2200;
 
@@ -18,7 +19,7 @@ const keepFocus = (event: MouseEvent) => event.preventDefault();
 
 /**
  * What to do next, as icon buttons (the name is the label and the tooltip).
- * The session actions sit left, the ones about this result sit right.
+ * Centered under the card: session actions, then the ones about this result.
  */
 export function ResultActions({
   onRetry,

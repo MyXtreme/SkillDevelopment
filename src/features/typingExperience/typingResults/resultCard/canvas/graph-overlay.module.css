@@ -33,8 +33,13 @@
   color: var(--c);
 }
 
+/* Small, heavy and fully rounded: the stroke is set here, not by the
+   global icon token, since these are data marks rather than UI icons. */
 .mark {
   display: block;
+  stroke-width: 4.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .hitActive .mark,
