@@ -1,4 +1,0 @@
-{
-  "extends": "../../tooling/tsconfig/react-library.json",
-  "include": ["src"]
-}

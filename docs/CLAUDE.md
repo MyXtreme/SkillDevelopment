@@ -1,4 +1,4 @@
-# MyX Development Rules
+# MyXtype Development Rules
 
 ## Communication & Token Economy
 
@@ -6,72 +6,31 @@
 - Never repeat entire files unless explicitly requested.
 - State file paths clearly before showing diffs.
 
-## Repository
+## Tech Stack & Commands
 
-pnpm + Turborepo monorepo. Each MyX experience is its own app; everything
-the apps repeat is a shared `@myx/*` package, consumed as TypeScript source.
+- **Stack:** React, TypeScript, Vite, CSS Modules.
+- **Commands:** Run `npm run build` or `npm run typecheck` to verify changes before finishing a task.
 
-```
-apps/myxtype/          MyXtype (typing). Future: myxread, myxrecall, myxevoke
-packages/typing-core/  typing domain: model, recording, metrics, insights (no React)
-packages/ui/           presentational components + design tokens/themes CSS
-packages/hooks/        generic React hooks (DOM, focus, disclosure, listbox...)
-packages/input/        keyboard input manager
-packages/shell/        MyX frame (nav/footer), layout + preferences Redux state
-packages/utils/        pure helpers: math, search, stats, formatting
-tooling/               shared tsconfig and ESLint config
-services/api/          Go + PostgreSQL + Redis API (planned)
-```
+## Architecture & File Organization
 
-Commands (from the root): `pnpm dev`, `pnpm check` (typecheck, lint, test,
-build), or `pnpm turbo run <task> --filter <package>`. Run `pnpm check`
-before finishing a task.
+- **Feature-First Structure:** Organize code by user behavior and typing activity rather than generic buckets like `hooks/` or `utils/`.
+- **Component Separation:** Keep UI components strictly presentational. Colocate CSS Modules directly beside their component files.
+- **Logic Placement:** Put lifecycle effects in feature-specific hooks. Put domain calculations (WPM, accuracy, timeline/mistake analysis) in isolated logic modules.
+- **Shared Boundaries:** Only move components or utilities to shared folders when genuinely reused across features. Never create catch-all shared folders.
 
-## Architecture rules
+## State Management
 
-- **Components are presentational.** They render props or the return value
-  of one view hook. No effects, DOM measuring, domain maths or store access
-  in a `.tsx` component.
-- **View hooks orchestrate.** A `useXxx` hook reads state (selectors), calls
-  generic hooks, then pure helpers in order, and returns values and
-  callbacks. It knows the flow, not how each helper computes.
-- **Helpers are pure and single-purpose.** No React, no globals; they know
-  their own task, not the wider flow. Put them next to the feature
-  (`*Model.ts`, `*Layout.ts`) or in a package when shared.
-- **Dependency direction:** apps → shell → ui → hooks → utils;
-  apps → typing-core → utils; input → hooks. Packages never import apps.
-  `typing-core` and `utils` never import React (ESLint enforces this).
-- **Shared only when shared:** move code into a package when a second app
-  (or a clearly generic concern) needs it. No catch-all folders.
-- CSS Modules colocated with their component; global tokens and themes live
-  in `@myx/ui/styles.css`, app-only tokens in the app's `styles/`.
-- Icons: `lucide-react`.
+- **App State:** Use global Context API only for app-wide state (current skill, theme, layout mode, global preferences).
+- **Typing State:** Isolate all typing session state inside a dedicated Typing Context.
 
-## State (Redux Toolkit)
+## Product Model & Domain Rules
 
-- App-wide and cross-component state lives in slices with typed selectors
-  (`store/hooks.ts`: `useAppSelector`, `useAppDispatch`). No React Context
-  stores.
-- Cross-slice flow lives in one listener file per app (`store/listeners.ts`);
-  slices stay unaware of each other.
-- Persisted preferences go through the shell's `PreferenceStorage`
-  (`myxStoreParts({ persisted })`); always sanitise what storage returns.
-- Per-keystroke state (typed text, recorder, timers) stays out of the store;
-  dispatch lifecycle transitions only.
+- **Activities:** Build around user intent (`Measure`, `Practice`, `Compete`, `Explore`) rather than legacy modes.
+- **Configurations:** Keep settings (duration, word count, difficulty, punctuation, numbers, uppercase) attached to activity definitions.
 
-## Typing domain
+- **Post-Session Flow:** Guide users toward next actions (retry, continue, practice weaknesses, compete, explore) instead of ending on static stats.
 
-- `@myx/typing-core/metrics` is **authoritative**: the Go API will recompute
-  it from the uploaded raw `TypingSession`. Keep it deterministic and
-  framework-free; never trust client-computed metrics server-side.
-- `insights/` is client-only view data (replay, timeline, rhythm).
-- Golden fixtures in `packages/typing-core/test/fixtures` pin the analysis
-  output. A change that alters them is a metric change: make it on purpose,
-  in its own commit, and review the diff.
-- Activities (measure, practice, compete, explore) are definitions in
-  `apps/myxtype/src/features/activities`; configuration belongs to them.
+## Strict V1 Scope Guardrails
 
-## Current focus
-
-Stabilise MyXtype V1 (results UX, activity configs, polish) while keeping
-the packages ready for the next apps and the backend.
+- **Current Focus:** Stabilize Typing V1, session visualization, results UX, activity configs, and UI polish.
+- **Do NOT Build:** AI personalization, backend/APIs, authentication, analytics, cloud sync, Reading features, or Memory features.

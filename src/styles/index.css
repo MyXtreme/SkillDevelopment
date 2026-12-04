@@ -1,0 +1,226 @@
+:root {
+  font-family: "Geist Mono", "IBM Plex Mono", "Roboto Mono", monospace;
+  font-size: 16px;
+
+  --test-font-size: 4rem;
+  --time-font-size: 4rem;
+  --test-line-height: 6rem;
+  --visible-lines: 3;
+
+  --nav-height: 80px;
+  --header-height: 64px;
+  --bottomer-height: 80px;
+  --footer-height: 64px;
+  --results-height: 150px;
+
+  --section-padding: 120px;
+
+  --space-xxs: 4px;
+  --space-xs: 8px;
+  --space-sm: 16px;
+  --space-md: 24px;
+  --space-lg: 32px;
+  --space-xl: 48px;
+  --space-xxl: 64px;
+  --space-3xl: 80px;
+
+  --corner-lg: 12px;
+  --corner-md: 8px;
+  --corner-sm: 4px;
+
+  /* Theme template: 
+    --color-bg: value;              <- colour that fills most area of page
+    --color-primary: value;         <- main colour for text or element
+    --color-secondary: value;       <- main colours for secondary or muted elements
+    --color-accent: value;          <- high contrast colour
+  
+  */
+  /*Iron gall ink theme*/
+  --color-bg: #e3cfae;
+  --color-primary: #3a3236;
+  --color-secondary: #73676a;
+  --color-accent: #33597a;
+  /*-------------------*/
+
+  --color-incorrect: #e63946;
+  --color-correct: #588157;
+
+  /* Result card data palette. Data marks only, never text, solid fills only.
+     Deliberately decoupled from the theme inks above: do not dull these to
+     match the surface, and do not retune the surface to match them.
+     Validated (colorblind + normal vision, contrast >= 3:1) against
+     --color-bg; a new theme re-validates and overrides these. */
+  --data-crimson: #b3263f;
+  --data-blue: #2a62c8;
+  --data-green: #3f7d1c;
+  --data-violet: #7340c8;
+  --data-amber: #9c6b00;
+  --data-magenta: #c2367f;
+
+  /* Slot order matches MISTAKE_TYPES_IN_ORDER / RHYTHM_TYPES_IN_ORDER, so
+     neighbours in the stacked bar are the validated adjacent pairs. */
+  --mistake-incorrect: var(--data-crimson);
+  --mistake-transposed: var(--data-blue);
+  --mistake-miss: var(--data-green);
+  --mistake-double-tap: var(--data-violet);
+  --mistake-repeated: var(--data-amber);
+  --mistake-spam: var(--data-magenta);
+
+  --rhythm-steady: var(--data-blue);
+  --rhythm-acceleration: var(--data-green);
+  --rhythm-slowdown: var(--data-violet);
+  --rhythm-erratic: var(--data-crimson);
+  --rhythm-pause: var(--data-amber);
+  --rhythm-afk: var(--data-magenta);
+
+  /* Result card structure. Dividers are short, 2px, with rounded ends. */
+  --rc-divider: color-mix(in srgb, var(--color-secondary) 32%, transparent);
+  --rc-divider-weight: 2px;
+  --rc-divider-radius: 2px;
+  --rc-control-border: color-mix(
+    in srgb,
+    var(--color-primary) 28%,
+    transparent
+  );
+  --rc-radius: 6px;
+  --rc-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Icon stroke weights (lucide's default is 2). Header and footer icons sit
+     a touch above it; icons in the main section a little heavier still. */
+  --icon-stroke-chrome: 2.25;
+  --icon-stroke-main: 2.5;
+}
+
+/* Every lucide icon takes the stroke of the section it sits in. :where()
+   keeps this at zero specificity, so a component can still set its own. */
+:where(.lucide) {
+  stroke-width: var(--icon-stroke, 2);
+}
+
+:where(#navigation, #footer) {
+  --icon-stroke: var(--icon-stroke-chrome);
+}
+
+:where(#main) {
+  --icon-stroke: var(--icon-stroke-main);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* 2. Remove default margin */
+*:not(dialog) {
+  margin: 0;
+}
+
+/* 3. Enable keyword animations */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    interpolate-size: allow-keywords;
+  }
+}
+
+body {
+  /* 4. Increase line-height */
+  line-height: 1.5;
+  /* 5. Improve text rendering */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 6. Improve media defaults */
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* 7. Inherit fonts for form controls */
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+/* 8. Avoid text overflows */
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: break-word;
+}
+
+/* 9. Improve line wrapping */
+p {
+  text-wrap: pretty;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  text-wrap: balance;
+}
+
+.clean-input {
+  all: unset;
+  box-sizing: border-box;
+}
+.clean-input::-webkit-outer-spin-button,
+.clean-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.clean-input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/*
+  10. Create a root stacking context
+*/
+#root,
+#__next {
+  isolation: isolate;
+}
+
+/* Complete button reset */
+button,
+input[type="button"],
+input[type="submit"],
+input[type="reset"] {
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  cursor: pointer;
+  outline: inherit;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+/* Narrow screens: the fixed 120px gutters leave no room for content. */
+@media (max-width: 1023px) {
+  :root {
+    --section-padding: 48px;
+  }
+}
+
+@media (max-width: 719px) {
+  :root {
+    --section-padding: 16px;
+  }
+}

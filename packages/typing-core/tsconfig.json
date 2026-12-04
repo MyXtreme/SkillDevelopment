@@ -1,8 +1,0 @@
-{
-  "extends": "../../tooling/tsconfig/library.json",
-  "compilerOptions": {
-    // Recording runs in the browser: timers, performance.now, crypto.
-    "lib": ["ES2023", "DOM"]
-  },
-  "include": ["src", "test"]
-}
