@@ -20,6 +20,15 @@ import {
 import { buildMinimapModel, stripMatches } from "./minimapModel";
 import styles from "./passage-minimap.module.css";
 
+/**
+ * Gutter between the minimap's edge and its strips, so the viewport lens and
+ * the hover outlines (which sit slightly outside the strips) are never
+ * clipped by the container's `overflow: hidden`.
+ */
+const GUTTER = 5;
+/** How far the lens reaches past the strips it covers, vertically. */
+const LENS_BLEED = 3;
+
 interface PassageMinimapProps {
   words: readonly PassageWord[];
   timeline: TimelineIndex;
@@ -42,7 +51,11 @@ export function PassageMinimap({ words, timeline, rhythm }: PassageMinimapProps)
   const dragging = useRef(false);
 
   const model = useMemo(
-    () => buildMinimapModel(words, size),
+    () =>
+      buildMinimapModel(words, {
+        width: Math.max(0, size.width - GUTTER * 2),
+        height: Math.max(0, size.height - GUTTER * 2),
+      }),
     [words, size],
   );
 
@@ -55,13 +68,17 @@ export function PassageMinimap({ words, timeline, rhythm }: PassageMinimapProps)
   const viewportRects = inspect && viewport
     ? model.rangeRects(viewport.firstChar, viewport.lastChar + 1)
     : [];
-  const viewportTop = viewportRects[0]?.y ?? 0;
-  const viewportBottom =
-    (viewportRects[viewportRects.length - 1]?.y ?? 0) + model.pitch;
+  // The lens frames the visible rows in Inspection mode, the hovered slice in Graph mode.
+  const lensRects = inspect ? viewportRects : hoverRects;
+  const lensTop = lensRects[0]?.y ?? 0;
+  const lensBottom = (lensRects[lensRects.length - 1]?.y ?? 0) + model.barHeight;
 
   const charFromEvent = (event: MouseEvent<HTMLElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
-    return model.charAt(event.clientX - box.left, event.clientY - box.top);
+    return model.charAt(
+      event.clientX - box.left - GUTTER,
+      event.clientY - box.top - GUTTER,
+    );
   };
 
   const scrollTo = (charIndex: number) => {
@@ -159,53 +176,40 @@ export function PassageMinimap({ words, timeline, rhythm }: PassageMinimapProps)
         <svg
           className={styles.svg}
           width={size.width}
-          height={Math.max(size.height, model.contentHeight)}
+          height={Math.max(size.height, model.contentHeight + GUTTER * 2)}
           aria-hidden="true"
         >
-          {model.strips.map((strip) => (
-            <rect
-              key={strip.key}
-              x={strip.x}
-              y={strip.y}
-              width={strip.width}
-              height={strip.height}
-              rx={Math.min(1, strip.height / 2)}
-              style={{ fill: strip.colorVar }}
-              opacity={
-                stripMatches(strip, highlight, rhythm)
-                  ? strip.opacity
-                  : strip.opacity * 0.18
-              }
-              className={styles.strip}
-            />
-          ))}
-
-          {hoverRects.map((rect) => (
-            <rect
-              key={`h${rect.y}`}
-              className={styles.range}
-              x={rect.x - 1}
-              y={rect.y - 1.5}
-              width={rect.width + 1}
-              height={model.barHeight + 3}
-              rx={1.5}
-            />
-          ))}
-
-          {inspect && viewportRects.length > 0 && (
-            <rect
-              className={styles.viewport}
-              x={0.5}
-              y={Math.max(0.5, viewportTop - 2.5)}
-              width={size.width - 1}
-              height={
-                viewportBottom - viewportTop + 3 -
-                Math.max(0, 0.5 - (viewportTop - 2.5))
-              }
-              rx={3}
-            />
-          )}
+          <g transform={`translate(${GUTTER} ${GUTTER})`}>
+            {model.strips.map((strip) => (
+              <rect
+                key={strip.key}
+                x={strip.x}
+                y={strip.y}
+                width={strip.width}
+                height={strip.height}
+                rx={Math.min(1, strip.height / 2)}
+                style={{ fill: strip.colorVar }}
+                opacity={
+                  stripMatches(strip, highlight, rhythm)
+                    ? strip.opacity
+                    : strip.opacity * 0.18
+                }
+                className={styles.strip}
+              />
+            ))}
+          </g>
         </svg>
+      )}
+
+      {size.width > 0 && lensRects.length > 0 && (
+        <div
+          className={styles.lens}
+          aria-hidden="true"
+          style={{
+            transform: `translateY(${GUTTER + lensTop - LENS_BLEED}px)`,
+            height: lensBottom - lensTop + LENS_BLEED * 2,
+          }}
+        />
       )}
     </div>
   );
