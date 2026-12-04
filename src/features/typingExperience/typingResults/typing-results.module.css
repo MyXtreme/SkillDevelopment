@@ -1,14 +1,28 @@
+/* A size container, so the anchor below can be placed by its height. */
 .resultsArea {
+  container-type: size;
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  justify-content: safe center;
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
   margin-block: var(--space-sm);
   position: relative;
+}
+
+/*
+ * Pushes the card down so its hero row lands on the box the active typing
+ * line occupied: the eye stays put and the score appears where it was
+ * already looking. During the test the line is centered in the space under
+ * the controls (--header-height tall); this area has symmetric margins, so
+ * the line's center sits at 50% of it plus half the controls' height.
+ * It shrinks first when the window is too short for the card below it.
+ */
+.anchor {
+  flex: 0 1 calc(50cqh + (var(--header-height) - var(--rc-hero-height)) / 2);
+  min-height: 0;
 }
 
 .resultWrapper {
@@ -34,4 +48,11 @@
   gap: 1rem;
   padding-block: var(--space-sm) 0;
   width: 100%;
+}
+
+/* Narrow: the card is sized by its content and the area scrolls. */
+@media (max-width: 719px) {
+  .anchor {
+    display: none;
+  }
 }

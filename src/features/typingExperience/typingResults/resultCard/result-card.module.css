@@ -1,26 +1,30 @@
-/* One surface: no background of its own, no border until a tab is pulled. */
+/* One surface: no background of its own, no border until a tab is pulled.
+   The hero row and the body share one column grid, so the headline pair sits
+   over the canvas and the secondary numbers over the sidebar. */
 .card {
+  --rc-sidebar-width: 220px;
+  --rc-columns: minmax(0, 1fr) var(--rc-sidebar-width);
+
   position: relative;
   display: flex;
   flex-direction: column;
-  flex: 1;
+  flex: 1 0 auto;
   width: 100%;
   max-width: 1200px;
-  min-height: 520px;
   margin-inline: auto;
   color: var(--color-primary);
 }
 
 .body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
+  grid-template-columns: var(--rc-columns);
   flex: 1;
-  min-height: 320px;
+  min-height: 240px;
 }
 
 @media (min-width: 720px) and (max-width: 1023px) {
-  .body {
-    grid-template-columns: minmax(0, 1fr) 160px;
+  .card {
+    --rc-sidebar-width: 160px;
   }
 }
 
@@ -28,7 +32,6 @@
   /* Sized by its content; the results area scrolls. */
   .card {
     flex: 0 0 auto;
-    min-height: 0;
   }
 
   .body {

@@ -1,9 +1,43 @@
-/* Hero tabs: borderless, prolonged, resting on the card's top edge. */
+/* Hero tabs: borderless, resting on the card's top edge. The row uses the
+   body's columns and takes the height of the typing line it replaces. */
 .tabRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--rc-columns);
+  min-height: var(--rc-hero-height);
+}
+
+/* WPM and ACC: one content-sized pair, centered over the canvas. */
+.primary {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  min-width: 0;
+  padding-inline: var(--space-md);
+}
+
+/* Consistency and AFK: directly over the sidebar. */
+.secondary {
   position: relative;
   display: flex;
   align-items: stretch;
-  padding-inline: var(--space-md);
+  min-width: 0;
+}
+
+/* Continues the sidebar's rule upward, kept short like the others. */
+.secondary::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 29%;
+  bottom: 29%;
+  width: var(--rc-divider-weight);
+  border-radius: var(--rc-divider-radius);
+  background: var(--rc-divider);
+}
+
+.secondary[data-active="true"]::before {
+  opacity: 0;
 }
 
 /* The card's top edge: a soft rounded rule, inset from the sides. */
@@ -24,16 +58,27 @@
 }
 
 .tab {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: var(--space-sm) var(--space-md) var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
   border-radius: var(--corner-md) var(--corner-md) 0 0;
   color: var(--color-primary);
+}
+
+/* Sized to the number, with a floor so a short score keeps the pair even. */
+.primary .tab {
+  min-width: 8rem;
+  padding-inline: var(--space-lg);
+}
+
+.secondary .tab {
+  flex: 1 1 0;
+  padding-inline: var(--space-sm);
 }
 
 .label {
@@ -59,7 +104,8 @@
 .value {
   font-size: clamp(2rem, 7vw, 3.5rem);
   line-height: 1.1;
-  font-weight: 500;
+  /* The one place the accent sits at full strength at rest. */
+  font-weight: 700;
   color: var(--color-accent);
   font-variant-numeric: tabular-nums;
 }
@@ -153,6 +199,7 @@
   }
 
   .divider,
+  .secondary::before,
   .tabRow::after {
     transition: opacity 200ms var(--rc-ease);
   }
@@ -191,12 +238,31 @@
   }
 }
 
+/* Medium: the sidebar column is too narrow for label and value side by side. */
+@media (max-width: 1023px) {
+  .comboRow {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+}
+
+/* Narrow: the body is one column, so the row splits two to one. */
 @media (max-width: 719px) {
   .tabRow {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     padding-inline: var(--space-sm);
   }
 
-  .tab {
+  .primary {
+    padding-inline: 0;
+  }
+
+  .tab,
+  .primary .tab,
+  .secondary .tab {
+    flex: 1 1 0;
+    min-width: 0;
     padding-inline: var(--space-xs);
   }
 
@@ -211,12 +277,6 @@
 
   .combo {
     gap: 2px;
-  }
-
-  .comboRow {
-    flex-direction: column;
-    align-items: center;
-    gap: 0;
   }
 }
 

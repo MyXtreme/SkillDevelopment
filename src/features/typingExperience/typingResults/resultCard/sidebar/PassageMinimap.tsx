@@ -151,6 +151,8 @@ export function PassageMinimap({ words, timeline, rhythm }: PassageMinimapProps)
       ref={ref}
       className={styles.minimap}
       data-mode={view}
+      // Graph mode rests dimmed; a highlight or a time cursor lights it up.
+      data-lit={highlight !== null || hover !== null}
       tabIndex={0}
       role={inspect ? "scrollbar" : "group"}
       aria-label={

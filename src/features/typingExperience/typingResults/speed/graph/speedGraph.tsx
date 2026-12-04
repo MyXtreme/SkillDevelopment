@@ -16,6 +16,7 @@ import styles from "./speed-graph.module.css";
 
 const AXIS_TICK = { fill: "var(--color-secondary)", fontSize: 11 };
 const AXIS_LINE = { stroke: "var(--color-secondary)", strokeOpacity: 0.4 };
+const LINE_OPACITY = 0.72;
 
 const lineColor = (color: string) =>
   ({ "--line-color": color }) as CSSProperties;
@@ -106,7 +107,7 @@ export function SpeedGraphView<K extends SpeedMetricId>({
                     <stop
                       offset="0%"
                       stopColor={model.fillLine.color}
-                      stopOpacity={0.22}
+                      stopOpacity={0.14}
                     />
                     <stop
                       offset="100%"
@@ -154,6 +155,8 @@ export function SpeedGraphView<K extends SpeedMetricId>({
                   type={model.curve}
                   dataKey={line.id}
                   stroke={line.color}
+                  // Softer than the hero numbers: the graph supports the score.
+                  strokeOpacity={LINE_OPACITY}
                   strokeWidth={line.strokeWidth}
                   strokeDasharray={line.strokeDasharray}
                   strokeLinecap={line.strokeLinecap}

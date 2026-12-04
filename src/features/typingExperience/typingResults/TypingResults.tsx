@@ -28,6 +28,7 @@ export default function TypingResults({ onRetry, onNext }: TypingResultsProps) {
     <div className={resultStyles.resultsArea}>
       {results ? (
         <ResultSyncProvider>
+          <div className={resultStyles.anchor} aria-hidden="true" />
           <ResultCard results={results} />
         </ResultSyncProvider>
       ) : (

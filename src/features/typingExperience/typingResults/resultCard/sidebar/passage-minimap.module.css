@@ -27,6 +27,20 @@
   overflow: visible;
 }
 
+/* In Graph mode the map repeats the graph's mistake ticks, so it rests
+   dimmed below the score; same colors, back to full strength on hover,
+   focus or a highlight from the bar or graph. In Inspection mode it is the
+   passage's scrollbar and stays fully bright. */
+.minimap[data-mode="graph"] .svg {
+  opacity: 0.4;
+}
+
+.minimap[data-mode="graph"]:hover .svg,
+.minimap[data-mode="graph"]:focus-visible .svg,
+.minimap[data-mode="graph"][data-lit="true"] .svg {
+  opacity: 1;
+}
+
 /* Viewport lens: a rounded pane of tinted glass over the visible rows. */
 .lens {
   position: absolute;
@@ -56,6 +70,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .strip {
     transition: opacity 160ms var(--rc-ease);
+  }
+
+  .svg {
+    transition: opacity 200ms var(--rc-ease);
   }
 
   .lens {

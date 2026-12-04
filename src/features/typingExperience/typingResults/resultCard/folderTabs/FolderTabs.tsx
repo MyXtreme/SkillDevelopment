@@ -62,20 +62,22 @@ const HERO_TABS: readonly HeroTab[] = [
   },
 ];
 
-/** The hero numbers, resting on the card like folder tabs. */
-export function FolderTabs({ results }: { results: TypingAnalysis }) {
-  const activeTab = useResultSync((state) => state.activeTab);
-  const { toggleTab } = useResultActions();
-  const activeIndex = HERO_TABS.findIndex((tab) => tab.id === activeTab);
+/** The headline pair sits over the canvas; the rest over the sidebar. */
+const PRIMARY_TABS = HERO_TABS.filter((tab) => tab.id !== "consistency");
+const SECONDARY_TABS = HERO_TABS.filter((tab) => tab.id === "consistency");
 
+interface TabGroupProps {
+  tabs: readonly HeroTab[];
+  results: TypingAnalysis;
+  activeTab: DetailTab | null;
+  onToggle: (tab: DetailTab) => void;
+}
+
+function TabGroup({ tabs, results, activeTab, onToggle }: TabGroupProps) {
+  const activeIndex = tabs.findIndex((tab) => tab.id === activeTab);
   return (
-    <div
-      className={clsx(styles.tabRow, activeTab && styles.tabRowOpen)}
-      data-tab-row
-      role="group"
-      aria-label="Result summary"
-    >
-      {HERO_TABS.map((tab, index) => (
+    <>
+      {tabs.map((tab, index) => (
         <Fragment key={tab.id}>
           {index > 0 && (
             <span
@@ -92,12 +94,49 @@ export function FolderTabs({ results }: { results: TypingAnalysis }) {
             aria-controls={DRAWER_ID}
             aria-label={`${tab.title}: show details`}
             onMouseDown={(event) => event.preventDefault()}
-            onClick={() => toggleTab(tab.id)}
+            onClick={() => onToggle(tab.id)}
           >
             {tab.render(results)}
           </button>
         </Fragment>
       ))}
+    </>
+  );
+}
+
+/**
+ * The hero numbers, resting on the card like folder tabs. The row shares the
+ * body's columns: WPM and ACC as one pair over the canvas, consistency and
+ * AFK over the sidebar.
+ */
+export function FolderTabs({ results }: { results: TypingAnalysis }) {
+  const activeTab = useResultSync((state) => state.activeTab);
+  const { toggleTab } = useResultActions();
+  const secondaryActive = SECONDARY_TABS.some((tab) => tab.id === activeTab);
+
+  return (
+    <div
+      className={clsx(styles.tabRow, activeTab && styles.tabRowOpen)}
+      data-tab-row
+      role="group"
+      aria-label="Result summary"
+    >
+      <div className={styles.primary}>
+        <TabGroup
+          tabs={PRIMARY_TABS}
+          results={results}
+          activeTab={activeTab}
+          onToggle={toggleTab}
+        />
+      </div>
+      <div className={styles.secondary} data-active={secondaryActive}>
+        <TabGroup
+          tabs={SECONDARY_TABS}
+          results={results}
+          activeTab={activeTab}
+          onToggle={toggleTab}
+        />
+      </div>
     </div>
   );
 }
