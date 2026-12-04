@@ -1,11 +1,12 @@
 import { clamp } from "@myx/utils";
+import { keystrokesOf } from "../model/counters";
 import type { TypingCounters } from "../model/session";
 import type { EngagementAnalysis } from "./engagement";
 import type { ProgressAnalysis } from "./progress";
 import type { SpeedValues } from "./speed";
 
 export interface DerivedMetrics {
-  uncorrectedCostWpm: number; // raw - net: speed lost to mistakes left in the text
+  uncorrectedCostWpm: number; // raw - net: typing that did not end as correct text (mistakes left, characters deleted)
   correctedCostWpm: number; // net - strict: speed hidden by mistakes fixed on the way
   correctionRate: number; // backspaces per typed character
   keystrokeEfficiency: number; // 0..1, typed characters among all key presses
@@ -19,7 +20,7 @@ export function deriveCrossMetrics(
   engagement: EngagementAnalysis,
   progress: ProgressAnalysis,
 ): DerivedMetrics {
-  const keystrokes = totals.typedChars + totals.backspaces + totals.otherKeys;
+  const keystrokes = keystrokesOf(totals);
   return {
     uncorrectedCostWpm: speed.rawWpm - speed.wpm,
     correctedCostWpm: speed.wpm - speed.strictWpm,

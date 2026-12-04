@@ -1,3 +1,4 @@
+import { uncorrectedChars } from "../model/counters";
 import type { TypingCounters, TypingSessionSummary } from "../model/session";
 
 /** Pure counter transitions; the recorder only decides which one applies. */
@@ -45,11 +46,11 @@ export function countDelete(
 ): TypingCounters {
   const next = { ...counters, backspaces: counters.backspaces + 1 };
   if (removedWasCorrect === undefined) return next;
-  // TODO(phase 5): a deletion removes a character from the text (net
-  // textChars), not a key press (gross typedChars).
+  // A deletion takes a character out of the text (net); the key that typed
+  // it was still pressed (gross typedChars stays).
   return {
     ...next,
-    typedChars: next.typedChars - 1,
+    textChars: next.textChars - 1,
     correctChars: next.correctChars - (removedWasCorrect ? 1 : 0),
   };
 }
@@ -59,7 +60,7 @@ export function summarize(counters: TypingCounters): TypingSessionSummary {
     net: {
       totalChars: counters.textChars,
       correctChars: counters.correctChars,
-      incorrectChars: counters.textChars - counters.correctChars,
+      incorrectChars: uncorrectedChars(counters),
     },
     gross: {
       totalKeyPresses: counters.typedChars,

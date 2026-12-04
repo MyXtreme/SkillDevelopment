@@ -21,12 +21,12 @@
     "text": "the quick brown fox jumps over the lazy dog",
     "summary": {
       "net": {
-        "totalChars": 46,
+        "totalChars": 43,
         "correctChars": 5,
-        "incorrectChars": 41
+        "incorrectChars": 38
       },
       "gross": {
-        "totalKeyPresses": 46,
+        "totalKeyPresses": 49,
         "totalBackspaces": 3
       }
     },
@@ -46,66 +46,66 @@
         "timeStamp": 1767225602000,
         "elapsedTimeMs": 2000,
         "deltaTimeMs": 1000,
-        "typedChars": 13,
+        "typedChars": 16,
         "errorChars": 11,
         "backspaces": 3,
         "otherKeys": 0,
-        "textChars": 13,
+        "textChars": 10,
         "correctChars": 5
       },
       {
         "timeStamp": 1767225603000,
         "elapsedTimeMs": 3000,
         "deltaTimeMs": 1000,
-        "typedChars": 20,
+        "typedChars": 23,
         "errorChars": 18,
         "backspaces": 3,
         "otherKeys": 0,
-        "textChars": 20,
+        "textChars": 17,
         "correctChars": 5
       },
       {
         "timeStamp": 1767225604000,
         "elapsedTimeMs": 4000,
         "deltaTimeMs": 1000,
-        "typedChars": 27,
+        "typedChars": 30,
         "errorChars": 25,
         "backspaces": 3,
         "otherKeys": 0,
-        "textChars": 27,
+        "textChars": 24,
         "correctChars": 5
       },
       {
         "timeStamp": 1767225605000,
         "elapsedTimeMs": 5000,
         "deltaTimeMs": 1000,
-        "typedChars": 33,
+        "typedChars": 36,
         "errorChars": 31,
         "backspaces": 3,
         "otherKeys": 0,
-        "textChars": 33,
+        "textChars": 30,
         "correctChars": 5
       },
       {
         "timeStamp": 1767225606000,
         "elapsedTimeMs": 6000,
         "deltaTimeMs": 1000,
-        "typedChars": 40,
+        "typedChars": 43,
         "errorChars": 38,
         "backspaces": 3,
         "otherKeys": 0,
-        "textChars": 40,
+        "textChars": 37,
         "correctChars": 5
       },
       {
         "timeStamp": 1767225606840,
         "elapsedTimeMs": 6840,
         "deltaTimeMs": 840,
-        "typedChars": 46,
+        "typedChars": 49,
         "errorChars": 44,
         "backspaces": 3,
         "otherKeys": 0,
-        "textChars": 46,
+        "textChars": 43,
         "correctChars": 5
       }
     ],

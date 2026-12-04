@@ -1,17 +1,22 @@
 import { clamp } from "@myx/utils";
 import { CHARS_PER_WORD } from "../defaults";
+import { keystrokesOf, uncorrectedChars } from "../model/counters";
 import type { SpeedSample } from "./samples";
 
 export type SpeedUnit =
-  | "standardWord" // typed characters / 5
+  | "standardWord" // characters / 5 (see AccuracyMode for which characters)
   | "realWord" // words actually completed in the text
-  | "character" // typed characters (CPM)
+  | "character" // characters (CPM)
   | "keystroke"; // every physical key, backspace and modifiers included (KPM)
 
-export type AccuracyMode =
-  | "raw" // not at all
-  | "standard" // only mistakes still in the text (uncorrected)
-  | "strict"; // every mistake ever made, even corrected ones
+/**
+ * Which characters a speed counts:
+ * - raw: every character typed, mistakes and deleted ones included
+ * - standard: the correct characters in the text (net speed)
+ * - strict: the characters in the text, minus every mistake ever made
+ *   (as a share of everything typed), corrected ones too
+ */
+export type AccuracyMode = "raw" | "standard" | "strict";
 
 export type SpeedScope =
   | "cumulative" // from the start up to now
@@ -82,38 +87,43 @@ export const DEFAULT_RESULTS_CONFIGURATION: ResultsConfiguration = {
   speed: DEFAULT_SPEED_METRICS_CONFIG,
 };
 
-const keystrokeOf = (s: SpeedSample) =>
-  s.typedChars + s.backspaces + s.otherKeys;
-const uncorrectedOf = (s: SpeedSample) => s.typedChars - s.correctChars;
+const typedBetween = (from: SpeedSample, to: SpeedSample) =>
+  to.typedChars - from.typedChars;
+const textBetween = (from: SpeedSample, to: SpeedSample) =>
+  to.textChars - from.textChars;
 
-function unitsBetween(unit: SpeedUnit, from: SpeedSample, to: SpeedSample) {
-  switch (unit) {
+/** Raw speeds count what was typed; the others count the text. */
+function unitsBetween(formula: SpeedFormula, from: SpeedSample, to: SpeedSample) {
+  const characters =
+    formula.accuracy === "raw" ? typedBetween(from, to) : textBetween(from, to);
+  switch (formula.unit) {
     case "standardWord":
-      return (to.typedChars - from.typedChars) / CHARS_PER_WORD;
+      return characters / CHARS_PER_WORD;
     case "realWord":
       return to.words - from.words;
     case "character":
-      return to.typedChars - from.typedChars;
+      return characters;
     case "keystroke":
-      return keystrokeOf(to) - keystrokeOf(from);
+      return keystrokesOf(to) - keystrokesOf(from);
   }
 }
 
-/** 0..1 share of the typed characters that count under `mode`. */
+/**
+ * 0..1 share of the counted characters that stand. Standard: the correct
+ * share of the text. Strict: everything typed minus every mistake made.
+ */
 export function accuracyBetween(
   mode: AccuracyMode,
   from: SpeedSample,
   to: SpeedSample,
 ): number {
-  const typed = to.typedChars - from.typedChars;
-  if (mode === "raw" || typed <= 0) return 1;
-
-  const penalty =
+  if (mode === "raw") return 1;
+  const [penalty, base] =
     mode === "strict"
-      ? to.errorChars - from.errorChars
-      : uncorrectedOf(to) - uncorrectedOf(from);
-  const accuracy = 1 - Math.max(penalty, 0) / typed;
-  return clamp(accuracy, 0, 1);
+      ? [to.errorChars - from.errorChars, typedBetween(from, to)]
+      : [uncorrectedChars(to) - uncorrectedChars(from), textBetween(from, to)];
+  if (base <= 0) return 1;
+  return clamp(1 - Math.max(penalty, 0) / base, 0, 1);
 }
 
 /** Units per minute between two samples, scaled by the formula's accuracy. */
@@ -125,6 +135,6 @@ export function speedBetween(
   const time = (to.elapsedMs - from.elapsedMs) / 60000;
   if (time <= 0) return 0;
 
-  const units = Math.max(0, unitsBetween(formula.unit, from, to));
+  const units = Math.max(0, unitsBetween(formula, from, to));
   return (units / time) * accuracyBetween(formula.accuracy, from, to);
 }

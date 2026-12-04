@@ -1,3 +1,4 @@
+import { uncorrectedChars } from "../model/counters";
 import type { Mistake, MistakeType } from "../model/session";
 import { accuracyBetween } from "./speedFormulas";
 import { ORIGIN_SAMPLE, type SpeedSample } from "./samples";
@@ -21,7 +22,7 @@ export function analyzeAccuracy(
   final: SpeedSample,
   mistakes: readonly Mistake[],
 ): AccuracyMetrics {
-  const uncorrected = final.textChars - final.correctChars;
+  const uncorrected = uncorrectedChars(final);
   const byType: Partial<Record<MistakeType, number>> = {};
   for (const mistake of mistakes) {
     byType[mistake.type] = (byType[mistake.type] ?? 0) + 1;

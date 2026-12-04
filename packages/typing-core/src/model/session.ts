@@ -6,12 +6,12 @@ import type { EndReason, TypingConfiguration } from "./config";
  */
 
 export interface TypingCounters {
-  typedChars: number; // all keys pressed, mistakes included. gross
-  errorChars: number; // errors even if they corrected. gross
+  typedChars: number; // gross: every character key typed, mistakes and later-deleted ones included
+  errorChars: number; // gross: every wrong key, even if corrected later
   backspaces: number;
-  otherKeys: number; // modifier or any other key
-  textChars: number; // on cursor index text. net
-  correctChars: number; // current correct. net
+  otherKeys: number; // shortcuts and non-character keys
+  textChars: number; // net: characters currently in the text (the cursor position)
+  correctChars: number; // net: correct characters currently in the text
 }
 
 export interface TimeLineSnapshot extends TypingCounters {
