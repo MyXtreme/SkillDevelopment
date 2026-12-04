@@ -1,0 +1,394 @@
+{
+  "header": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "startTimestamp": 1767225600000,
+    "endTimestamp": 1767225605000,
+    "configuration": {
+      "duration": 5,
+      "wordRange": 25,
+      "completeOn": "timeEnd",
+      "caretAnimation": false,
+      "difficulty": {
+        "punctuation": false,
+        "numbers": false,
+        "uppercase": false
+      }
+    },
+    "reason": "timeEnd"
+  },
+  "body": {
+    "typed": "the quick brown fox jumps over the l",
+    "text": "the quick brown fox jumps over the lazy dog the quick brown fox jumps over the lazy dog",
+    "summary": {
+      "net": {
+        "totalChars": 36,
+        "correctChars": 36,
+        "incorrectChars": 0
+      },
+      "gross": {
+        "totalKeyPresses": 36,
+        "totalBackspaces": 0
+      }
+    },
+    "timeLine": [
+      {
+        "timeStamp": 1767225601000,
+        "elapsedTimeMs": 1000,
+        "deltaTimeMs": 1000,
+        "typedChars": 8,
+        "errorChars": 0,
+        "backspaces": 0,
+        "otherKeys": 0,
+        "textChars": 8,
+        "correctChars": 8
+      },
+      {
+        "timeStamp": 1767225602000,
+        "elapsedTimeMs": 2000,
+        "deltaTimeMs": 1000,
+        "typedChars": 15,
+        "errorChars": 0,
+        "backspaces": 0,
+        "otherKeys": 0,
+        "textChars": 15,
+        "correctChars": 15
+      },
+      {
+        "timeStamp": 1767225603000,
+        "elapsedTimeMs": 3000,
+        "deltaTimeMs": 1000,
+        "typedChars": 22,
+        "errorChars": 0,
+        "backspaces": 0,
+        "otherKeys": 0,
+        "textChars": 22,
+        "correctChars": 22
+      },
+      {
+        "timeStamp": 1767225604000,
+        "elapsedTimeMs": 4000,
+        "deltaTimeMs": 1000,
+        "typedChars": 29,
+        "errorChars": 0,
+        "backspaces": 0,
+        "otherKeys": 0,
+        "textChars": 29,
+        "correctChars": 29
+      },
+      {
+        "timeStamp": 1767225605000,
+        "elapsedTimeMs": 5000,
+        "deltaTimeMs": 1000,
+        "typedChars": 36,
+        "errorChars": 0,
+        "backspaces": 0,
+        "otherKeys": 0,
+        "textChars": 36,
+        "correctChars": 36
+      },
+      {
+        "timeStamp": 1767225605000,
+        "elapsedTimeMs": 5000,
+        "deltaTimeMs": 0,
+        "typedChars": 36,
+        "errorChars": 0,
+        "backspaces": 0,
+        "otherKeys": 0,
+        "textChars": 36,
+        "correctChars": 36
+      }
+    ],
+    "pauseEvent": [],
+    "mistakeEvent": [],
+    "keyEvent": [
+      {
+        "timestamp": 1767225600000,
+        "elapsedMs": 0,
+        "key": "t",
+        "cursorIndex": 0,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225600140,
+        "elapsedMs": 140,
+        "key": "h",
+        "cursorIndex": 1,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225600280,
+        "elapsedMs": 280,
+        "key": "e",
+        "cursorIndex": 2,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225600420,
+        "elapsedMs": 420,
+        "key": " ",
+        "cursorIndex": 3,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225600560,
+        "elapsedMs": 560,
+        "key": "q",
+        "cursorIndex": 4,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225600700,
+        "elapsedMs": 700,
+        "key": "u",
+        "cursorIndex": 5,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225600840,
+        "elapsedMs": 840,
+        "key": "i",
+        "cursorIndex": 6,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225600980,
+        "elapsedMs": 980,
+        "key": "c",
+        "cursorIndex": 7,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225601120,
+        "elapsedMs": 1120,
+        "key": "k",
+        "cursorIndex": 8,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225601260,
+        "elapsedMs": 1260,
+        "key": " ",
+        "cursorIndex": 9,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225601400,
+        "elapsedMs": 1400,
+        "key": "b",
+        "cursorIndex": 10,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225601540,
+        "elapsedMs": 1540,
+        "key": "r",
+        "cursorIndex": 11,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225601680,
+        "elapsedMs": 1680,
+        "key": "o",
+        "cursorIndex": 12,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225601820,
+        "elapsedMs": 1820,
+        "key": "w",
+        "cursorIndex": 13,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225601960,
+        "elapsedMs": 1960,
+        "key": "n",
+        "cursorIndex": 14,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225602100,
+        "elapsedMs": 2100,
+        "key": " ",
+        "cursorIndex": 15,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225602240,
+        "elapsedMs": 2240,
+        "key": "f",
+        "cursorIndex": 16,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225602380,
+        "elapsedMs": 2380,
+        "key": "o",
+        "cursorIndex": 17,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225602520,
+        "elapsedMs": 2520,
+        "key": "x",
+        "cursorIndex": 18,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225602660,
+        "elapsedMs": 2660,
+        "key": " ",
+        "cursorIndex": 19,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225602800,
+        "elapsedMs": 2800,
+        "key": "j",
+        "cursorIndex": 20,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225602940,
+        "elapsedMs": 2940,
+        "key": "u",
+        "cursorIndex": 21,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225603080,
+        "elapsedMs": 3080,
+        "key": "m",
+        "cursorIndex": 22,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225603220,
+        "elapsedMs": 3220,
+        "key": "p",
+        "cursorIndex": 23,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225603360,
+        "elapsedMs": 3360,
+        "key": "s",
+        "cursorIndex": 24,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225603500,
+        "elapsedMs": 3500,
+        "key": " ",
+        "cursorIndex": 25,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225603640,
+        "elapsedMs": 3640,
+        "key": "o",
+        "cursorIndex": 26,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225603780,
+        "elapsedMs": 3780,
+        "key": "v",
+        "cursorIndex": 27,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225603920,
+        "elapsedMs": 3920,
+        "key": "e",
+        "cursorIndex": 28,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225604060,
+        "elapsedMs": 4060,
+        "key": "r",
+        "cursorIndex": 29,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225604200,
+        "elapsedMs": 4200,
+        "key": " ",
+        "cursorIndex": 30,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225604340,
+        "elapsedMs": 4340,
+        "key": "t",
+        "cursorIndex": 31,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225604480,
+        "elapsedMs": 4480,
+        "key": "h",
+        "cursorIndex": 32,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225604620,
+        "elapsedMs": 4620,
+        "key": "e",
+        "cursorIndex": 33,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225604760,
+        "elapsedMs": 4760,
+        "key": " ",
+        "cursorIndex": 34,
+        "action": "insert",
+        "correct": true
+      },
+      {
+        "timestamp": 1767225604900,
+        "elapsedMs": 4900,
+        "key": "l",
+        "cursorIndex": 35,
+        "action": "insert",
+        "correct": true
+      }
+    ]
+  }
+}
