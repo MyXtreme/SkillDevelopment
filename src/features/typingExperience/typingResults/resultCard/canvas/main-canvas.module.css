@@ -4,7 +4,7 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  padding: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
   border-radius: var(--corner-lg);
   background: color-mix(in srgb, var(--color-primary) 4%, transparent);
 }

@@ -21,32 +21,44 @@
   box-shadow: 0 0 0 2px var(--color-bg);
 }
 
-/* Error lane: sits on the x-axis line; ticks grow upward. */
-.lane {
-  position: absolute;
-  height: 24px;
-}
-
+/* Mistake marks: a small x on the main line, in the type's data color,
+   ringed with the surface so it reads over the stroke. */
 .hit {
   position: absolute;
-  bottom: 0;
-  height: 24px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
   pointer-events: auto;
   cursor: help;
 }
 
-.tick {
-  position: absolute;
-  bottom: 1px;
-  width: 2px;
-  border-radius: 1px 1px 0 0;
-  background: var(--c);
+.mark {
+  position: relative;
+  border-radius: 50%;
+  background: var(--color-bg);
+  box-shadow: 0 0 0 2px var(--color-bg);
 }
 
-.hitActive .tick,
-.hit:hover .tick {
-  width: 4px;
-  margin-left: -1px;
+.mark::before,
+.mark::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 130%;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--c);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.mark::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.hitActive .mark,
+.hit:hover .mark {
+  transform: scale(1.35);
 }
 
 .tooltip {
@@ -61,9 +73,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .tick {
-    transition:
-      width 120ms var(--rc-ease),
-      margin 120ms var(--rc-ease);
+  .mark {
+    transition: transform 120ms var(--rc-ease);
   }
 }

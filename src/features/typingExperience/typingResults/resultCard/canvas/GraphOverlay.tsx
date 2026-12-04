@@ -24,10 +24,12 @@ interface GraphOverlayProps<K extends SpeedMetricId> {
   plotSize: PlotSize;
 }
 
+const MARK_HIT_PX = 18;
+
 /**
  * Everything drawn over the chart from shared state: the cursor and tooltip
- * (whoever moved the hover, graph or minimap), and the error lane with its
- * own pointer layer.
+ * (whoever moved the hover, graph or minimap), and the mistake marks that
+ * sit on the main line, each with its own pointer target.
  */
 export function GraphOverlay<K extends SpeedMetricId>({
   series,
@@ -77,21 +79,20 @@ export function GraphOverlay<K extends SpeedMetricId>({
         </>
       )}
 
-      <div
-        className={styles.lane}
-        style={{
-          left: 0,
-          width: plotSize.width,
-          top: model.plot.bottom - 24,
-        }}
-      >
-        {model.errorTicks.map((tick) => (
+      {model.errorTicks.map((tick) => {
+        const hit = Math.max(MARK_HIT_PX, tick.size + 8);
+        return (
           <span
             key={tick.sliceIndex}
             className={clsx(styles.hit, {
               [styles.hitActive]: tick.sliceIndex === sliceIndex,
             })}
-            style={{ left: tick.hitLeft, width: tick.hitWidth }}
+            style={{
+              left: tick.x - hit / 2,
+              top: tick.y - hit / 2,
+              width: hit,
+              height: hit,
+            }}
             onPointerMove={(event) => {
               event.stopPropagation();
               setTickSlice(tick.sliceIndex);
@@ -100,16 +101,16 @@ export function GraphOverlay<K extends SpeedMetricId>({
             onPointerLeave={() => setTickSlice(null)}
           >
             <span
-              className={styles.tick}
+              className={styles.mark}
               style={{
                 ...markColor(tick.colorVar),
-                left: tick.x - tick.hitLeft - 1,
-                height: tick.height,
+                width: tick.size,
+                height: tick.size,
               }}
             />
           </span>
-        ))}
-      </div>
+        );
+      })}
 
       {point && slice && (
         <div className={styles.tooltip} style={tooltipStyle}>

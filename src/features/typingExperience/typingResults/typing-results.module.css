@@ -1,5 +1,6 @@
-/* The card sits centered in the space between the controls and the footer,
-   at eye level; it only scrolls when the window is shorter than its floor. */
+/* The card sits centered between the header and the footer, nudged a little
+   above the middle (eye level, ~45-50% of the window); it only scrolls when
+   the window is shorter than its floor. */
 .resultsArea {
   flex: 1;
   min-height: 0;
@@ -9,7 +10,7 @@
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
-  padding-block: var(--space-sm);
+  padding-block: var(--space-sm) clamp(var(--space-sm), 6svh, var(--space-xl));
 }
 
 .resultWrapper {

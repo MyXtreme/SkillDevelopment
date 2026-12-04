@@ -22,12 +22,12 @@
   grid-template-areas:
     "hero canvas sidebar"
     ".    actions actions";
-  gap: var(--space-md);
+  gap: var(--space-sm) var(--space-md);
 
   /* Takes this height when it can; shrinks with the window down to a floor,
      past which the results area scrolls. */
-  flex: 0 1 clamp(380px, 64svh, 640px);
-  min-height: 300px;
+  flex: 0 1 clamp(320px, 48svh, 500px);
+  min-height: 280px;
   width: 100%;
   max-width: 1360px;
   margin-inline: auto;

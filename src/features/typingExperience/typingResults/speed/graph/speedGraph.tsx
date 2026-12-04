@@ -16,7 +16,7 @@ import styles from "./speed-graph.module.css";
 
 const AXIS_TICK = { fill: "var(--color-secondary)", fontSize: 11 };
 const AXIS_LINE = { stroke: "var(--color-secondary)", strokeOpacity: 0.4 };
-const LINE_OPACITY = 0.72;
+const LINE_OPACITY = 0.85;
 
 const lineColor = (color: string) =>
   ({ "--line-color": color }) as CSSProperties;
@@ -161,6 +161,8 @@ export function SpeedGraphView<K extends SpeedMetricId>({
                   strokeDasharray={line.strokeDasharray}
                   strokeLinecap={line.strokeLinecap}
                   fill={line.filled ? `url(#${gradientId})` : "none"}
+                  // The axis floor, not zero: it may start above 0.
+                  baseValue="dataMin"
                   dot={false}
                   activeDot={false}
                   isAnimationActive={false}

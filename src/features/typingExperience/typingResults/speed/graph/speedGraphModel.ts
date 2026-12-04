@@ -138,7 +138,7 @@ export function planLines<K extends SpeedMetricId>(
       id,
       label: SPEED_METRICS[id].label,
       color: LINE_COLORS[rank],
-      strokeWidth: 2,
+      strokeWidth: 2.5,
       strokeDasharray: stroke.dash,
       strokeLinecap: stroke.cap,
       filled: id === fillId,
@@ -177,19 +177,38 @@ export function computeTimeAxis(
   return { domain: [start, end], ticks };
 }
 
-export function computeValueAxis(maxValue: number, heightPx: number): Axis {
+/** Share of the data's range kept as air under its lowest point. */
+const VALUE_FLOOR_AIR = 0.2;
+
+/**
+ * Fits the data, not zero to max: a test typed entirely above 40 wpm gets an
+ * axis that starts near 40, so the plot is spent where the line is. Bounds
+ * land on round steps; the floor drops to 0 when the data comes close to it.
+ */
+export function computeValueAxis(
+  minValue: number,
+  maxValue: number,
+  heightPx: number,
+): Axis {
   const maxTicks = Math.max(2, Math.floor(heightPx / MIN_Y_TICK_PX));
-  const target = Math.max(maxValue, 10);
+  const high = Math.max(maxValue, 10);
+  const low = clamp(minValue, 0, high);
+  const floor = Math.max(0, low - Math.max(high - low, 10) * VALUE_FLOOR_AIR);
 
+  const bounds = (step: number) => ({
+    bottom: Math.floor(floor / step) * step,
+    top: Math.ceil(high / step) * step,
+  });
   const step =
-    VALUE_STEPS.find(
-      (candidate) => Math.ceil(target / candidate) + 1 <= maxTicks,
-    ) ?? VALUE_STEPS[VALUE_STEPS.length - 1];
+    VALUE_STEPS.find((candidate) => {
+      const { bottom, top } = bounds(candidate);
+      return (top - bottom) / candidate + 1 <= maxTicks;
+    }) ?? VALUE_STEPS[VALUE_STEPS.length - 1];
 
-  const top = Math.ceil(target / step) * step;
+  const { bottom, top } = bounds(step);
   const ticks: number[] = [];
-  for (let value = 0; value <= top; value += step) ticks.push(value);
-  return { domain: [0, top], ticks };
+  for (let value = bottom; value <= top + 1e-9; value += step) ticks.push(value);
+  return { domain: [bottom, top], ticks };
 }
 
 // ---------------------------------------------------------------------------
@@ -208,18 +227,17 @@ export interface PlotArea {
   bottom: number; // the x-axis line
 }
 
-/** A mark in the error lane: one per slice that had mistakes. */
+/** A mistake mark on the main line: one per slice that had mistakes. */
 export interface ErrorTick {
   sliceIndex: number;
   x: number;
-  height: number;
+  y: number; // on the first (main) line at that moment
+  size: number; // grows with the mistakes in the slice
   colorVar: string;
-  hitLeft: number;
-  hitWidth: number;
 }
 
-const MAX_TICK_PX = 14;
-const MIN_HIT_PX = 10;
+const MIN_MARK_PX = 7;
+const MAX_MARK_PX = 12;
 
 export interface SpeedGraphModel<K extends SpeedMetricId = SpeedMetricId> {
   curve: CurveFactory;
@@ -237,17 +255,21 @@ export interface SpeedGraphModel<K extends SpeedMetricId = SpeedMetricId> {
   tooltipFor: (point: SpeedPoint<K>) => TooltipModel;
 }
 
-function maxValue<K extends SpeedMetricId>(
+function valueRange<K extends SpeedMetricId>(
   series: readonly SpeedPoint<K>[],
   ids: readonly K[],
 ) {
+  let min = Infinity;
   let max = 0;
   for (const point of series) {
     for (const id of ids) {
-      if (point[id] > max) max = point[id];
+      const value = point[id];
+      if (!Number.isFinite(value)) continue;
+      if (value > max) max = value;
+      if (value < min) min = value;
     }
   }
-  return max;
+  return { min: Number.isFinite(min) ? min : 0, max };
 }
 
 interface ModelInput<K extends SpeedMetricId> {
@@ -287,13 +309,11 @@ export function buildSpeedGraphModel<K extends SpeedMetricId>({
     series[series.length - 1]?.t ?? 0,
     plotWidth,
   );
-  const y = computeValueAxis(
-    maxValue(
-      series,
-      lines.map((line) => line.id),
-    ),
-    plotHeight,
+  const range = valueRange(
+    series,
+    lines.map((line) => line.id),
   );
+  const y = computeValueAxis(range.min, range.max, plotHeight);
 
   const plot: PlotArea = {
     left: PLOT_MARGIN.left + Y_AXIS_WIDTH,
@@ -310,24 +330,22 @@ export function buildSpeedGraphModel<K extends SpeedMetricId>({
   const pxToT = (px: number) =>
     x.domain[0] + ((px - plot.left) / (plot.right - plot.left || 1)) * xSpan;
 
+  const mainLine = lines[0];
   const errorTicks: ErrorTick[] = [];
   slices.forEach((slice, sliceIndex) => {
     const point = series[slice.pointIndex];
-    if (!slice.dominant || slice.units === 0 || !point) return;
-    const meta = MISTAKE_META[slice.dominant];
-    const tickX = xToPx(point.t);
-    const prevX =
-      sliceIndex > 0 && series[slice.pointIndex - 1]
-        ? xToPx(series[slice.pointIndex - 1].t)
-        : plot.left;
-    const hitWidth = Math.max(MIN_HIT_PX, tickX - prevX);
+    if (!slice.dominant || slice.units === 0 || !point || !mainLine) return;
+    const value = point[mainLine.id];
     errorTicks.push({
       sliceIndex,
-      x: tickX,
-      height: Math.min(MAX_TICK_PX, 4 + 4 * Math.log2(1 + slice.units)),
-      colorVar: meta.colorVar,
-      hitLeft: tickX - hitWidth / 2,
-      hitWidth,
+      x: xToPx(point.t),
+      y: clamp(
+        yToPx(Number.isFinite(value) ? value : y.domain[0]),
+        plot.top,
+        plot.bottom,
+      ),
+      size: Math.min(MAX_MARK_PX, MIN_MARK_PX + 2 * Math.log2(slice.units)),
+      colorVar: MISTAKE_META[slice.dominant].colorVar,
     });
   });
 
