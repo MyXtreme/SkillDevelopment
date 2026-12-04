@@ -1,59 +1,85 @@
-/* Icon hover motion. Buttons opt in with data-motion and get data-play while
-   a one-shot motion runs (see hooks/iconMotion/useIconMotion.ts). Every
-   motion is small, eased in and out, and ends where it started. */
+/* Icon motion. Buttons opt in with data-motion (the hover motion) and get
+   data-play="<motion>" while a one-shot motion runs, on hover or on press
+   (see hooks/iconMotion/useIconMotion.ts). Every motion is small, eased in
+   and out, and ends where it started.
+
+   Motion runs on .icon-slot, an HTML box wrapped around the icon, never on
+   the <svg> itself: a transformed <svg> is re-drawn every frame and snapped
+   to whole pixels, so a turn wobbles around its centre and its edges step.
+   The slot is its own GPU layer, drawn once and moved as a whole. */
+.icon-slot {
+  display: grid;
+  place-items: center;
+  transform-origin: 50% 50%;
+}
 
 @media (prefers-reduced-motion: no-preference) {
-  /* The hover colour fades on the icon itself, not on the button, so it can
-     share timing with the motion: a separate, shorter colour fade ending
-     mid-tilt forces a repaint part-way through and makes the turn hitch. */
-  [data-motion] > svg {
-    transition: color 140ms var(--rc-ease);
+  [data-motion] .icon-slot {
+    will-change: transform;
   }
 
-  /* Tilt: colour and turn move together, an even ease in and out. */
-  [data-motion="tilt"] > svg {
-    transition:
-      transform 360ms cubic-bezier(0.4, 0, 0.2, 1),
-      color 360ms cubic-bezier(0.4, 0, 0.2, 1);
+  /* Tilt: an even ease in and out, both ways. */
+  [data-motion="tilt"] .icon-slot {
+    transition: transform 360ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   @media (hover: hover) {
-    [data-motion="tilt"]:hover > svg {
+    [data-motion="tilt"]:hover .icon-slot {
       transform: rotate(10deg);
     }
   }
 
-  [data-motion="spin-ccw"][data-play] > svg {
+  [data-play="spin-ccw"] .icon-slot {
     animation: icon-spin-ccw 900ms cubic-bezier(0.45, 0, 0.25, 1);
   }
 
-  [data-motion="nudge-right"][data-play] > svg {
+  [data-play="nudge-right"] .icon-slot {
     animation: icon-nudge-right 800ms;
   }
 
+  [data-play="nudge-up-right"] .icon-slot {
+    animation: icon-nudge-up-right 800ms;
+  }
+
   /* The button clips the plane, so it vanishes as it crosses the edge. */
-  [data-motion="fly"] {
+  [data-play="fly"] {
     overflow: hidden;
   }
 
-  [data-motion="fly"][data-play] > svg {
+  [data-play="fly"] .icon-slot {
     animation: icon-fly 1100ms;
   }
 
-  [data-motion="unroll"][data-play] .icon-scroll-paper {
+  [data-play="unroll"] .icon-scroll-paper {
     animation: icon-scroll-paper 1100ms;
   }
 
-  [data-motion="unroll"][data-play] .icon-scroll-line[data-line="1"] {
+  [data-play="unroll"] .icon-scroll-line[data-line="1"] {
     animation: icon-scroll-line-1 1100ms;
   }
 
-  [data-motion="unroll"][data-play] .icon-scroll-line[data-line="2"] {
+  [data-play="unroll"] .icon-scroll-line[data-line="2"] {
     animation: icon-scroll-line-2 1100ms;
   }
 
-  [data-motion="unroll"][data-play] .icon-scroll-line[data-line="3"] {
+  [data-play="unroll"] .icon-scroll-line[data-line="3"] {
     animation: icon-scroll-line-3 1100ms;
+  }
+}
+
+/* Paper plane hover: a short hop along its 45° heading, quick out and a
+   slow return, like icon-nudge-right. */
+@keyframes icon-nudge-up-right {
+  0% {
+    transform: translate(0, 0);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  25% {
+    transform: translate(3px, -3px);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+  }
+  100% {
+    transform: translate(0, 0);
   }
 }
 

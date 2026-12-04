@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { ArrowRight, RotateCcw, Send } from "lucide-react";
+import { IconSlot } from "../../../../../hooks/iconMotion/IconSlot";
 import { useIconMotion } from "../../../../../hooks/iconMotion/useIconMotion";
 import { ScrollTextIcon } from "./ScrollTextIcon";
 import styles from "./result-actions.module.css";
@@ -33,7 +34,7 @@ export function ResultActions({
   const resetMotion = useIconMotion("spin-ccw");
   const nextMotion = useIconMotion("nudge-right");
   const metricsMotion = useIconMotion("unroll");
-  const shareMotion = useIconMotion("fly");
+  const shareMotion = useIconMotion("nudge-up-right", "fly");
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -55,7 +56,9 @@ export function ResultActions({
           onMouseDown={keepFocus}
           onClick={onRetry}
         >
-          <RotateCcw {...ICON} />
+          <IconSlot>
+            <RotateCcw {...ICON} />
+          </IconSlot>
         </button>
         <button
           type="button"
@@ -67,7 +70,9 @@ export function ResultActions({
           onMouseDown={keepFocus}
           onClick={onNext}
         >
-          <ArrowRight {...ICON} />
+          <IconSlot>
+            <ArrowRight {...ICON} />
+          </IconSlot>
         </button>
       </div>
 
@@ -82,7 +87,9 @@ export function ResultActions({
             {...metricsMotion}
             onClick={onOpenMetrics}
           >
-            <ScrollTextIcon size={ICON.size} />
+            <IconSlot>
+              <ScrollTextIcon size={ICON.size} />
+            </IconSlot>
           </button>
           <span className={styles.shareWrap}>
             <button
@@ -94,7 +101,9 @@ export function ResultActions({
               onMouseDown={keepFocus}
               onClick={onShare}
             >
-              <Send {...ICON} />
+              <IconSlot>
+                <Send {...ICON} />
+              </IconSlot>
             </button>
             <span className={styles.notice} data-show={notice} role="status">
               {notice ? "Shareable result card: coming soon" : ""}

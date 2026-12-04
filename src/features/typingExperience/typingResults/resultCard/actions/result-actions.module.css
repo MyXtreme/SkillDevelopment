@@ -75,6 +75,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .action {
+    transition: color 140ms var(--rc-ease);
+  }
+
   .notice {
     transition:
       opacity 180ms var(--rc-ease),

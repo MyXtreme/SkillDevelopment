@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import { Settings, UserRound } from "lucide-react";
+import { IconSlot } from "../../hooks/iconMotion/IconSlot";
 import { useIconMotion } from "../../hooks/iconMotion/useIconMotion";
 import { useAppContext } from "../appContext";
 
@@ -21,7 +22,9 @@ export default function Navigation() {
           title="settings"
           {...settingsMotion}
         >
-          <Settings size={24} aria-hidden="true" />
+          <IconSlot>
+            <Settings size={24} aria-hidden="true" />
+          </IconSlot>
         </button>
       </div>
       {/* TODO: open profile */}
@@ -32,7 +35,9 @@ export default function Navigation() {
         title="profile"
         {...profileMotion}
       >
-        <UserRound size={24} aria-hidden="true" />
+        <IconSlot>
+          <UserRound size={24} aria-hidden="true" />
+        </IconSlot>
       </button>
     </nav>
   );
