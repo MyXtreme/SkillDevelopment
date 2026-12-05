@@ -6,7 +6,31 @@
   min-height: 0;
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--corner-lg);
-  background: color-mix(in srgb, var(--color-primary) 4%, transparent);
+  background: var(--rc-surface);
+}
+
+/* The selected hero tab attaches here, so that corner goes square. WPM sits
+   beside the top half, ACC beside the bottom half. */
+.canvas[data-join="start"] {
+  border-top-left-radius: 0;
+}
+
+.canvas[data-join="end"] {
+  border-bottom-left-radius: 0;
+}
+
+/* Phones: the tabs sit above, WPM on the left and ACC on the right. */
+@media (max-width: 559px) {
+  .canvas[data-join="end"] {
+    border-bottom-left-radius: var(--corner-lg);
+    border-top-right-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .canvas {
+    transition: border-radius 220ms var(--rc-ease);
+  }
 }
 
 .view {

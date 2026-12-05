@@ -15,6 +15,11 @@
   --rc-hero-cap: 99rem;
   --rc-hero-size: min(var(--rc-hero-step), var(--rc-hero-cap));
   --rc-sidebar-width: clamp(150px, 15vw, 240px);
+  /* The canvas panel's fill. The selected hero tab wears it too and bridges
+     the gap, so the pair reads as one surface. */
+  --rc-surface: color-mix(in srgb, var(--color-primary) 4%, transparent);
+  --rc-gap-row: var(--space-sm);
+  --rc-gap-col: var(--space-md);
 
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) var(--rc-sidebar-width);
@@ -22,7 +27,7 @@
   grid-template-areas:
     "hero canvas sidebar"
     "actions actions actions";
-  gap: var(--space-sm) var(--space-md);
+  gap: var(--rc-gap-row) var(--rc-gap-col);
 
   /* Takes this height when it can; shrinks with the window down to a floor,
      past which the results area scrolls. */
@@ -104,7 +109,7 @@
 @media (max-width: 719px) {
   .card {
     --rc-hero-step: 2.75rem;
-    gap: var(--space-sm);
+    --rc-gap-col: var(--space-sm);
   }
 }
 
@@ -118,7 +123,7 @@
 @media (max-height: 680px) {
   .card {
     --rc-hero-cap: 3.5rem;
-    gap: var(--space-sm);
+    --rc-gap-col: var(--space-sm);
   }
 }
 

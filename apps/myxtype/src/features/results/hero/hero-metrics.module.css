@@ -31,6 +31,9 @@
   padding: var(--space-xs) var(--space-md);
   border-radius: var(--corner-lg);
   color: var(--color-primary);
+  /* Keeps the surface (z-index -1) behind the text but inside the tab. */
+  isolation: isolate;
+  --tab-join: var(--corner-lg);
 }
 
 .tab:nth-of-type(1) {
@@ -41,22 +44,56 @@
   grid-row: 3;
 }
 
-/* Selected: an accent tick on the edge that faces the canvas. */
-.tab::after {
+/* Selected: the tab wears the canvas surface and runs across the gap into
+   it, so the number and the view it controls read as one shape. */
+.tab::before {
   content: "";
   position: absolute;
-  right: 0;
-  top: 50%;
-  width: 3px;
-  height: 40%;
-  border-radius: 2px;
-  background: var(--color-accent);
-  transform: translateY(-50%) scaleY(0);
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--rc-surface);
   opacity: 0;
 }
 
+.selected::before {
+  right: calc(-1 * var(--rc-gap-col));
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  opacity: 1;
+}
+
+/* The concave corner where the bridge meets the canvas's left edge: below
+   WPM, above ACC. */
+.tab::after {
+  content: "";
+  position: absolute;
+  right: calc(-1 * var(--rc-gap-col));
+  width: var(--tab-join);
+  height: var(--tab-join);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tab:nth-of-type(1)::after {
+  top: 100%;
+  background: radial-gradient(
+    circle at 0 100%,
+    transparent calc(var(--tab-join) - 0.5px),
+    var(--rc-surface) var(--tab-join)
+  );
+}
+
+.tab:nth-of-type(2)::after {
+  bottom: 100%;
+  background: radial-gradient(
+    circle at 0 0,
+    transparent calc(var(--tab-join) - 0.5px),
+    var(--rc-surface) var(--tab-join)
+  );
+}
+
 .selected::after {
-  transform: translateY(-50%) scaleY(1);
   opacity: 1;
 }
 
@@ -99,9 +136,8 @@
     color: var(--color-primary);
   }
 
-  .tab:not(.selected):hover::after {
-    transform: translateY(-50%) scaleY(0.6);
-    opacity: 0.35;
+  .tab:not(.selected):hover::before {
+    opacity: 0.5;
   }
 }
 
@@ -110,18 +146,19 @@
     transition: transform 160ms var(--rc-ease);
   }
 
-  .tab:active {
+  /* The selected tab is attached to the canvas; it doesn't press in. */
+  .tab:not(.selected):active {
     transform: scale(0.98);
   }
 
+  .tab::before,
   .tab::after {
-    transition:
-      transform 220ms var(--rc-ease),
-      opacity 220ms var(--rc-ease);
+    transition: opacity 220ms var(--rc-ease);
   }
 }
 
-/* Phones: the pair sits side by side above the canvas, the tick underneath. */
+/* Phones: the pair sits side by side above the canvas; the selected one
+   drops into it. */
 @media (max-width: 559px) {
   .metrics {
     grid-template-rows: none;
@@ -140,29 +177,45 @@
   .tab:nth-of-type(1),
   .tab:nth-of-type(2) {
     grid-row: 1;
+    /* Same bottom edge for both, so either bridge meets the canvas. */
+    align-self: stretch;
   }
 
   .tab:nth-of-type(2) {
     grid-column: 3;
   }
 
-  .tab::after {
+  /* The bridge drops into the row gap; the fillet sits on the inner side,
+     toward the other tab. */
+  .selected::before {
+    right: 0;
+    bottom: calc(-1 * var(--rc-gap-row));
+    border-top-right-radius: inherit;
+    border-bottom-left-radius: 0;
+  }
+
+  .tab:nth-of-type(1)::after,
+  .tab:nth-of-type(2)::after {
     top: auto;
-    bottom: 0;
     right: auto;
-    left: 50%;
-    width: 40%;
-    height: 3px;
-    transform: translateX(-50%) scaleX(0);
+    bottom: calc(-1 * var(--rc-gap-row));
   }
 
-  .selected::after {
-    transform: translateX(-50%) scaleX(1);
+  .tab:nth-of-type(1)::after {
+    left: 100%;
+    background: radial-gradient(
+      circle at 100% 0,
+      transparent calc(var(--tab-join) - 0.5px),
+      var(--rc-surface) var(--tab-join)
+    );
   }
-}
 
-@media (max-width: 559px) and (hover: hover) {
-  .tab:not(.selected):hover::after {
-    transform: translateX(-50%) scaleX(0.6);
+  .tab:nth-of-type(2)::after {
+    right: 100%;
+    background: radial-gradient(
+      circle at 0 0,
+      transparent calc(var(--tab-join) - 0.5px),
+      var(--rc-surface) var(--tab-join)
+    );
   }
 }
