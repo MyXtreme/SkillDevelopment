@@ -76,9 +76,13 @@ export function useConfigBar() {
     }
   };
 
-  const panel = (id: ConfigPanel) => ({
+  /** `onOpen` runs as the panel opens (not as it closes). */
+  const panel = (id: ConfigPanel, onOpen?: () => void) => ({
     open: openPanel === id,
-    onToggle: () => setOpenPanel((current) => (current === id ? null : id)),
+    onToggle: () => {
+      if (openPanel !== id) onOpen?.();
+      setOpenPanel(openPanel === id ? null : id);
+    },
     onClose: close,
   });
 
@@ -103,7 +107,11 @@ export function useConfigBar() {
   const time: ConfigTrigger<number> & { value: number } = {
     value: config.duration,
     chosen: timed,
-    ...panel("time"),
+    // Clicking Time switches the test to timed right away, with the saved
+    // (or default) duration; the choices are there to change it.
+    ...panel("time", () => {
+      if (!timed) dispatch(durationChosen(config.duration));
+    }),
     choices: activity.durations.map((seconds) => ({
       key: seconds,
       label: String(seconds),
@@ -115,7 +123,9 @@ export function useConfigBar() {
   const words: ConfigTrigger<number> & { value: number } = {
     value: config.wordRange,
     chosen: !timed,
-    ...panel("words"),
+    ...panel("words", () => {
+      if (timed) dispatch(wordRangeChosen(config.wordRange));
+    }),
     choices: activity.wordRanges.map((count) => ({
       key: count,
       label: String(count),
