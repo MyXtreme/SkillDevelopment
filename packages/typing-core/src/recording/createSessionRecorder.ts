@@ -14,9 +14,12 @@ import {
   countDelete,
   countInsert,
   countOtherKey,
+  countSpace,
   createCounters,
   summarize,
+  type TextDelta,
 } from "./counters";
+import type { WordKey } from "./wordInput";
 
 export type SessionRecorder = ReturnType<typeof createSessionRecorder>;
 
@@ -30,8 +33,8 @@ export function createSessionRecorder(
   let timeLine: TimeLineSnapshot[] = [];
   let mistakeEvent: Mistake[] = [];
   let keyEvent: KeyStroke[] = [];
-  /** Correctness of every character currently in the text, for undo. */
-  let typedCorrectness: boolean[] = [];
+  /** What every raw character currently typed added to the text, for undo. */
+  let typedDeltas: TextDelta[] = [];
 
   let startTime: number | null = null;
   let startWallTime: number | null = null;
@@ -75,7 +78,7 @@ export function createSessionRecorder(
     timeLine = [];
     mistakeEvent = [];
     keyEvent = [];
-    typedCorrectness = [];
+    typedDeltas = [];
     typingSessionID = crypto.randomUUID();
   };
 
@@ -104,66 +107,88 @@ export function createSessionRecorder(
   };
 
   /**
-   * Records a key at the cursor. Returns true when the key must not reach
-   * the text (spam past the threshold).
+   * Records a key, already resolved against the words (see resolveWordKey).
+   * Returns true when the key must not change the typed input: ignored and
+   * blocked keys are counted but never typed.
    */
   const capture = (
     key: string,
-    expectedChar: string | null,
+    wordKey: WordKey,
     cursorIndex: number,
   ): boolean => {
     if (startTime === null || typingSessionID === null || !recording) {
-      return false;
+      return wordKey.kind === "ignore";
     }
 
     const timestamp = Date.now();
     const elapsedMs = Math.round(getElapsedMs());
-    const action: KeyAction = key === "Backspace" ? "delete" : "insert";
+    const stroke = (action: KeyAction, textIndex: number, correct: boolean | null) =>
+      keyEvent.push({ timestamp, elapsedMs, key, cursorIndex, textIndex, action, correct });
+    const mistake = (
+      type: Mistake["type"],
+      index: number,
+      typedCharacter: string,
+      expectedCharacter: string,
+    ) =>
+      mistakeEvent.push({ elapsedMs, index, type, typedCharacter, expectedCharacter });
 
-    if (action === "delete") {
-      keyEvent.push({
-        timestamp,
-        elapsedMs,
-        key,
-        cursorIndex,
-        action,
-        correct: null,
-      });
-      counters = countDelete(counters, typedCorrectness.pop());
-      streakState = initialStreakState();
-      return false;
+    switch (wordKey.kind) {
+      case "ignore":
+        // A space before any letter, or text that has run out: counted like
+        // any other non-typing key. A backspace that removes nothing is
+        // still a backspace.
+        counters =
+          key === "Backspace"
+            ? countDelete(counters, undefined)
+            : countOtherKey(counters);
+        return true;
+
+      case "delete":
+        stroke("delete", wordKey.textIndex, null);
+        counters = countDelete(counters, typedDeltas.pop());
+        streakState = initialStreakState();
+        return false;
+
+      case "space": {
+        for (const { index, expected } of wordKey.skipped) {
+          mistake("miss", index, " ", expected);
+        }
+        const spaced = countSpace(counters, wordKey.skipped.length);
+        counters = spaced.counters;
+        typedDeltas.push(spaced.delta);
+        streakState = initialStreakState();
+        stroke("insert", wordKey.textIndex, true);
+        return false;
+      }
+
+      case "extra": {
+        counters = countInsert(counters, false, wordKey.blocked);
+        streakState = initialStreakState();
+        if (wordKey.blocked) return true;
+        mistake("extra", wordKey.textIndex, key, "");
+        typedDeltas.push({ textChars: 1, correctChars: 0 });
+        stroke("insert", wordKey.textIndex, false);
+        return false;
+      }
+
+      case "letter": {
+        const { type, shouldBlock, nextState } = classifyKeystroke(
+          key,
+          wordKey.expected,
+          streakState,
+        );
+        streakState = nextState;
+        const isCorrect = type === null;
+        counters = countInsert(counters, isCorrect, shouldBlock);
+        if (type !== null) {
+          mistake(type, wordKey.textIndex, key, wordKey.expected);
+        }
+        if (shouldBlock) return true;
+        typedDeltas.push({ textChars: 1, correctChars: isCorrect ? 1 : 0 });
+        stroke("insert", wordKey.textIndex, isCorrect);
+        return false;
+      }
     }
-
-    const { type, shouldBlock, nextState } = classifyKeystroke(
-      key,
-      expectedChar,
-      streakState,
-    );
-    streakState = nextState;
-    const isCorrect = type === null;
-    counters = countInsert(counters, isCorrect, shouldBlock);
-
-    if (type !== null) {
-      mistakeEvent.push({
-        elapsedMs,
-        index: cursorIndex,
-        type,
-        typedCharacter: key,
-        expectedCharacter: expectedChar ?? "",
-      });
-    }
-    if (shouldBlock) return true;
-
-    typedCorrectness.push(isCorrect);
-    keyEvent.push({
-      timestamp,
-      elapsedMs,
-      key,
-      cursorIndex,
-      action,
-      correct: isCorrect,
-    });
-    return false;
   };
 
   /** Ends the run and returns the finished session record. */

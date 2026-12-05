@@ -36,22 +36,53 @@ export function countInsert(
   };
 }
 
+/** What one raw character added to the net text, so a backspace can undo it. */
+export interface TextDelta {
+  textChars: number;
+  correctChars: number;
+}
+
 /**
- * A backspace. `removedWasCorrect` is the deleted character's correctness,
- * undefined when there was nothing to delete.
+ * A space that ends a word. Every letter it skips enters the text as a wrong
+ * character (net) and counts as an error (gross). The space itself is
+ * always correct: it is the key the word expected next.
+ */
+export function countSpace(
+  counters: TypingCounters,
+  skipped: number,
+): { counters: TypingCounters; delta: TextDelta } {
+  const delta: TextDelta = {
+    textChars: 1 + skipped,
+    correctChars: 1,
+  };
+  return {
+    counters: {
+      ...counters,
+      typedChars: counters.typedChars + 1,
+      errorChars: counters.errorChars + skipped,
+      textChars: counters.textChars + delta.textChars,
+      correctChars: counters.correctChars + delta.correctChars,
+    },
+    delta,
+  };
+}
+
+/**
+ * A backspace. `removed` is what the deleted character had added to the
+ * text, undefined when nothing was deleted.
  */
 export function countDelete(
   counters: TypingCounters,
-  removedWasCorrect: boolean | undefined,
+  removed: TextDelta | undefined,
 ): TypingCounters {
   const next = { ...counters, backspaces: counters.backspaces + 1 };
-  if (removedWasCorrect === undefined) return next;
-  // A deletion takes a character out of the text (net); the key that typed
-  // it was still pressed (gross typedChars stays).
+  if (removed === undefined) return next;
+  // A deletion takes characters out of the text (net); the key that typed
+  // them was still pressed (gross typedChars stays).
   return {
     ...next,
-    textChars: next.textChars - 1,
-    correctChars: next.correctChars - (removedWasCorrect ? 1 : 0),
+    textChars: next.textChars - removed.textChars,
+    correctChars: next.correctChars - removed.correctChars,
   };
 }
 

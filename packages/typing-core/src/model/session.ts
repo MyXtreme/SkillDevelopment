@@ -28,11 +28,13 @@ export const MISTAKE_TYPES = [
   "doubleTap",
   "repeated",
   "spam",
+  "extra",
 ] as const;
 export type MistakeType = (typeof MISTAKE_TYPES)[number];
 
 export interface Mistake {
   elapsedMs: number;
+  /** Text index; an extra letter sits on its word's last letter. */
   index: number;
   type: MistakeType;
   typedCharacter: string;
@@ -45,7 +47,10 @@ export interface KeyStroke {
   timestamp: number;
   elapsedMs: number;
   key: string;
+  /** Position in the raw input (letters and pressed spaces). */
   cursorIndex: number;
+  /** The text position the key typed or removed (see alignWords). */
+  textIndex: number;
   action: KeyAction;
   correct: boolean | null;
 }

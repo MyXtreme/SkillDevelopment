@@ -13,6 +13,7 @@ import {
 import { runScenario, typeOut, type Scenario } from "./sessionDriver";
 
 const TEXT = "the quick brown fox jumps over the lazy dog";
+const SPAM_TEXT = "a misunderstanding happened today";
 
 const scenarios: Scenario[] = [
   {
@@ -41,21 +42,34 @@ const scenarios: Scenario[] = [
     ],
   },
   {
+    // Spam needs a word long enough to hold the streak: past a word's end
+    // the keys are extras instead.
     name: "spam-blocked",
-    text: TEXT,
+    text: SPAM_TEXT,
     completeOn: "textEnd",
     keys: [
-      ...typeOut("the q"),
+      ...typeOut("a m"),
       ...typeOut("zzzzzzzz", 60),
-      ...Array.from({ length: 3 }, () => ({ gap: 120, key: "Backspace" })),
-      ...typeOut("uick brown fox jumps over the lazy dog"),
+      ...Array.from({ length: 5 }, () => ({ gap: 120, key: "Backspace" })),
+      ...typeOut("isunderstanding happened today"),
     ],
   },
   {
     name: "transposed-miss-doubletap",
     text: TEXT,
     completeOn: "textEnd",
-    keys: typeOut("teh quick  rown fox jjmps over the lazy dog"),
+    // "quic" + space misses the k; the second space is ignored.
+    keys: typeOut("teh quic  brown fox jjmps over the lazy dog"),
+  },
+  {
+    name: "extras-and-early-space",
+    text: TEXT,
+    completeOn: "textEnd",
+    keys: [
+      ...typeOut("thee quickk bro fox"),
+      { gap: 200, key: "Backspace" },
+      ...typeOut("x jumps ovr the lazy dog"),
+    ],
   },
   {
     name: "pause-and-afk",

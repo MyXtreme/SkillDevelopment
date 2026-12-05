@@ -1,0 +1,77 @@
+/* The rule under the starting line: the divider stroke (2px, rounded,
+   --rc-divider), a little below the descenders. The track places and fades
+   it; the line inside draws itself and carries the glint. */
+.track {
+  position: absolute;
+  height: var(--rc-divider-weight);
+  margin-top: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms var(--rc-ease);
+}
+
+.track[data-visible="true"] {
+  opacity: 1;
+}
+
+.line {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--rc-divider-radius);
+  background: var(--rc-divider);
+  transform-origin: left center;
+}
+
+/* A short band of light, clipped to the line. */
+.line::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 20%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 0.75),
+    transparent
+  );
+  transform: translateX(-100%);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .line {
+    animation: draw 420ms var(--rc-ease) both;
+  }
+
+  /* Faster than the draw, starting as it lands. */
+  .line::after {
+    animation: glint 300ms cubic-bezier(0.4, 0, 0.2, 1) 300ms both;
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* The band is a fifth of the line: 500% of its own width crosses it. */
+@keyframes glint {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(500%);
+    opacity: 0;
+  }
+}

@@ -6,7 +6,7 @@ export interface MistakeMeta {
   colorVar: string;
 }
 
-// Six solid hues, one per type, in MISTAKE_TYPES order. That order is also
+// Seven solid hues, one per type, in MISTAKE_TYPES order. That order is also
 // the stacked bar's slot order, which the palette's adjacent-pair validation
 // assumes.
 export const MISTAKE_META: Record<MistakeType, MistakeMeta> = {
@@ -16,6 +16,7 @@ export const MISTAKE_META: Record<MistakeType, MistakeMeta> = {
   doubleTap: { label: "Double tap", colorVar: "var(--mistake-double-tap)" },
   repeated: { label: "Repeated", colorVar: "var(--mistake-repeated)" },
   spam: { label: "Spam", colorVar: "var(--mistake-spam)" },
+  extra: { label: "Extra", colorVar: "var(--mistake-extra)" },
 };
 
 export const MISTAKE_TYPES_IN_ORDER: readonly MistakeType[] = MISTAKE_TYPES;

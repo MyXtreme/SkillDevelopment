@@ -10,7 +10,7 @@ export interface TimelineSlice {
   pointIndex: number; // index into speed.series
   startMs: number; // exclusive, except for the first slice
   endMs: number; // inclusive
-  charStart: number; // [charStart, charEnd) inserted in the slice
+  charStart: number; // [charStart, charEnd) text range typed in the slice
   charEnd: number; // equal to charStart when nothing was inserted
   insertTimes: number[]; // elapsedMs of every insert, for rhythm
   mistakes: Mistake[];
@@ -54,11 +54,10 @@ export function buildTimelineIndex(
       const event = keyEvents[keyCursor++];
       if (event.action !== "insert") continue;
       insertTimes.push(event.elapsedMs);
-      charStart = Math.min(charStart, event.cursorIndex);
-      charEnd = Math.max(charEnd, event.cursorIndex + 1);
-      if (event.cursorIndex >= 0 && event.cursorIndex < sliceOfChar.length) {
-        sliceOfChar[event.cursorIndex] = i;
-      }
+      const at = event.textIndex;
+      charStart = Math.min(charStart, at);
+      charEnd = Math.max(charEnd, at + 1);
+      if (at >= 0 && at < sliceOfChar.length) sliceOfChar[at] = i;
     }
 
     const sliceMistakes: Mistake[] = [];

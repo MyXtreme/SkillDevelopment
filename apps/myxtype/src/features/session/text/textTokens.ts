@@ -1,31 +1,47 @@
-/** CSS module class for each character of the live test. */
-export type CharClassKey = "correctChar" | "incorrectChar" | "idleChar";
+import { alignWords, type AlignedCaret } from "@myx/typing-core";
 
-interface TokenConfig {
-  char: string;
-  classNameKey: CharClassKey;
-  isCaretBefore: boolean;
+/** CSS module class for each character of the live test. */
+export type CharClassKey =
+  | "correctChar"
+  | "incorrectChar"
+  | "missedChar"
+  | "extraChar"
+  | "idleChar";
+
+export type TextToken =
+  /** A character of the text, at its text index. */
+  | { kind: "text"; index: number; char: string; classNameKey: CharClassKey }
+  /** A letter typed past its word's end, drawn after the word. */
+  | { kind: "extra"; key: string; char: string; classNameKey: "extraChar" };
+
+export interface TextTokens {
+  tokens: TextToken[];
+  caret: AlignedCaret;
 }
 
-export function generateTextTokens(
-  currentText: string,
-  typedText: string,
-): TokenConfig[] {
-  const expectedChars: string[] = currentText.split("");
-  const charsTyped: number = typedText.length;
+/** The live text, word by word: extras after their word, misses marked. */
+export function generateTextTokens(text: string, typed: string): TextTokens {
+  const { chars, caret } = alignWords(text, typed);
+  const tokens: TextToken[] = [];
 
-  return expectedChars.map((char, index) => {
-    let classNameKey: CharClassKey = "idleChar";
-
-    if (index < charsTyped) {
-      classNameKey =
-        char === typedText[index] ? "correctChar" : "incorrectChar";
-    }
-
-    return {
-      char,
-      classNameKey,
-      isCaretBefore: index === charsTyped,
-    };
+  chars.forEach((char, index) => {
+    const classNameKey: CharClassKey = char.missed
+      ? "missedChar"
+      : char.typed === null
+        ? "idleChar"
+        : char.typed === char.expected
+          ? "correctChar"
+          : "incorrectChar";
+    tokens.push({ kind: "text", index, char: char.expected, classNameKey });
+    [...char.extras].forEach((extra, n) => {
+      tokens.push({
+        kind: "extra",
+        key: `${index}+${n}`,
+        char: extra,
+        classNameKey: "extraChar",
+      });
+    });
   });
+
+  return { tokens, caret };
 }

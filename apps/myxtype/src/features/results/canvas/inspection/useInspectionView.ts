@@ -41,7 +41,7 @@ export function useInspectionView({
     [player.engaged, states, mistakes, frame],
   );
   const shownWords = replayWords ?? words;
-  const caretIndex = player.engaged ? (frame?.cursorIndex ?? 0) : null;
+  const caretIndex = player.engaged ? (frame?.caretTextIndex ?? 0) : null;
 
   const charsByIndex = useMemo(() => indexPassageChars(shownWords), [shownWords]);
   const firstMark = useMemo(() => firstMarkedIndex(shownWords), [shownWords]);

@@ -25,7 +25,8 @@ interface ProgressInput {
   completeOn: CompletionType;
   duration: number;
   elapsedSeconds: number;
-  typedLength: number;
+  /** Text index the caret sits before (skipped letters count as passed). */
+  caretIndex: number;
   textLength: number;
   wordEnds: readonly number[];
 }
@@ -47,11 +48,11 @@ const MEASURE_BY_COMPLETION: Record<
     total: duration,
     fraction: ratio(elapsedSeconds, duration),
   }),
-  textEnd: ({ typedLength, textLength, wordEnds }) => ({
+  textEnd: ({ caretIndex, textLength, wordEnds }) => ({
     unit: "words",
-    current: countWordsCompleted(wordEnds, typedLength),
+    current: countWordsCompleted(wordEnds, caretIndex),
     total: wordEnds.length,
-    fraction: ratio(typedLength, textLength),
+    fraction: ratio(caretIndex, textLength),
   }),
 };
 
@@ -59,7 +60,7 @@ interface UseTestProgressInput {
   completeOn: CompletionType;
   duration: number;
   elapsedSeconds: number;
-  typedLength: number;
+  caretIndex: number;
   text: string;
 }
 
@@ -69,7 +70,7 @@ export function useTestProgress({
   completeOn,
   duration,
   elapsedSeconds,
-  typedLength,
+  caretIndex,
   text,
 }: UseTestProgressInput): TestProgress {
   const wordEnds = useMemo(
@@ -81,7 +82,7 @@ export function useTestProgress({
     completeOn,
     duration,
     elapsedSeconds,
-    typedLength,
+    caretIndex,
     textLength: text.length,
     wordEnds,
   });

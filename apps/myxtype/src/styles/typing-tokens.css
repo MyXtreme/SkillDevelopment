@@ -20,6 +20,7 @@
   --data-violet: #7340c8;
   --data-amber: #9c6b00;
   --data-magenta: #c2367f;
+  --data-teal: #0e7a7e;
 
   /* Slot order matches MISTAKE_TYPES_IN_ORDER / RHYTHM_TYPES_IN_ORDER, so
      neighbours in the stacked bar are the validated adjacent pairs. */
@@ -29,6 +30,7 @@
   --mistake-double-tap: var(--data-violet);
   --mistake-repeated: var(--data-amber);
   --mistake-spam: var(--data-magenta);
+  --mistake-extra: var(--data-teal);
 
   --rhythm-steady: var(--data-blue);
   --rhythm-acceleration: var(--data-green);

@@ -25,8 +25,11 @@
   background-color: var(--color-bg);
 }
 
+/* 3 lines: the typed line, the caret's, the next; the caret's line starts
+   one row down. 2 lines: the caret's line on top, the next below it. */
 .typingContent {
-  padding-top: var(--test-line-height);
+  position: relative;
+  padding-top: calc(var(--test-line-height) * (var(--visible-lines) - 2));
   font-size: var(--test-font-size);
   line-height: var(--test-line-height);
 }
@@ -45,22 +48,47 @@
   border-radius: 4px;
 }
 
-.caretAnchor {
-  position: relative;
+/* Letters a space skipped: still the text's own, dimmed, underlined. */
+.missedChar {
+  color: color-mix(in srgb, var(--color-incorrect) 55%, var(--color-secondary));
+  text-decoration: underline 2px
+    color-mix(in srgb, var(--color-incorrect) 45%, transparent);
+  text-underline-offset: 0.18em;
 }
 
-.caretIndicator {
+/* Letters typed past a word's end, drawn after it. */
+.extraChar {
+  color: color-mix(in srgb, var(--color-incorrect) 70%, transparent);
+}
+
+/* Holds the caret's place once the whole text is typed. */
+.endAnchor {
+  display: inline-block;
+  width: 0;
+}
+
+/* One caret for the text, placed with a transform (useCaretPosition).
+   Slightly rounded corners. */
+.caret {
   position: absolute;
-  top: 50%;
+  top: 0;
   left: 0;
   width: 4px;
   height: 1em;
+  border-radius: 2px;
   background-color: var(--color-accent);
-  transform: translateY(-50%);
   pointer-events: none;
+  will-change: transform;
 }
 
-.caretAnimated {
+/* Smooth: a short glide on the same line, quick enough to keep up. */
+@media (prefers-reduced-motion: no-preference) {
+  .caret[data-motion="smooth"][data-glide="true"] {
+    transition: transform 90ms var(--rc-ease);
+  }
+}
+
+.caret[data-blink="true"] {
   animation: caretBlink 1s step-end infinite;
 }
 

@@ -76,6 +76,41 @@ describe("typing flow", () => {
     expect(store.getState().session.session.body.text).toBe(text);
   });
 
+  it("types word by word: extras, an early space, ignored spaces", () => {
+    const store = makeStore(memoryPreferences());
+    render(
+      <Provider store={store}>
+        <App />
+      </Provider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Words" }));
+    fireEvent.click(screen.getByRole("button", { name: "25" }));
+    const text = store.getState().session.session.body.text ?? "";
+    const [first, second, ...rest] = text.split(" ");
+
+    // A space before any letter neither starts nor skips anything.
+    press(" ");
+    expect(store.getState().session.status).toBe("idle");
+
+    // Two letters past the first word's end, then on.
+    for (const character of first + "zz ") press(character);
+    // One letter of the second word, then a space skips the rest of it;
+    // the repeated space is ignored.
+    press(second[0]);
+    press(" ");
+    press(" ");
+    for (const character of rest.join(" ")) press(character);
+
+    const { status, results } = selectSessionResults(store.getState());
+    expect(status).toBe("ready");
+    expect(results?.accuracy.errors.byType.extra).toBe(2);
+    expect(results?.accuracy.errors.byType.miss ?? 0).toBe(second.length - 1);
+    expect(results?.accuracy.errors.total).toBe(2 + second.length - 1);
+    expect(store.getState().session.session.body.typed).toBe(
+      [first + "zz", second[0], ...rest].join(" "),
+    );
+  });
+
   it("ends a timed test when its time is up", () => {
     const store = makeStore(memoryPreferences());
     render(
@@ -83,7 +118,7 @@ describe("typing flow", () => {
         <App />
       </Provider>,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Duration" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Time/ }));
     fireEvent.click(screen.getByRole("button", { name: "15" }));
     const text = store.getState().session.session.body.text ?? "";
 
