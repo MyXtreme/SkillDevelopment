@@ -17,9 +17,10 @@
   --cb-rule: 16px;
 
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* The centre column (the dot) has a fixed width, so the halves meet at
+     the same point whatever they hold. */
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  column-gap: var(--space-xs);
 
   height: var(--header-height);
   width: 100%;
@@ -67,6 +68,23 @@
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
+}
+
+/* The dot between time and words: same section, so no rule. */
+.centre {
+  display: flex;
+  align-items: center;
+  height: var(--cb-row);
+  margin-top: var(--cb-hint-space);
+  padding-inline: 4px;
+}
+
+.dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--color-secondary);
+  opacity: 0.7;
 }
 
 /* Short rounded rule, centred on the button row. */
@@ -167,7 +185,12 @@
 }
 
 .icon + .collapse .collapseInner {
-  padding-inline-start: 6px;
+  padding-inline-start: 4px;
+}
+
+/* The count sits right after its word, closer than a space. */
+.value {
+  margin-inline-start: 3px;
 }
 
 .choices {

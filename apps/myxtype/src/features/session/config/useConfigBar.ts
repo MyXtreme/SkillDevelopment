@@ -33,6 +33,7 @@ export interface ConfigTrigger<K extends string | number = string | number> {
   chosen: boolean;
   open: boolean;
   onToggle: () => void;
+  onClose: () => void;
   choices: ConfigChoice<K>[];
 }
 
@@ -78,6 +79,7 @@ export function useConfigBar() {
   const panel = (id: ConfigPanel) => ({
     open: openPanel === id,
     onToggle: () => setOpenPanel((current) => (current === id ? null : id)),
+    onClose: close,
   });
 
   const timed = config.completeOn === "timeEnd";

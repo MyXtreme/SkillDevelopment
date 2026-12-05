@@ -1,10 +1,18 @@
-import type { ReactNode } from "react";
+import type {
+  KeyboardEvent,
+  MouseEvent,
+  ReactNode,
+  Ref,
+} from "react";
 import { IconSlot, useIconMotion, type IconMotion } from "@myx/ui";
 import styles from "./config-bar.module.css";
 
 interface ConfigButtonProps {
+  ref?: Ref<HTMLButtonElement>;
   /** Visible text; lowercased by the bar so it reads like a sentence. */
   label: string;
+  /** A number that sits right after the label (e.g. time 30). */
+  value?: string | number;
   /** Spoken name, when the visible label can be hidden or is too terse. */
   ariaLabel?: string;
   icon?: ReactNode;
@@ -19,12 +27,16 @@ interface ConfigButtonProps {
   pressed?: boolean;
   expanded?: boolean;
   controls?: string;
-  onClick: () => void;
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void;
+  onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void;
+  onKeyUp?: (event: KeyboardEvent<HTMLButtonElement>) => void;
 }
 
 /** One bar button: icon, a label that folds away, an optional "+" mark. */
 export function ConfigButton({
+  ref,
   label,
+  value,
   ariaLabel,
   icon,
   motion = "tilt",
@@ -35,11 +47,14 @@ export function ConfigButton({
   expanded,
   controls,
   onClick,
+  onKeyDown,
+  onKeyUp,
 }: ConfigButtonProps) {
   const motionProps = useIconMotion(motion);
 
   return (
     <button
+      ref={ref}
       type="button"
       className={styles.button}
       data-on={on}
@@ -50,6 +65,8 @@ export function ConfigButton({
       // Keep focus in the typing text.
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
+      onKeyDown={onKeyDown}
+      onKeyUp={onKeyUp}
       {...(icon ? motionProps : {})}
     >
       {icon && (
@@ -65,6 +82,9 @@ export function ConfigButton({
       <span className={styles.collapse} data-open={labelShown}>
         <span className={styles.collapseInner}>
           <span className={styles.label}>{label}</span>
+          {value !== undefined && (
+            <span className={styles.value}>{value}</span>
+          )}
         </span>
       </span>
     </button>

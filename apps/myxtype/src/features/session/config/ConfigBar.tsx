@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useId, useRef, type ReactNode, type RefObject } from "react";
 import clsx from "clsx";
 import { ConfigButton } from "./ConfigButton";
 import { ACTIVITY_ICONS, MODIFIER_ICONS } from "./configIcons";
@@ -20,6 +20,9 @@ export default function ConfigBar() {
     useConfigBar();
   const id = useId();
   const ActivityIcon = ACTIVITY_ICONS[activity.id];
+  const activityRef = useRef<HTMLButtonElement>(null);
+  const timeRef = useRef<HTMLButtonElement>(null);
+  const wordsRef = useRef<HTMLButtonElement>(null);
 
   return (
     <div
@@ -34,12 +37,14 @@ export default function ConfigBar() {
             id={`${id}-activity-choices`}
             side="start"
             trigger={activity}
+            triggerRef={activityRef}
             iconFor={(key) => {
               const Icon = ACTIVITY_ICONS[key];
               return <Icon size={ICON_SIZE} aria-hidden />;
             }}
           />
           <ConfigButton
+            ref={activityRef}
             icon={<ActivityIcon size={ICON_SIZE} aria-hidden />}
             label={activity.label}
             ariaLabel={`Activity: ${activity.label}`}
@@ -51,11 +56,18 @@ export default function ConfigBar() {
         </Section>
         <span className={styles.rule} aria-hidden="true" />
         <Section hint="complete on" hintId={`${id}-complete`}>
-          <Choices id={`${id}-time-choices`} side="start" trigger={time} />
+          <Choices
+            id={`${id}-time-choices`}
+            side="start"
+            trigger={time}
+            triggerRef={timeRef}
+          />
           <ConfigButton
+            ref={timeRef}
             icon={<ClockIcon size={ICON_SIZE} />}
             motion="tick"
-            label={`Time ${time.value}`}
+            label="Time"
+            value={time.value}
             ariaLabel={
               time.chosen ? `Time: ${time.value} seconds` : "Time"
             }
@@ -68,12 +80,18 @@ export default function ConfigBar() {
         </Section>
       </div>
 
+      <span className={styles.centre} aria-hidden="true">
+        <span className={styles.dot} />
+      </span>
+
       <div className={styles.half} data-side="end">
         <Section labelledBy={`${id}-complete`}>
           <ConfigButton
+            ref={wordsRef}
             icon={<WholeWordIcon size={ICON_SIZE} />}
             motion="hop"
-            label={`Words ${words.value}`}
+            label="Words"
+            value={words.value}
             ariaLabel={words.chosen ? `Words: ${words.value}` : "Words"}
             on={words.chosen}
             labelShown={words.chosen}
@@ -81,7 +99,12 @@ export default function ConfigBar() {
             controls={`${id}-words-choices`}
             onClick={words.onToggle}
           />
-          <Choices id={`${id}-words-choices`} side="end" trigger={words} />
+          <Choices
+            id={`${id}-words-choices`}
+            side="end"
+            trigger={words}
+            triggerRef={wordsRef}
+          />
         </Section>
         <span className={styles.rule} aria-hidden="true" />
         <Section hint="modifiers" hintId={`${id}-modifiers`}>
@@ -135,19 +158,33 @@ function Section({
   );
 }
 
-/** A trigger's choices, folded away beside it until it is opened. */
+/**
+ * A trigger's choices, folded away beside it until it is opened. Picking one
+ * folds the row on release: a click already fires on release, Space too;
+ * Enter fires on press, so the row waits for its key up, then hands focus
+ * back to the trigger.
+ */
 function Choices<K extends string | number>({
   id,
   side,
   trigger,
+  triggerRef,
   iconFor,
 }: {
   id: string;
   /** Which side of the trigger the row sits on. */
   side: "start" | "end";
   trigger: ConfigTrigger<K>;
+  triggerRef: RefObject<HTMLButtonElement | null>;
   iconFor?: (key: K) => ReactNode;
 }) {
+  const enterHeld = useRef(false);
+
+  const fold = (byKeyboard: boolean) => {
+    trigger.onClose();
+    if (byKeyboard) triggerRef.current?.focus();
+  };
+
   return (
     <span
       id={id}
@@ -164,7 +201,25 @@ function Choices<K extends string | number>({
               label={choice.label}
               on={choice.current}
               pressed={choice.current}
-              onClick={choice.onSelect}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") enterHeld.current = true;
+              }}
+              onClick={(event) => {
+                choice.onSelect();
+                // detail > 0: a pointer click (already on release).
+                if (event.detail > 0) {
+                  enterHeld.current = false;
+                  fold(false);
+                } else if (!enterHeld.current) {
+                  fold(true); // Space, fired on key up
+                }
+              }}
+              onKeyUp={(event) => {
+                if (event.key === "Enter" && enterHeld.current) {
+                  enterHeld.current = false;
+                  fold(true);
+                }
+              }}
             />
           ))}
         </span>
