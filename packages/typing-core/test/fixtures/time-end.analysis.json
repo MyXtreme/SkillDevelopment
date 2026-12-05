@@ -151,609 +151,696 @@
         "expected": "t",
         "typed": "t",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 1,
         "expected": "h",
         "typed": "h",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 2,
         "expected": "e",
         "typed": "e",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 3,
         "expected": " ",
         "typed": " ",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 4,
         "expected": "q",
         "typed": "q",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 5,
         "expected": "u",
         "typed": "u",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 6,
         "expected": "i",
         "typed": "i",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 7,
         "expected": "c",
         "typed": "c",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 8,
         "expected": "k",
         "typed": "k",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 9,
         "expected": " ",
         "typed": " ",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 10,
         "expected": "b",
         "typed": "b",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 11,
         "expected": "r",
         "typed": "r",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 12,
         "expected": "o",
         "typed": "o",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 13,
         "expected": "w",
         "typed": "w",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 14,
         "expected": "n",
         "typed": "n",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 15,
         "expected": " ",
         "typed": " ",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 16,
         "expected": "f",
         "typed": "f",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 17,
         "expected": "o",
         "typed": "o",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 18,
         "expected": "x",
         "typed": "x",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 19,
         "expected": " ",
         "typed": " ",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 20,
         "expected": "j",
         "typed": "j",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 21,
         "expected": "u",
         "typed": "u",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 22,
         "expected": "m",
         "typed": "m",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 23,
         "expected": "p",
         "typed": "p",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 24,
         "expected": "s",
         "typed": "s",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 25,
         "expected": " ",
         "typed": " ",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 26,
         "expected": "o",
         "typed": "o",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 27,
         "expected": "v",
         "typed": "v",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 28,
         "expected": "e",
         "typed": "e",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 29,
         "expected": "r",
         "typed": "r",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 30,
         "expected": " ",
         "typed": " ",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 31,
         "expected": "t",
         "typed": "t",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 32,
         "expected": "h",
         "typed": "h",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 33,
         "expected": "e",
         "typed": "e",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 34,
         "expected": " ",
         "typed": " ",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 35,
         "expected": "l",
         "typed": "l",
         "status": "correct",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 36,
         "expected": "a",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 37,
         "expected": "z",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 38,
         "expected": "y",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 39,
         "expected": " ",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 40,
         "expected": "d",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 41,
         "expected": "o",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 42,
         "expected": "g",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 43,
         "expected": " ",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 44,
         "expected": "t",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 45,
         "expected": "h",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 46,
         "expected": "e",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 47,
         "expected": " ",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 48,
         "expected": "q",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 49,
         "expected": "u",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 50,
         "expected": "i",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 51,
         "expected": "c",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 52,
         "expected": "k",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 53,
         "expected": " ",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 54,
         "expected": "b",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 55,
         "expected": "r",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 56,
         "expected": "o",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 57,
         "expected": "w",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 58,
         "expected": "n",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 59,
         "expected": " ",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 60,
         "expected": "f",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 61,
         "expected": "o",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 62,
         "expected": "x",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 63,
         "expected": " ",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 64,
         "expected": "j",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 65,
         "expected": "u",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 66,
         "expected": "m",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 67,
         "expected": "p",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 68,
         "expected": "s",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 69,
         "expected": " ",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 70,
         "expected": "o",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 71,
         "expected": "v",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 72,
         "expected": "e",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 73,
         "expected": "r",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 74,
         "expected": " ",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 75,
         "expected": "t",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 76,
         "expected": "h",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 77,
         "expected": "e",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 78,
         "expected": " ",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 79,
         "expected": "l",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 80,
         "expected": "a",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 81,
         "expected": "z",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 82,
         "expected": "y",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 83,
         "expected": " ",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 84,
         "expected": "d",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 85,
         "expected": "o",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       },
       {
         "index": 86,
         "expected": "g",
         "typed": null,
         "status": "idleChar",
-        "mistakeType": null
+        "mistakeType": null,
+        "extras": ""
       }
     ],
     "showUntypedCharacters": false
@@ -762,6 +849,7 @@
     "frames": [
       {
         "elapsedMs": 0,
+        "caretTextIndex": 1,
         "cursorIndex": 1,
         "key": "t",
         "action": "insert",
@@ -769,6 +857,7 @@
       },
       {
         "elapsedMs": 140,
+        "caretTextIndex": 2,
         "cursorIndex": 2,
         "key": "h",
         "action": "insert",
@@ -776,6 +865,7 @@
       },
       {
         "elapsedMs": 280,
+        "caretTextIndex": 3,
         "cursorIndex": 3,
         "key": "e",
         "action": "insert",
@@ -783,6 +873,7 @@
       },
       {
         "elapsedMs": 420,
+        "caretTextIndex": 4,
         "cursorIndex": 4,
         "key": " ",
         "action": "insert",
@@ -790,6 +881,7 @@
       },
       {
         "elapsedMs": 560,
+        "caretTextIndex": 5,
         "cursorIndex": 5,
         "key": "q",
         "action": "insert",
@@ -797,6 +889,7 @@
       },
       {
         "elapsedMs": 700,
+        "caretTextIndex": 6,
         "cursorIndex": 6,
         "key": "u",
         "action": "insert",
@@ -804,6 +897,7 @@
       },
       {
         "elapsedMs": 840,
+        "caretTextIndex": 7,
         "cursorIndex": 7,
         "key": "i",
         "action": "insert",
@@ -811,6 +905,7 @@
       },
       {
         "elapsedMs": 980,
+        "caretTextIndex": 8,
         "cursorIndex": 8,
         "key": "c",
         "action": "insert",
@@ -818,6 +913,7 @@
       },
       {
         "elapsedMs": 1120,
+        "caretTextIndex": 9,
         "cursorIndex": 9,
         "key": "k",
         "action": "insert",
@@ -825,6 +921,7 @@
       },
       {
         "elapsedMs": 1260,
+        "caretTextIndex": 10,
         "cursorIndex": 10,
         "key": " ",
         "action": "insert",
@@ -832,6 +929,7 @@
       },
       {
         "elapsedMs": 1400,
+        "caretTextIndex": 11,
         "cursorIndex": 11,
         "key": "b",
         "action": "insert",
@@ -839,6 +937,7 @@
       },
       {
         "elapsedMs": 1540,
+        "caretTextIndex": 12,
         "cursorIndex": 12,
         "key": "r",
         "action": "insert",
@@ -846,6 +945,7 @@
       },
       {
         "elapsedMs": 1680,
+        "caretTextIndex": 13,
         "cursorIndex": 13,
         "key": "o",
         "action": "insert",
@@ -853,6 +953,7 @@
       },
       {
         "elapsedMs": 1820,
+        "caretTextIndex": 14,
         "cursorIndex": 14,
         "key": "w",
         "action": "insert",
@@ -860,6 +961,7 @@
       },
       {
         "elapsedMs": 1960,
+        "caretTextIndex": 15,
         "cursorIndex": 15,
         "key": "n",
         "action": "insert",
@@ -867,6 +969,7 @@
       },
       {
         "elapsedMs": 2100,
+        "caretTextIndex": 16,
         "cursorIndex": 16,
         "key": " ",
         "action": "insert",
@@ -874,6 +977,7 @@
       },
       {
         "elapsedMs": 2240,
+        "caretTextIndex": 17,
         "cursorIndex": 17,
         "key": "f",
         "action": "insert",
@@ -881,6 +985,7 @@
       },
       {
         "elapsedMs": 2380,
+        "caretTextIndex": 18,
         "cursorIndex": 18,
         "key": "o",
         "action": "insert",
@@ -888,6 +993,7 @@
       },
       {
         "elapsedMs": 2520,
+        "caretTextIndex": 19,
         "cursorIndex": 19,
         "key": "x",
         "action": "insert",
@@ -895,6 +1001,7 @@
       },
       {
         "elapsedMs": 2660,
+        "caretTextIndex": 20,
         "cursorIndex": 20,
         "key": " ",
         "action": "insert",
@@ -902,6 +1009,7 @@
       },
       {
         "elapsedMs": 2800,
+        "caretTextIndex": 21,
         "cursorIndex": 21,
         "key": "j",
         "action": "insert",
@@ -909,6 +1017,7 @@
       },
       {
         "elapsedMs": 2940,
+        "caretTextIndex": 22,
         "cursorIndex": 22,
         "key": "u",
         "action": "insert",
@@ -916,6 +1025,7 @@
       },
       {
         "elapsedMs": 3080,
+        "caretTextIndex": 23,
         "cursorIndex": 23,
         "key": "m",
         "action": "insert",
@@ -923,6 +1033,7 @@
       },
       {
         "elapsedMs": 3220,
+        "caretTextIndex": 24,
         "cursorIndex": 24,
         "key": "p",
         "action": "insert",
@@ -930,6 +1041,7 @@
       },
       {
         "elapsedMs": 3360,
+        "caretTextIndex": 25,
         "cursorIndex": 25,
         "key": "s",
         "action": "insert",
@@ -937,6 +1049,7 @@
       },
       {
         "elapsedMs": 3500,
+        "caretTextIndex": 26,
         "cursorIndex": 26,
         "key": " ",
         "action": "insert",
@@ -944,6 +1057,7 @@
       },
       {
         "elapsedMs": 3640,
+        "caretTextIndex": 27,
         "cursorIndex": 27,
         "key": "o",
         "action": "insert",
@@ -951,6 +1065,7 @@
       },
       {
         "elapsedMs": 3780,
+        "caretTextIndex": 28,
         "cursorIndex": 28,
         "key": "v",
         "action": "insert",
@@ -958,6 +1073,7 @@
       },
       {
         "elapsedMs": 3920,
+        "caretTextIndex": 29,
         "cursorIndex": 29,
         "key": "e",
         "action": "insert",
@@ -965,6 +1081,7 @@
       },
       {
         "elapsedMs": 4060,
+        "caretTextIndex": 30,
         "cursorIndex": 30,
         "key": "r",
         "action": "insert",
@@ -972,6 +1089,7 @@
       },
       {
         "elapsedMs": 4200,
+        "caretTextIndex": 31,
         "cursorIndex": 31,
         "key": " ",
         "action": "insert",
@@ -979,6 +1097,7 @@
       },
       {
         "elapsedMs": 4340,
+        "caretTextIndex": 32,
         "cursorIndex": 32,
         "key": "t",
         "action": "insert",
@@ -986,6 +1105,7 @@
       },
       {
         "elapsedMs": 4480,
+        "caretTextIndex": 33,
         "cursorIndex": 33,
         "key": "h",
         "action": "insert",
@@ -993,6 +1113,7 @@
       },
       {
         "elapsedMs": 4620,
+        "caretTextIndex": 34,
         "cursorIndex": 34,
         "key": "e",
         "action": "insert",
@@ -1000,6 +1121,7 @@
       },
       {
         "elapsedMs": 4760,
+        "caretTextIndex": 35,
         "cursorIndex": 35,
         "key": " ",
         "action": "insert",
@@ -1007,6 +1129,7 @@
       },
       {
         "elapsedMs": 4900,
+        "caretTextIndex": 36,
         "cursorIndex": 36,
         "key": "l",
         "action": "insert",
