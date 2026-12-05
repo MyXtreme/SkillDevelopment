@@ -27,8 +27,24 @@
   margin: 0 auto;
   padding: 0 var(--space-md, 1rem);
 
+  position: relative;
   font-size: 0.875rem;
   color: var(--color-primary);
+}
+
+/* A short rule anchoring the bar above the text: a mark, not a full
+   divider. Static; the start-line cue is the only motion on screen. */
+.bar::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 96px;
+  height: var(--rc-divider-weight);
+  border-radius: var(--rc-divider-radius);
+  background: var(--rc-divider);
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
 .half {

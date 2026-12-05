@@ -1,20 +1,17 @@
-import { useEffect, useLayoutEffect, useState } from "react";
-import { useWindowListener } from "@myx/hooks";
+import { useLayoutEffect, useState } from "react";
 import styles from "./start-line-underline.module.css";
-
-/** Idle this long and the underline draws itself again. */
-const REPLAY_AFTER_MS = 8000;
 
 interface Geometry {
   left: number;
   top: number;
   width: number;
+  height: number;
 }
 
 interface StartLineUnderlineProps {
   /** Spans of the live text by text index. */
   getSpan: (index: number) => HTMLElement | null;
-  /** The passage: a new one redraws the line. */
+  /** The passage: a new one plays the cue again. */
   textKey: string;
   /** Layout inputs that move the starting line (visible lines). */
   layoutKey: string;
@@ -23,9 +20,11 @@ interface StartLineUnderlineProps {
 }
 
 /**
- * A dimmed rule under the line the test starts on. It draws in left to
- * right, a quick glint of light runs along it, then it rests. It plays when
- * a passage appears and again after a while idle; never during a test.
+ * A one-shot cue for the line the test starts on, played when the screen
+ * turns idle or a new passage appears. A rounded stroke runs along the
+ * line's text right to left: it grows from the right edge to full length,
+ * then its tail follows and it is gone. A barely visible sheen crosses the
+ * text the same way. Both end at the caret, which blinks and takes over.
  */
 export function StartLineUnderline({
   getSpan,
@@ -57,8 +56,9 @@ export function StartLineUnderline({
       // Measured after layout: syncs state with the DOM.
       setGeometry({
         left: first.offsetLeft,
-        top: lineTop + first.offsetHeight,
+        top: lineTop,
         width: right - first.offsetLeft,
+        height: first.offsetHeight,
       });
     };
     measure();
@@ -70,29 +70,26 @@ export function StartLineUnderline({
     return () => observer.disconnect();
   }, [getSpan, textKey, layoutKey]);
 
-  // Idle replay: restarts after every play and every key press.
-  const [activity, setActivity] = useState(0);
-  useWindowListener("keydown", () => {
-    if (visible) setActivity((count) => count + 1);
-  });
-  useEffect(() => {
-    if (!visible) return;
-    const timer = window.setTimeout(() => {
-      if (document.visibilityState === "visible") setPlay((count) => count + 1);
-      else setActivity((count) => count + 1);
-    }, REPLAY_AFTER_MS);
-    return () => window.clearTimeout(timer);
-  }, [visible, play, activity]);
-
   if (!geometry) return null;
+  const { left, top, width, height } = geometry;
+  // Remounting per play restarts the animations; each starts and ends empty.
+  const key = `${textKey}:${play}`;
   return (
-    <span
-      className={styles.track}
-      data-visible={visible}
-      aria-hidden="true"
-      style={{ left: geometry.left, top: geometry.top, width: geometry.width }}
-    >
-      <span key={`${textKey}:${play}`} className={styles.line} />
-    </span>
+    <>
+      <span
+        key={`sheen:${key}`}
+        className={styles.sheen}
+        data-visible={visible}
+        aria-hidden="true"
+        style={{ left, top, width, height }}
+      />
+      <span
+        key={`stroke:${key}`}
+        className={styles.stroke}
+        data-visible={visible}
+        aria-hidden="true"
+        style={{ left, top: top + height, width }}
+      />
+    </>
   );
 }

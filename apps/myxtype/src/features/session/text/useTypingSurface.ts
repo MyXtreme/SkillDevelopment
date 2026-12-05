@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAppSelector } from "../../../store/hooks";
 import { useTypingEngine } from "../engine/useTypingEngine";
 import {
@@ -10,6 +10,9 @@ import { selectStatus } from "../state/sessionSlice";
 import { generateTextTokens } from "./textTokens";
 import { useAutoScroll } from "./useAutoScroll";
 import { useCaretPosition } from "./useCaretPosition";
+
+/** No key for this long and the caret starts blinking. */
+const REST_AFTER_MS = 500;
 
 /** Everything the live test text shows, from the engine's current state. */
 export function useTypingSurface() {
@@ -42,6 +45,19 @@ export function useTypingSurface() {
 
   const idle = status === "idle" && typedText.length === 0;
 
+  // The caret rests once no key has moved it for a moment.
+  const [lastTyped, setLastTyped] = useState(typedText);
+  const [resting, setResting] = useState(true);
+  if (typedText !== lastTyped) {
+    setLastTyped(typedText);
+    setResting(false);
+  }
+  useEffect(() => {
+    if (resting) return;
+    const timer = window.setTimeout(() => setResting(true), REST_AFTER_MS);
+    return () => window.clearTimeout(timer);
+  }, [resting, typedText]);
+
   return {
     text,
     tokens,
@@ -53,8 +69,9 @@ export function useTypingSurface() {
     visibleLines: appearance.visibleLines,
     progress,
     showProgress: status === "running",
-    // Blinks only while waiting: a moving caret never flickers.
-    caretBlinks: config.caretAnimation && idle,
+    // Blinks whenever it rests: a moving caret never flickers, a still
+    // one never fades into the text around it.
+    caretBlinks: idle || resting,
     idle,
   };
 }
