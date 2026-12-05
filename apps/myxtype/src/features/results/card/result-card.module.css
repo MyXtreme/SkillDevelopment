@@ -20,6 +20,11 @@
   --rc-surface: color-mix(in srgb, var(--color-primary) 4%, transparent);
   --rc-gap-row: var(--space-sm);
   --rc-gap-col: var(--space-md);
+  /* The hero sits closer to the canvas than the other columns sit to each
+     other: they're one control. */
+  --rc-hero-gap: calc(var(--rc-gap-col) / 2);
+  /* How fast the selection (surface + hairline) slides between hero tabs. */
+  --rc-tab-slide: 140ms;
 
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) var(--rc-sidebar-width);
@@ -43,6 +48,8 @@
   grid-area: hero;
   display: flex;
   min-height: 0;
+  /* Gives back part of the column gap so the hero sits closer to the canvas. */
+  margin-right: calc(var(--rc-hero-gap) - var(--rc-gap-col));
 }
 
 .hero > * {
@@ -132,6 +139,7 @@
 @media (max-width: 559px) {
   .card {
     --rc-hero-step: 2.5rem;
+    --rc-hero-gap: calc(var(--rc-gap-row) / 2);
     flex: none;
     min-height: 0;
     grid-template-columns: minmax(0, 1fr);
@@ -140,5 +148,12 @@
       "hero"
       "canvas"
       "actions";
+  }
+}
+
+@media (max-width: 559px) {
+  .hero {
+    margin-right: 0;
+    margin-bottom: calc(var(--rc-hero-gap) - var(--rc-gap-row));
   }
 }

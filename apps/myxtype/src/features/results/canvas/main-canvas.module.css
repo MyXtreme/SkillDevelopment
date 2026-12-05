@@ -29,7 +29,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .canvas {
-    transition: border-radius 220ms var(--rc-ease);
+    transition: border-radius var(--rc-tab-slide) var(--rc-ease);
   }
 }
 
