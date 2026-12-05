@@ -1,6 +1,14 @@
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
+import type { TypingActivity } from "@myx/typing-core";
+import { useDismiss } from "@myx/hooks";
 import { selectIsImmersive } from "@myx/shell";
-import { activityDefinition } from "../../activities/activities";
+import {
+  ACTIVITY_CHOICES,
+  DIFFICULTY_LABELS,
+  activityDefinition,
+  activityLabel,
+  type DifficultyKey,
+} from "../../activities/activities";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import {
   difficultyChanged,
@@ -8,76 +16,131 @@ import {
   selectTypingConfig,
   wordRangeChosen,
 } from "../preferences/typingPrefsSlice";
-import { selectActivity } from "../state/sessionSlice";
+import { activityChanged, selectActivity } from "../state/sessionSlice";
 
-export type ConfigPanel = "duration" | "wordRange" | "difficulty";
+/** The settings that open a row of choices beside their button. */
+export type ConfigPanel = "activity" | "time" | "words";
 
-export interface ConfigChoice {
-  key: string;
+export interface ConfigChoice<K extends string | number = string | number> {
+  key: K;
   label: string;
-  active: boolean;
+  current: boolean;
   onSelect: () => void;
 }
 
-const PANELS: readonly { id: ConfigPanel; label: string }[] = [
-  { id: "duration", label: "Duration" },
-  { id: "wordRange", label: "Words" },
-  { id: "difficulty", label: "Difficulty" },
-];
+export interface ConfigTrigger<K extends string | number = string | number> {
+  /** This is the one in effect (the activity, or the way the test ends). */
+  chosen: boolean;
+  open: boolean;
+  onToggle: () => void;
+  choices: ConfigChoice<K>[];
+}
+
+export interface ConfigModifier {
+  key: DifficultyKey;
+  label: string;
+  on: boolean;
+  onToggle: () => void;
+}
 
 /**
- * The test settings bar: which panel is open and its choices, built from the
- * current activity's definition.
+ * The test settings bar, read like a sentence: the activity, how the test
+ * ends (time or words), and the text modifiers. Activity, time and words
+ * open their choices on click, one at a time; modifiers toggle in place.
  */
 export function useConfigBar() {
   const dispatch = useAppDispatch();
   const immersive = useAppSelector(selectIsImmersive);
   const config = useAppSelector(selectTypingConfig);
-  const activity = activityDefinition(useAppSelector(selectActivity));
+  const activityId = useAppSelector(selectActivity);
+  const activity = activityDefinition(activityId);
+
   const [openPanel, setOpenPanel] = useState<ConfigPanel | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const close = () => setOpenPanel(null);
 
-  const tabs = PANELS.map(({ id, label }) => ({
-    id,
-    label,
-    active: openPanel === id,
-    onSelect: () => setOpenPanel(id),
-  }));
+  // Typing hides the bar; it comes back closed.
+  const [wasImmersive, setWasImmersive] = useState(immersive);
+  if (immersive !== wasImmersive) {
+    setWasImmersive(immersive);
+    if (immersive) setOpenPanel(null);
+  }
 
-  const choicesFor = (panel: ConfigPanel): ConfigChoice[] => {
-    switch (panel) {
-      case "duration":
-        return activity.durations.map((seconds) => ({
-          key: String(seconds),
-          label: String(seconds),
-          active: config.duration === seconds,
-          onSelect: () => dispatch(durationChosen(seconds)),
-        }));
-      case "wordRange":
-        return activity.wordRanges.map((words) => ({
-          key: String(words),
-          label: String(words),
-          active: config.wordRange === words,
-          onSelect: () => dispatch(wordRangeChosen(words)),
-        }));
-      case "difficulty":
-        return activity.difficulty.map((key) => ({
-          key,
-          label: key,
-          active: config.difficulty[key],
-          onSelect: () =>
-            dispatch(
-              difficultyChanged({
-                ...config.difficulty,
-                [key]: !config.difficulty[key],
-              }),
-            ),
-        }));
+  useDismiss(rootRef, openPanel !== null, close);
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape" && openPanel !== null) {
+      event.stopPropagation();
+      close();
     }
   };
 
+  const panel = (id: ConfigPanel) => ({
+    open: openPanel === id,
+    onToggle: () => setOpenPanel((current) => (current === id ? null : id)),
+  });
+
+  const timed = config.completeOn === "timeEnd";
+
+  const activityTrigger: ConfigTrigger<TypingActivity> & {
+    id: TypingActivity;
+    label: string;
+  } = {
+    id: activityId,
+    label: activityLabel(activityId),
+    chosen: true,
+    ...panel("activity"),
+    choices: ACTIVITY_CHOICES.map(({ id, label }) => ({
+      key: id,
+      label,
+      current: id === activityId,
+      onSelect: () => dispatch(activityChanged(id)),
+    })),
+  };
+
+  const time: ConfigTrigger<number> & { value: number } = {
+    value: config.duration,
+    chosen: timed,
+    ...panel("time"),
+    choices: activity.durations.map((seconds) => ({
+      key: seconds,
+      label: String(seconds),
+      current: timed && config.duration === seconds,
+      onSelect: () => dispatch(durationChosen(seconds)),
+    })),
+  };
+
+  const words: ConfigTrigger<number> & { value: number } = {
+    value: config.wordRange,
+    chosen: !timed,
+    ...panel("words"),
+    choices: activity.wordRanges.map((count) => ({
+      key: count,
+      label: String(count),
+      current: !timed && config.wordRange === count,
+      onSelect: () => dispatch(wordRangeChosen(count)),
+    })),
+  };
+
+  const modifiers: ConfigModifier[] = activity.difficulty.map((key) => ({
+    key,
+    label: DIFFICULTY_LABELS[key],
+    on: config.difficulty[key],
+    onToggle: () =>
+      dispatch(
+        difficultyChanged({
+          ...config.difficulty,
+          [key]: !config.difficulty[key],
+        }),
+      ),
+  }));
+
   return {
     immersive,
-    tabs,
-    choices: openPanel === null ? null : choicesFor(openPanel),
+    rootProps: { ref: rootRef, onKeyDown },
+    activity: activityTrigger,
+    time,
+    words,
+    modifiers,
   };
 }

@@ -10,9 +10,19 @@ import { useState, type AnimationEvent, type PointerEvent } from "react";
  * - unroll: the scroll grows taller and shows a third line, then settles.
  * - fly: the paper plane flies off along its 45° heading and out of the
  *   button; a fresh one glides in from the opposite side and lands.
+ * - tick: the clock's minute hand makes one full turn (ClockIcon).
+ * - hop: the whole-word baseline lifts, the letters jump off it and land
+ *   back on it, then both settle (WholeWordIcon).
  */
 export type IconMotion =
-  "tilt" | "spin-ccw" | "nudge-right" | "nudge-up-right" | "unroll" | "fly";
+  | "tilt"
+  | "spin-ccw"
+  | "nudge-right"
+  | "nudge-up-right"
+  | "unroll"
+  | "fly"
+  | "tick"
+  | "hop";
 
 /** One-shot motions, by the animation whose end marks their end. */
 const ONE_SHOT: Partial<Record<IconMotion, string>> = {
@@ -21,6 +31,8 @@ const ONE_SHOT: Partial<Record<IconMotion, string>> = {
   "nudge-up-right": "icon-nudge-up-right",
   unroll: "icon-scroll-paper",
   fly: "icon-fly",
+  tick: "icon-clock-minute",
+  hop: "icon-word-letters",
 };
 
 /**
