@@ -37,10 +37,20 @@
   --rhythm-pause: var(--data-amber);
   --rhythm-afk: var(--data-magenta);
 
-  /* Result card structure. Dividers are short, 2px, with rounded ends. */
+  /* Result card structure. Every divider (card, config bar and the card's
+     tooltips, menus and sheet) is the same stroke: 2px, rounded ends,
+     --rc-divider. Its length follows its level:
+       block    splits a column or stacked blocks on the open card: centred,
+                --rc-divider-span of the side it splits;
+       row      splits groups of controls in a row: --rc-divider-row tall,
+                centred on the row;
+       surface  splits the content of a tooltip, menu or sheet: the
+                content's full width, since the surface already frames it. */
   --rc-divider: color-mix(in srgb, var(--color-secondary) 32%, transparent);
   --rc-divider-weight: 2px;
   --rc-divider-radius: 2px;
+  --rc-divider-span: 56%;
+  --rc-divider-row: 16px;
   --rc-control-border: color-mix(
     in srgb,
     var(--color-primary) 28%,

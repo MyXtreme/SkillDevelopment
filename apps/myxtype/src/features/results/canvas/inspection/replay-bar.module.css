@@ -59,10 +59,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Row rule: the same height as the config bar's. */
 .divider {
   flex: 0 0 var(--rc-divider-weight);
   align-self: center;
-  height: 40%;
+  height: var(--rc-divider-row);
   border-radius: var(--rc-divider-radius);
   background: var(--rc-divider);
 }

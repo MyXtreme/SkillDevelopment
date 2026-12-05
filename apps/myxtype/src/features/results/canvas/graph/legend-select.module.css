@@ -127,6 +127,7 @@
   color: var(--color-secondary);
 }
 
+/* Surface rule above "remove", aligned with the group labels. */
 .remove::after {
   content: "";
   position: absolute;

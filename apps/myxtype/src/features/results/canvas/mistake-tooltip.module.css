@@ -33,13 +33,13 @@
   padding-bottom: 8px;
 }
 
-/* Short rounded divider under the final-state row. */
+/* Surface rule under the final-state row: the content's full width. */
 .final::after {
   content: "";
   position: absolute;
   left: 0;
+  right: 0;
   bottom: 0;
-  width: 40%;
   height: var(--rc-divider-weight);
   border-radius: var(--rc-divider-radius);
   background: var(--rc-divider);

@@ -14,7 +14,6 @@
 .bar {
   --cb-row: 28px;
   --cb-hint-space: 13px;
-  --cb-rule: 16px;
 
   display: grid;
   /* The centre column (the dot) has a fixed width, so the halves meet at
@@ -87,12 +86,12 @@
   opacity: 0.7;
 }
 
-/* Short rounded rule, centred on the button row. */
+/* Row rule, centred on the button row; the replay bar's are the same. */
 .rule {
   flex: none;
   width: var(--rc-divider-weight);
-  height: var(--cb-rule);
-  margin-bottom: calc((var(--cb-row) - var(--cb-rule)) / 2);
+  height: var(--rc-divider-row);
+  margin-bottom: calc((var(--cb-row) - var(--rc-divider-row)) / 2);
   border-radius: var(--rc-divider-radius);
   background: var(--rc-divider);
 }

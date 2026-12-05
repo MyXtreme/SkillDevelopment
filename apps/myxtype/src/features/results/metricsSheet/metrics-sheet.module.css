@@ -66,12 +66,25 @@
 }
 
 .groupHead {
+  position: relative;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-sm);
-  padding-bottom: var(--space-xs);
-  border-bottom: var(--rc-divider-weight) solid var(--rc-divider);
+  /* Room for the rule below the padding, where a border would sit. */
+  padding-bottom: calc(var(--space-xs) + var(--rc-divider-weight));
+}
+
+/* Surface rule: the group's full width, rounded like every other divider. */
+.groupHead::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--rc-divider-weight);
+  border-radius: var(--rc-divider-radius);
+  background: var(--rc-divider);
 }
 
 .groupTitle {

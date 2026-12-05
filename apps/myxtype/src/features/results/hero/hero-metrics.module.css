@@ -10,10 +10,11 @@
   min-height: 0;
 }
 
+/* Block rule: same span as the sidebar's. */
 .divider {
   grid-row: 2;
   justify-self: center;
-  width: 56%;
+  width: var(--rc-divider-span);
   height: var(--rc-divider-weight);
   border-radius: var(--rc-divider-radius);
   background: var(--rc-divider);
@@ -132,7 +133,7 @@
     grid-row: 1;
     grid-column: 2;
     width: var(--rc-divider-weight);
-    height: 56%;
+    height: var(--rc-divider-span);
     align-self: center;
   }
 
