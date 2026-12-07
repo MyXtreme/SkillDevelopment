@@ -5,7 +5,7 @@ import { StackedBar } from "./StackedBar";
 import { useSidebar } from "./useSidebar";
 import styles from "./sidebar.module.css";
 
-const SLOTS = 6;
+const SLOTS = 7;
 
 interface SidebarProps {
   results: TypingAnalysis;

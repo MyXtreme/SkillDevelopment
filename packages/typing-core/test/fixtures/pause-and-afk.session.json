@@ -163,6 +163,7 @@
         "elapsedMs": 0,
         "key": "t",
         "cursorIndex": 0,
+        "textIndex": 0,
         "action": "insert",
         "correct": true
       },
@@ -171,6 +172,7 @@
         "elapsedMs": 150,
         "key": "h",
         "cursorIndex": 1,
+        "textIndex": 1,
         "action": "insert",
         "correct": true
       },
@@ -179,6 +181,7 @@
         "elapsedMs": 300,
         "key": "e",
         "cursorIndex": 2,
+        "textIndex": 2,
         "action": "insert",
         "correct": true
       },
@@ -187,6 +190,7 @@
         "elapsedMs": 450,
         "key": " ",
         "cursorIndex": 3,
+        "textIndex": 3,
         "action": "insert",
         "correct": true
       },
@@ -195,6 +199,7 @@
         "elapsedMs": 600,
         "key": "q",
         "cursorIndex": 4,
+        "textIndex": 4,
         "action": "insert",
         "correct": true
       },
@@ -203,6 +208,7 @@
         "elapsedMs": 750,
         "key": "u",
         "cursorIndex": 5,
+        "textIndex": 5,
         "action": "insert",
         "correct": true
       },
@@ -211,6 +217,7 @@
         "elapsedMs": 900,
         "key": "i",
         "cursorIndex": 6,
+        "textIndex": 6,
         "action": "insert",
         "correct": true
       },
@@ -219,6 +226,7 @@
         "elapsedMs": 1050,
         "key": "c",
         "cursorIndex": 7,
+        "textIndex": 7,
         "action": "insert",
         "correct": true
       },
@@ -227,6 +235,7 @@
         "elapsedMs": 1200,
         "key": "k",
         "cursorIndex": 8,
+        "textIndex": 8,
         "action": "insert",
         "correct": true
       },
@@ -235,6 +244,7 @@
         "elapsedMs": 1350,
         "key": " ",
         "cursorIndex": 9,
+        "textIndex": 9,
         "action": "insert",
         "correct": true
       },
@@ -243,6 +253,7 @@
         "elapsedMs": 2050,
         "key": "b",
         "cursorIndex": 10,
+        "textIndex": 10,
         "action": "insert",
         "correct": true
       },
@@ -251,6 +262,7 @@
         "elapsedMs": 2200,
         "key": "r",
         "cursorIndex": 11,
+        "textIndex": 11,
         "action": "insert",
         "correct": true
       },
@@ -259,6 +271,7 @@
         "elapsedMs": 2350,
         "key": "o",
         "cursorIndex": 12,
+        "textIndex": 12,
         "action": "insert",
         "correct": true
       },
@@ -267,6 +280,7 @@
         "elapsedMs": 2500,
         "key": "w",
         "cursorIndex": 13,
+        "textIndex": 13,
         "action": "insert",
         "correct": true
       },
@@ -275,6 +289,7 @@
         "elapsedMs": 2650,
         "key": "n",
         "cursorIndex": 14,
+        "textIndex": 14,
         "action": "insert",
         "correct": true
       },
@@ -283,6 +298,7 @@
         "elapsedMs": 2800,
         "key": " ",
         "cursorIndex": 15,
+        "textIndex": 15,
         "action": "insert",
         "correct": true
       },
@@ -291,6 +307,7 @@
         "elapsedMs": 2950,
         "key": "f",
         "cursorIndex": 16,
+        "textIndex": 16,
         "action": "insert",
         "correct": true
       },
@@ -299,6 +316,7 @@
         "elapsedMs": 3100,
         "key": "o",
         "cursorIndex": 17,
+        "textIndex": 17,
         "action": "insert",
         "correct": true
       },
@@ -307,6 +325,7 @@
         "elapsedMs": 3250,
         "key": "x",
         "cursorIndex": 18,
+        "textIndex": 18,
         "action": "insert",
         "correct": true
       },
@@ -315,6 +334,7 @@
         "elapsedMs": 3400,
         "key": " ",
         "cursorIndex": 19,
+        "textIndex": 19,
         "action": "insert",
         "correct": true
       },
@@ -323,6 +343,7 @@
         "elapsedMs": 6000,
         "key": "j",
         "cursorIndex": 20,
+        "textIndex": 20,
         "action": "insert",
         "correct": true
       },
@@ -331,6 +352,7 @@
         "elapsedMs": 6150,
         "key": "u",
         "cursorIndex": 21,
+        "textIndex": 21,
         "action": "insert",
         "correct": true
       },
@@ -339,6 +361,7 @@
         "elapsedMs": 6300,
         "key": "m",
         "cursorIndex": 22,
+        "textIndex": 22,
         "action": "insert",
         "correct": true
       },
@@ -347,6 +370,7 @@
         "elapsedMs": 6450,
         "key": "p",
         "cursorIndex": 23,
+        "textIndex": 23,
         "action": "insert",
         "correct": true
       },
@@ -355,6 +379,7 @@
         "elapsedMs": 6600,
         "key": "s",
         "cursorIndex": 24,
+        "textIndex": 24,
         "action": "insert",
         "correct": true
       },
@@ -363,6 +388,7 @@
         "elapsedMs": 6750,
         "key": " ",
         "cursorIndex": 25,
+        "textIndex": 25,
         "action": "insert",
         "correct": true
       },
@@ -371,6 +397,7 @@
         "elapsedMs": 6900,
         "key": "o",
         "cursorIndex": 26,
+        "textIndex": 26,
         "action": "insert",
         "correct": true
       },
@@ -379,6 +406,7 @@
         "elapsedMs": 7050,
         "key": "v",
         "cursorIndex": 27,
+        "textIndex": 27,
         "action": "insert",
         "correct": true
       },
@@ -387,6 +415,7 @@
         "elapsedMs": 7200,
         "key": "e",
         "cursorIndex": 28,
+        "textIndex": 28,
         "action": "insert",
         "correct": true
       },
@@ -395,6 +424,7 @@
         "elapsedMs": 7350,
         "key": "r",
         "cursorIndex": 29,
+        "textIndex": 29,
         "action": "insert",
         "correct": true
       },
@@ -403,6 +433,7 @@
         "elapsedMs": 7500,
         "key": " ",
         "cursorIndex": 30,
+        "textIndex": 30,
         "action": "insert",
         "correct": true
       },
@@ -411,6 +442,7 @@
         "elapsedMs": 7650,
         "key": "t",
         "cursorIndex": 31,
+        "textIndex": 31,
         "action": "insert",
         "correct": true
       },
@@ -419,6 +451,7 @@
         "elapsedMs": 7800,
         "key": "h",
         "cursorIndex": 32,
+        "textIndex": 32,
         "action": "insert",
         "correct": true
       },
@@ -427,6 +460,7 @@
         "elapsedMs": 7950,
         "key": "e",
         "cursorIndex": 33,
+        "textIndex": 33,
         "action": "insert",
         "correct": true
       },
@@ -435,6 +469,7 @@
         "elapsedMs": 8100,
         "key": " ",
         "cursorIndex": 34,
+        "textIndex": 34,
         "action": "insert",
         "correct": true
       },
@@ -443,6 +478,7 @@
         "elapsedMs": 8250,
         "key": "l",
         "cursorIndex": 35,
+        "textIndex": 35,
         "action": "insert",
         "correct": true
       },
@@ -451,6 +487,7 @@
         "elapsedMs": 8400,
         "key": "a",
         "cursorIndex": 36,
+        "textIndex": 36,
         "action": "insert",
         "correct": true
       },
@@ -459,6 +496,7 @@
         "elapsedMs": 8550,
         "key": "z",
         "cursorIndex": 37,
+        "textIndex": 37,
         "action": "insert",
         "correct": true
       },
@@ -467,6 +505,7 @@
         "elapsedMs": 8700,
         "key": "y",
         "cursorIndex": 38,
+        "textIndex": 38,
         "action": "insert",
         "correct": true
       },
@@ -475,6 +514,7 @@
         "elapsedMs": 8850,
         "key": " ",
         "cursorIndex": 39,
+        "textIndex": 39,
         "action": "insert",
         "correct": true
       },
@@ -483,6 +523,7 @@
         "elapsedMs": 9000,
         "key": "d",
         "cursorIndex": 40,
+        "textIndex": 40,
         "action": "insert",
         "correct": true
       },
@@ -491,6 +532,7 @@
         "elapsedMs": 9150,
         "key": "o",
         "cursorIndex": 41,
+        "textIndex": 41,
         "action": "insert",
         "correct": true
       },
@@ -499,6 +541,7 @@
         "elapsedMs": 9300,
         "key": "g",
         "cursorIndex": 42,
+        "textIndex": 42,
         "action": "insert",
         "correct": true
       }

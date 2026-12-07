@@ -86,7 +86,7 @@ export function buildInsights(
     speed.series.map((point) => point.t),
     body.keyEvent,
     mistakes,
-    Math.max(body.text.length, body.typed.length),
+    body.text.length,
   );
 
   return {

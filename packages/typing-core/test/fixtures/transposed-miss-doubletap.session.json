@@ -17,7 +17,7 @@
     "reason": "textEnd"
   },
   "body": {
-    "typed": "teh quick  rown fox jjmps over the lazy dog",
+    "typed": "teh quic brown fox jjmps over the lazy dog",
     "text": "the quick brown fox jumps over the lazy dog",
     "summary": {
       "net": {
@@ -26,7 +26,7 @@
         "incorrectChars": 4
       },
       "gross": {
-        "totalKeyPresses": 43,
+        "totalKeyPresses": 42,
         "totalBackspaces": 0
       }
     },
@@ -46,10 +46,10 @@
         "timeStamp": 1767225602000,
         "elapsedTimeMs": 2000,
         "deltaTimeMs": 1000,
-        "typedChars": 14,
+        "typedChars": 13,
         "errorChars": 3,
         "backspaces": 0,
-        "otherKeys": 0,
+        "otherKeys": 1,
         "textChars": 14,
         "correctChars": 11
       },
@@ -57,10 +57,10 @@
         "timeStamp": 1767225603000,
         "elapsedTimeMs": 3000,
         "deltaTimeMs": 1000,
-        "typedChars": 20,
+        "typedChars": 19,
         "errorChars": 3,
         "backspaces": 0,
-        "otherKeys": 0,
+        "otherKeys": 1,
         "textChars": 20,
         "correctChars": 17
       },
@@ -68,10 +68,10 @@
         "timeStamp": 1767225604000,
         "elapsedTimeMs": 4000,
         "deltaTimeMs": 1000,
-        "typedChars": 27,
+        "typedChars": 26,
         "errorChars": 4,
         "backspaces": 0,
-        "otherKeys": 0,
+        "otherKeys": 1,
         "textChars": 27,
         "correctChars": 23
       },
@@ -79,10 +79,10 @@
         "timeStamp": 1767225605000,
         "elapsedTimeMs": 5000,
         "deltaTimeMs": 1000,
-        "typedChars": 34,
+        "typedChars": 33,
         "errorChars": 4,
         "backspaces": 0,
-        "otherKeys": 0,
+        "otherKeys": 1,
         "textChars": 34,
         "correctChars": 30
       },
@@ -90,10 +90,10 @@
         "timeStamp": 1767225606000,
         "elapsedTimeMs": 6000,
         "deltaTimeMs": 1000,
-        "typedChars": 40,
+        "typedChars": 39,
         "errorChars": 4,
         "backspaces": 0,
-        "otherKeys": 0,
+        "otherKeys": 1,
         "textChars": 40,
         "correctChars": 36
       },
@@ -101,10 +101,10 @@
         "timeStamp": 1767225606300,
         "elapsedTimeMs": 6300,
         "deltaTimeMs": 300,
-        "typedChars": 43,
+        "typedChars": 42,
         "errorChars": 4,
         "backspaces": 0,
-        "otherKeys": 0,
+        "otherKeys": 1,
         "textChars": 43,
         "correctChars": 39
       }
@@ -126,11 +126,11 @@
         "expectedCharacter": "e"
       },
       {
-        "elapsedMs": 1500,
-        "index": 10,
+        "elapsedMs": 1200,
+        "index": 8,
         "type": "miss",
         "typedCharacter": " ",
-        "expectedCharacter": "b"
+        "expectedCharacter": "k"
       },
       {
         "elapsedMs": 3150,
@@ -146,6 +146,7 @@
         "elapsedMs": 0,
         "key": "t",
         "cursorIndex": 0,
+        "textIndex": 0,
         "action": "insert",
         "correct": true
       },
@@ -154,6 +155,7 @@
         "elapsedMs": 150,
         "key": "e",
         "cursorIndex": 1,
+        "textIndex": 1,
         "action": "insert",
         "correct": false
       },
@@ -162,6 +164,7 @@
         "elapsedMs": 300,
         "key": "h",
         "cursorIndex": 2,
+        "textIndex": 2,
         "action": "insert",
         "correct": false
       },
@@ -170,6 +173,7 @@
         "elapsedMs": 450,
         "key": " ",
         "cursorIndex": 3,
+        "textIndex": 3,
         "action": "insert",
         "correct": true
       },
@@ -178,6 +182,7 @@
         "elapsedMs": 600,
         "key": "q",
         "cursorIndex": 4,
+        "textIndex": 4,
         "action": "insert",
         "correct": true
       },
@@ -186,6 +191,7 @@
         "elapsedMs": 750,
         "key": "u",
         "cursorIndex": 5,
+        "textIndex": 5,
         "action": "insert",
         "correct": true
       },
@@ -194,6 +200,7 @@
         "elapsedMs": 900,
         "key": "i",
         "cursorIndex": 6,
+        "textIndex": 6,
         "action": "insert",
         "correct": true
       },
@@ -202,38 +209,34 @@
         "elapsedMs": 1050,
         "key": "c",
         "cursorIndex": 7,
+        "textIndex": 7,
         "action": "insert",
         "correct": true
       },
       {
         "timestamp": 1767225601200,
         "elapsedMs": 1200,
-        "key": "k",
-        "cursorIndex": 8,
-        "action": "insert",
-        "correct": true
-      },
-      {
-        "timestamp": 1767225601350,
-        "elapsedMs": 1350,
         "key": " ",
-        "cursorIndex": 9,
+        "cursorIndex": 8,
+        "textIndex": 9,
         "action": "insert",
         "correct": true
       },
       {
         "timestamp": 1767225601500,
         "elapsedMs": 1500,
-        "key": " ",
-        "cursorIndex": 10,
+        "key": "b",
+        "cursorIndex": 9,
+        "textIndex": 10,
         "action": "insert",
-        "correct": false
+        "correct": true
       },
       {
         "timestamp": 1767225601650,
         "elapsedMs": 1650,
         "key": "r",
-        "cursorIndex": 11,
+        "cursorIndex": 10,
+        "textIndex": 11,
         "action": "insert",
         "correct": true
       },
@@ -241,7 +244,8 @@
         "timestamp": 1767225601800,
         "elapsedMs": 1800,
         "key": "o",
-        "cursorIndex": 12,
+        "cursorIndex": 11,
+        "textIndex": 12,
         "action": "insert",
         "correct": true
       },
@@ -249,7 +253,8 @@
         "timestamp": 1767225601950,
         "elapsedMs": 1950,
         "key": "w",
-        "cursorIndex": 13,
+        "cursorIndex": 12,
+        "textIndex": 13,
         "action": "insert",
         "correct": true
       },
@@ -257,7 +262,8 @@
         "timestamp": 1767225602100,
         "elapsedMs": 2100,
         "key": "n",
-        "cursorIndex": 14,
+        "cursorIndex": 13,
+        "textIndex": 14,
         "action": "insert",
         "correct": true
       },
@@ -265,7 +271,8 @@
         "timestamp": 1767225602250,
         "elapsedMs": 2250,
         "key": " ",
-        "cursorIndex": 15,
+        "cursorIndex": 14,
+        "textIndex": 15,
         "action": "insert",
         "correct": true
       },
@@ -273,7 +280,8 @@
         "timestamp": 1767225602400,
         "elapsedMs": 2400,
         "key": "f",
-        "cursorIndex": 16,
+        "cursorIndex": 15,
+        "textIndex": 16,
         "action": "insert",
         "correct": true
       },
@@ -281,7 +289,8 @@
         "timestamp": 1767225602550,
         "elapsedMs": 2550,
         "key": "o",
-        "cursorIndex": 17,
+        "cursorIndex": 16,
+        "textIndex": 17,
         "action": "insert",
         "correct": true
       },
@@ -289,7 +298,8 @@
         "timestamp": 1767225602700,
         "elapsedMs": 2700,
         "key": "x",
-        "cursorIndex": 18,
+        "cursorIndex": 17,
+        "textIndex": 18,
         "action": "insert",
         "correct": true
       },
@@ -297,7 +307,8 @@
         "timestamp": 1767225602850,
         "elapsedMs": 2850,
         "key": " ",
-        "cursorIndex": 19,
+        "cursorIndex": 18,
+        "textIndex": 19,
         "action": "insert",
         "correct": true
       },
@@ -305,7 +316,8 @@
         "timestamp": 1767225603000,
         "elapsedMs": 3000,
         "key": "j",
-        "cursorIndex": 20,
+        "cursorIndex": 19,
+        "textIndex": 20,
         "action": "insert",
         "correct": true
       },
@@ -313,7 +325,8 @@
         "timestamp": 1767225603150,
         "elapsedMs": 3150,
         "key": "j",
-        "cursorIndex": 21,
+        "cursorIndex": 20,
+        "textIndex": 21,
         "action": "insert",
         "correct": false
       },
@@ -321,7 +334,8 @@
         "timestamp": 1767225603300,
         "elapsedMs": 3300,
         "key": "m",
-        "cursorIndex": 22,
+        "cursorIndex": 21,
+        "textIndex": 22,
         "action": "insert",
         "correct": true
       },
@@ -329,7 +343,8 @@
         "timestamp": 1767225603450,
         "elapsedMs": 3450,
         "key": "p",
-        "cursorIndex": 23,
+        "cursorIndex": 22,
+        "textIndex": 23,
         "action": "insert",
         "correct": true
       },
@@ -337,7 +352,8 @@
         "timestamp": 1767225603600,
         "elapsedMs": 3600,
         "key": "s",
-        "cursorIndex": 24,
+        "cursorIndex": 23,
+        "textIndex": 24,
         "action": "insert",
         "correct": true
       },
@@ -345,7 +361,8 @@
         "timestamp": 1767225603750,
         "elapsedMs": 3750,
         "key": " ",
-        "cursorIndex": 25,
+        "cursorIndex": 24,
+        "textIndex": 25,
         "action": "insert",
         "correct": true
       },
@@ -353,7 +370,8 @@
         "timestamp": 1767225603900,
         "elapsedMs": 3900,
         "key": "o",
-        "cursorIndex": 26,
+        "cursorIndex": 25,
+        "textIndex": 26,
         "action": "insert",
         "correct": true
       },
@@ -361,7 +379,8 @@
         "timestamp": 1767225604050,
         "elapsedMs": 4050,
         "key": "v",
-        "cursorIndex": 27,
+        "cursorIndex": 26,
+        "textIndex": 27,
         "action": "insert",
         "correct": true
       },
@@ -369,7 +388,8 @@
         "timestamp": 1767225604200,
         "elapsedMs": 4200,
         "key": "e",
-        "cursorIndex": 28,
+        "cursorIndex": 27,
+        "textIndex": 28,
         "action": "insert",
         "correct": true
       },
@@ -377,7 +397,8 @@
         "timestamp": 1767225604350,
         "elapsedMs": 4350,
         "key": "r",
-        "cursorIndex": 29,
+        "cursorIndex": 28,
+        "textIndex": 29,
         "action": "insert",
         "correct": true
       },
@@ -385,7 +406,8 @@
         "timestamp": 1767225604500,
         "elapsedMs": 4500,
         "key": " ",
-        "cursorIndex": 30,
+        "cursorIndex": 29,
+        "textIndex": 30,
         "action": "insert",
         "correct": true
       },
@@ -393,7 +415,8 @@
         "timestamp": 1767225604650,
         "elapsedMs": 4650,
         "key": "t",
-        "cursorIndex": 31,
+        "cursorIndex": 30,
+        "textIndex": 31,
         "action": "insert",
         "correct": true
       },
@@ -401,7 +424,8 @@
         "timestamp": 1767225604800,
         "elapsedMs": 4800,
         "key": "h",
-        "cursorIndex": 32,
+        "cursorIndex": 31,
+        "textIndex": 32,
         "action": "insert",
         "correct": true
       },
@@ -409,7 +433,8 @@
         "timestamp": 1767225604950,
         "elapsedMs": 4950,
         "key": "e",
-        "cursorIndex": 33,
+        "cursorIndex": 32,
+        "textIndex": 33,
         "action": "insert",
         "correct": true
       },
@@ -417,7 +442,8 @@
         "timestamp": 1767225605100,
         "elapsedMs": 5100,
         "key": " ",
-        "cursorIndex": 34,
+        "cursorIndex": 33,
+        "textIndex": 34,
         "action": "insert",
         "correct": true
       },
@@ -425,7 +451,8 @@
         "timestamp": 1767225605250,
         "elapsedMs": 5250,
         "key": "l",
-        "cursorIndex": 35,
+        "cursorIndex": 34,
+        "textIndex": 35,
         "action": "insert",
         "correct": true
       },
@@ -433,7 +460,8 @@
         "timestamp": 1767225605400,
         "elapsedMs": 5400,
         "key": "a",
-        "cursorIndex": 36,
+        "cursorIndex": 35,
+        "textIndex": 36,
         "action": "insert",
         "correct": true
       },
@@ -441,7 +469,8 @@
         "timestamp": 1767225605550,
         "elapsedMs": 5550,
         "key": "z",
-        "cursorIndex": 37,
+        "cursorIndex": 36,
+        "textIndex": 37,
         "action": "insert",
         "correct": true
       },
@@ -449,7 +478,8 @@
         "timestamp": 1767225605700,
         "elapsedMs": 5700,
         "key": "y",
-        "cursorIndex": 38,
+        "cursorIndex": 37,
+        "textIndex": 38,
         "action": "insert",
         "correct": true
       },
@@ -457,7 +487,8 @@
         "timestamp": 1767225605850,
         "elapsedMs": 5850,
         "key": " ",
-        "cursorIndex": 39,
+        "cursorIndex": 38,
+        "textIndex": 39,
         "action": "insert",
         "correct": true
       },
@@ -465,7 +496,8 @@
         "timestamp": 1767225606000,
         "elapsedMs": 6000,
         "key": "d",
-        "cursorIndex": 40,
+        "cursorIndex": 39,
+        "textIndex": 40,
         "action": "insert",
         "correct": true
       },
@@ -473,7 +505,8 @@
         "timestamp": 1767225606150,
         "elapsedMs": 6150,
         "key": "o",
-        "cursorIndex": 41,
+        "cursorIndex": 40,
+        "textIndex": 41,
         "action": "insert",
         "correct": true
       },
@@ -481,7 +514,8 @@
         "timestamp": 1767225606300,
         "elapsedMs": 6300,
         "key": "g",
-        "cursorIndex": 42,
+        "cursorIndex": 41,
+        "textIndex": 42,
         "action": "insert",
         "correct": true
       }

@@ -1,12 +1,25 @@
 import clsx from "clsx";
-import { Fragment } from "react";
+import type { CSSProperties } from "react";
 import { ProgressDisplay } from "../progress/ProgressDisplay";
+import { StartLineUnderline } from "./StartLineUnderline";
 import { useTypingSurface } from "./useTypingSurface";
 import styles from "./typing-text.module.css";
 
 export default function TypingText() {
-  const { tokens, scrollOffset, setSpanRef, progress, showProgress, caretAnimated } =
-    useTypingSurface();
+  const {
+    text,
+    tokens,
+    setSpanRef,
+    getSpan,
+    caretRef,
+    caretMotion,
+    caretBlinks,
+    visibleLines,
+    scrollOffset,
+    progress,
+    showProgress,
+    idle,
+  } = useTypingSurface();
 
   return (
     <div className={styles.typingText}>
@@ -17,31 +30,44 @@ export default function TypingText() {
       >
         <ProgressDisplay progress={progress} />
       </div>
-      <div className={styles.typingArea}>
+      <div
+        className={styles.typingArea}
+        style={{ "--visible-lines": visibleLines } as CSSProperties}
+      >
         <div
           className={styles.typingContent}
           style={{ transform: `translateY(-${scrollOffset}px)` }}
         >
-          {tokens.map((token, index) => (
-            <Fragment key={`${token.char}-${index}`}>
+          {tokens.map((token) =>
+            token.kind === "text" ? (
               <span
-                ref={setSpanRef(index)}
-                className={clsx(styles[token.classNameKey], {
-                  [styles.caretAnchor]: token.isCaretBefore,
-                })}
+                key={token.index}
+                ref={setSpanRef(token.index)}
+                className={styles[token.classNameKey]}
               >
-                {token.isCaretBefore && (
-                  <span
-                    className={clsx(styles.caretIndicator, {
-                      [styles.caretAnimated]: caretAnimated,
-                    })}
-                    aria-hidden="true"
-                  />
-                )}
                 {token.char}
               </span>
-            </Fragment>
-          ))}
+            ) : (
+              <span key={token.key} className={styles.extraChar}>
+                {token.char}
+              </span>
+            ),
+          )}
+          {/* Where the caret rests once the last character is typed. */}
+          <span ref={setSpanRef(text.length)} className={styles.endAnchor} />
+          <span
+            ref={caretRef}
+            className={styles.caret}
+            data-motion={caretMotion}
+            data-blink={caretBlinks}
+            aria-hidden="true"
+          />
+          <StartLineUnderline
+            getSpan={getSpan}
+            textKey={text}
+            layoutKey={String(visibleLines)}
+            visible={idle}
+          />
         </div>
       </div>
     </div>

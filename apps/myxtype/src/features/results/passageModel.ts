@@ -1,5 +1,7 @@
 import {
+  alignWords,
   buildMistakeBreakdown,
+  dominantType,
   type CharState,
   type Mistake,
   type MistakeBreakdown,
@@ -22,12 +24,16 @@ export interface PassageChar {
   expected: string;
   typed: string | null;
   mark: CharMark;
+  /** Letters typed past the word's end, printed after this one. */
+  extras: string;
+  /** Their mark: still there (uncorrected) or typed and deleted. */
+  extrasMark: CharMark | null;
 }
 
 export interface PassageWord {
   charStart: number; // [charStart, charEnd), trailing space included
   charEnd: number;
-  length: number; // printed width in columns, trailing space excluded
+  length: number; // printed width in columns (extras in), trailing space excluded
   chars: PassageChar[];
   /** The strongest mark in the word, for the minimap. */
   mark: CharMark;
@@ -50,12 +56,21 @@ const MARK_RANK: Record<CharMark["kind"], number> = {
   uncorrected: 3,
 };
 
+/** The dominant mistake at a character, extras aside (they mark themselves). */
+function recordedAt(index: number, breakdown: MistakeBreakdown) {
+  const atIndex = breakdown.mistakesByIndex.get(index) ?? [];
+  return dominantType(atIndex.filter((mistake) => mistake.type !== "extra"));
+}
+
 function markOf(
   state: CharState,
   breakdown: MistakeBreakdown,
 ): CharMark {
+  const recorded = recordedAt(state.index, breakdown);
+  if (state.status === "missed") {
+    return { kind: "uncorrected", type: recorded ?? "miss" };
+  }
   if (state.typed === null) return { kind: "untyped" };
-  const recorded = breakdown.dominantByIndex.get(state.index);
   if (state.status === "incorrect") {
     return {
       kind: "uncorrected",
@@ -65,6 +80,21 @@ function markOf(
   if (recorded) return { kind: "corrected", type: recorded };
   return { kind: "correct" };
 }
+
+function extrasMarkOf(
+  state: CharState,
+  breakdown: MistakeBreakdown,
+): CharMark | null {
+  if (state.extras) return { kind: "uncorrected", type: "extra" };
+  const atIndex = breakdown.mistakesByIndex.get(state.index) ?? [];
+  return atIndex.some((mistake) => mistake.type === "extra")
+    ? { kind: "corrected", type: "extra" }
+    : null;
+}
+
+/** A character that carries a mistake, its own or its extras'. */
+export const carriesMark = (char: PassageChar) =>
+  isMarked(char.mark) || (char.extrasMark !== null && isMarked(char.extrasMark));
 
 /**
  * Splits the passage into words on the expected text's spaces, so the layout
@@ -82,13 +112,19 @@ export function buildPassageWords(
     const last = current[current.length - 1];
     const trailing = last.expected === " " ? 1 : 0;
     let mark: CharMark = current[0].mark;
+    let extras = 0;
     for (const char of current) {
-      if (MARK_RANK[char.mark.kind] > MARK_RANK[mark.kind]) mark = char.mark;
+      extras += char.extras.length;
+      for (const candidate of [char.mark, char.extrasMark]) {
+        if (candidate && MARK_RANK[candidate.kind] > MARK_RANK[mark.kind]) {
+          mark = candidate;
+        }
+      }
     }
     words.push({
       charStart: current[0].index,
       charEnd: last.index + 1,
-      length: current.length - trailing,
+      length: current.length - trailing + extras,
       chars: current,
       mark,
     });
@@ -102,6 +138,8 @@ export function buildPassageWords(
       expected: state.expected,
       typed: state.typed,
       mark: markOf(state, breakdown),
+      extras: state.extras,
+      extrasMark: extrasMarkOf(state, breakdown),
     });
     if (state.expected === " " || state.expected === "\n") flush();
   }
@@ -123,7 +161,8 @@ export function wrapPassage(
   let column = 0;
 
   words.forEach((word, index) => {
-    const width = Math.max(word.charEnd - word.charStart, 1);
+    const extras = word.chars.reduce((sum, char) => sum + char.extras.length, 0);
+    const width = Math.max(word.charEnd - word.charStart + extras, 1);
     if (!row || (column > 0 && column + width > charsPerLine)) {
       row = { charStart: word.charStart, charEnd: word.charEnd, words: [] };
       rows.push(row);
@@ -131,7 +170,7 @@ export function wrapPassage(
     }
     row.words.push({ word: index, column });
     row.charEnd = word.charEnd;
-    column += word.charEnd - word.charStart;
+    column += width;
     const endsLine = word.chars[word.chars.length - 1]?.expected === "\n";
     if (endsLine) row = null;
   });
@@ -148,20 +187,23 @@ export function statesAtFrame(
   finalStates: readonly CharState[],
   frameText: string,
 ): CharState[] {
-  return finalStates.map((state) => {
-    const typed = frameText[state.index] ?? null;
+  const text = finalStates.map((state) => state.expected).join("");
+  const aligned = alignWords(text, frameText).chars;
+  return finalStates.map((state, index) => {
+    const { typed, missed, extras } = aligned[index];
+    const wrong = typed !== null && typed !== state.expected;
     return {
       ...state,
       typed,
-      status:
-        typed === null
+      extras,
+      status: missed
+        ? "missed"
+        : typed === null
           ? "idleChar"
-          : typed === state.expected
-            ? "correct"
-            : "incorrect",
-      mistakeType: typed !== null && typed !== state.expected
-        ? state.mistakeType
-        : null,
+          : wrong
+            ? "incorrect"
+            : "correct",
+      mistakeType: wrong || missed ? state.mistakeType : null,
     };
   });
 }
@@ -171,7 +213,9 @@ export const visibleCharStates = (
   states: readonly CharState[],
   showUntyped: boolean,
 ): readonly CharState[] =>
-  showUntyped ? states : states.filter((state) => state.typed !== null);
+  showUntyped
+    ? states
+    : states.filter((state) => state.typed !== null || state.status === "missed");
 
 /**
  * Replay: the passage as it stood at a frame, with only the mistakes made
@@ -201,7 +245,7 @@ export function indexPassageChars(words: readonly PassageWord[]) {
 /** The first character with a mistake, where keyboard focus starts. */
 export function firstMarkedIndex(words: readonly PassageWord[]): number | null {
   for (const word of words) {
-    for (const char of word.chars) if (isMarked(char.mark)) return char.index;
+    for (const char of word.chars) if (carriesMark(char)) return char.index;
   }
   return null;
 }

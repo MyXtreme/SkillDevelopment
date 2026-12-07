@@ -65,6 +65,75 @@
   [data-play="unroll"] .icon-scroll-line[data-line="3"] {
     animation: icon-scroll-line-3 1100ms;
   }
+
+  [data-play="tick"] .icon-clock-minute {
+    animation: icon-clock-minute 900ms cubic-bezier(0.45, 0, 0.25, 1);
+  }
+
+  [data-play="hop"] .icon-word-letters {
+    animation: icon-word-letters 900ms;
+  }
+
+  [data-play="hop"] .icon-word-line {
+    animation: icon-word-line 900ms;
+  }
+}
+
+/* Clock (ClockIcon): the minute hand turns once about the dial's centre. */
+.icon-clock-minute,
+.icon-word-letters,
+.icon-word-line {
+  transform-box: view-box;
+}
+
+.icon-clock-minute {
+  transform-origin: 12px 12px;
+}
+
+@keyframes icon-clock-minute {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Whole word (WholeWordIcon): the baseline lifts and carries the letters up
+   with it, the letters jump off, fall and land on the raised line, then
+   both settle back together. Line and letters share timing. */
+@keyframes icon-word-line {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  20%,
+  75% {
+    transform: translateY(-1.5px);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes icon-word-letters {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  20% {
+    transform: translateY(-1.5px);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1);
+  }
+  48% {
+    transform: translateY(-6px);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  75% {
+    transform: translateY(-1.5px);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+  }
+  100% {
+    transform: translateY(0);
+  }
 }
 
 /* Paper plane hover: a short hop along its 45° heading, quick out and a

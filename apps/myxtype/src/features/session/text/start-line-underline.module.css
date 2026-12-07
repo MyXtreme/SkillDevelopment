@@ -1,0 +1,81 @@
+/* The one-shot cue for the starting line. Both parts start and end empty,
+   so a replay never flashes. Hidden at once when typing starts. */
+.stroke,
+.sheen {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms var(--rc-ease);
+}
+
+.stroke[data-visible="true"],
+.sheen[data-visible="true"] {
+  opacity: 1;
+}
+
+/* A rounded stroke under the text. clip-path (not scaleX) reveals it, so
+   its rounded ends never squash. */
+.stroke {
+  height: var(--rc-divider-weight);
+  margin-top: 2px;
+  border-radius: var(--rc-divider-radius);
+  background: color-mix(in srgb, var(--color-secondary) 55%, transparent);
+  clip-path: inset(0 100% 0 0 round var(--rc-divider-radius));
+}
+
+/* A faint band of light over the text itself. */
+.sheen {
+  overflow: hidden;
+}
+
+.sheen::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 30%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-primary) 9%, transparent),
+    transparent
+  );
+  transform: translateX(-100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stroke {
+    animation: sweep 760ms both;
+  }
+
+  .sheen::after {
+    animation: sheen 700ms cubic-bezier(0.65, 0, 0.35, 1) 80ms both;
+  }
+}
+
+/* Right to left. The head eases out from the right edge, runs fastest
+   mid-line and settles on the left edge; then the tail does the same. */
+@keyframes sweep {
+  0% {
+    clip-path: inset(0 0 0 100% round var(--rc-divider-radius));
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  48%,
+  52% {
+    clip-path: inset(0 0 0 0 round var(--rc-divider-radius));
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  100% {
+    clip-path: inset(0 100% 0 0 round var(--rc-divider-radius));
+  }
+}
+
+/* The band is 30% of the line: from past the right edge to past the left. */
+@keyframes sheen {
+  from {
+    transform: translateX(334%);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}

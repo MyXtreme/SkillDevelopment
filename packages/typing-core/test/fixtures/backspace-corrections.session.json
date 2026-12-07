@@ -143,6 +143,7 @@
         "elapsedMs": 0,
         "key": "t",
         "cursorIndex": 0,
+        "textIndex": 0,
         "action": "insert",
         "correct": true
       },
@@ -151,6 +152,7 @@
         "elapsedMs": 150,
         "key": "h",
         "cursorIndex": 1,
+        "textIndex": 1,
         "action": "insert",
         "correct": true
       },
@@ -159,6 +161,7 @@
         "elapsedMs": 300,
         "key": "e",
         "cursorIndex": 2,
+        "textIndex": 2,
         "action": "insert",
         "correct": true
       },
@@ -167,6 +170,7 @@
         "elapsedMs": 450,
         "key": " ",
         "cursorIndex": 3,
+        "textIndex": 3,
         "action": "insert",
         "correct": true
       },
@@ -175,6 +179,7 @@
         "elapsedMs": 600,
         "key": "q",
         "cursorIndex": 4,
+        "textIndex": 4,
         "action": "insert",
         "correct": true
       },
@@ -183,6 +188,7 @@
         "elapsedMs": 750,
         "key": "u",
         "cursorIndex": 5,
+        "textIndex": 5,
         "action": "insert",
         "correct": true
       },
@@ -191,6 +197,7 @@
         "elapsedMs": 900,
         "key": "i",
         "cursorIndex": 6,
+        "textIndex": 6,
         "action": "insert",
         "correct": true
       },
@@ -199,6 +206,7 @@
         "elapsedMs": 1050,
         "key": "x",
         "cursorIndex": 7,
+        "textIndex": 7,
         "action": "insert",
         "correct": false
       },
@@ -207,6 +215,7 @@
         "elapsedMs": 1250,
         "key": "Backspace",
         "cursorIndex": 8,
+        "textIndex": 7,
         "action": "delete",
         "correct": null
       },
@@ -215,6 +224,7 @@
         "elapsedMs": 1400,
         "key": "c",
         "cursorIndex": 7,
+        "textIndex": 7,
         "action": "insert",
         "correct": true
       },
@@ -223,6 +233,7 @@
         "elapsedMs": 1550,
         "key": "k",
         "cursorIndex": 8,
+        "textIndex": 8,
         "action": "insert",
         "correct": true
       },
@@ -231,6 +242,7 @@
         "elapsedMs": 1700,
         "key": " ",
         "cursorIndex": 9,
+        "textIndex": 9,
         "action": "insert",
         "correct": true
       },
@@ -239,6 +251,7 @@
         "elapsedMs": 1850,
         "key": "b",
         "cursorIndex": 10,
+        "textIndex": 10,
         "action": "insert",
         "correct": true
       },
@@ -247,6 +260,7 @@
         "elapsedMs": 2000,
         "key": "r",
         "cursorIndex": 11,
+        "textIndex": 11,
         "action": "insert",
         "correct": true
       },
@@ -255,6 +269,7 @@
         "elapsedMs": 2150,
         "key": "o",
         "cursorIndex": 12,
+        "textIndex": 12,
         "action": "insert",
         "correct": true
       },
@@ -263,6 +278,7 @@
         "elapsedMs": 2300,
         "key": "w",
         "cursorIndex": 13,
+        "textIndex": 13,
         "action": "insert",
         "correct": true
       },
@@ -271,6 +287,7 @@
         "elapsedMs": 2450,
         "key": "n",
         "cursorIndex": 14,
+        "textIndex": 14,
         "action": "insert",
         "correct": true
       },
@@ -279,6 +296,7 @@
         "elapsedMs": 2600,
         "key": " ",
         "cursorIndex": 15,
+        "textIndex": 15,
         "action": "insert",
         "correct": true
       },
@@ -287,6 +305,7 @@
         "elapsedMs": 2750,
         "key": "f",
         "cursorIndex": 16,
+        "textIndex": 16,
         "action": "insert",
         "correct": true
       },
@@ -295,6 +314,7 @@
         "elapsedMs": 2900,
         "key": "p",
         "cursorIndex": 17,
+        "textIndex": 17,
         "action": "insert",
         "correct": false
       },
@@ -303,6 +323,7 @@
         "elapsedMs": 3050,
         "key": "x",
         "cursorIndex": 18,
+        "textIndex": 18,
         "action": "insert",
         "correct": true
       },
@@ -311,6 +332,7 @@
         "elapsedMs": 3230,
         "key": "Backspace",
         "cursorIndex": 19,
+        "textIndex": 18,
         "action": "delete",
         "correct": null
       },
@@ -319,6 +341,7 @@
         "elapsedMs": 3410,
         "key": "Backspace",
         "cursorIndex": 18,
+        "textIndex": 17,
         "action": "delete",
         "correct": null
       },
@@ -327,6 +350,7 @@
         "elapsedMs": 3560,
         "key": "o",
         "cursorIndex": 17,
+        "textIndex": 17,
         "action": "insert",
         "correct": true
       },
@@ -335,6 +359,7 @@
         "elapsedMs": 3710,
         "key": "x",
         "cursorIndex": 18,
+        "textIndex": 18,
         "action": "insert",
         "correct": true
       },
@@ -343,6 +368,7 @@
         "elapsedMs": 3860,
         "key": " ",
         "cursorIndex": 19,
+        "textIndex": 19,
         "action": "insert",
         "correct": true
       },
@@ -351,6 +377,7 @@
         "elapsedMs": 4010,
         "key": "j",
         "cursorIndex": 20,
+        "textIndex": 20,
         "action": "insert",
         "correct": true
       },
@@ -359,6 +386,7 @@
         "elapsedMs": 4160,
         "key": "u",
         "cursorIndex": 21,
+        "textIndex": 21,
         "action": "insert",
         "correct": true
       },
@@ -367,6 +395,7 @@
         "elapsedMs": 4310,
         "key": "m",
         "cursorIndex": 22,
+        "textIndex": 22,
         "action": "insert",
         "correct": true
       },
@@ -375,6 +404,7 @@
         "elapsedMs": 4460,
         "key": "p",
         "cursorIndex": 23,
+        "textIndex": 23,
         "action": "insert",
         "correct": true
       },
@@ -383,6 +413,7 @@
         "elapsedMs": 4610,
         "key": "s",
         "cursorIndex": 24,
+        "textIndex": 24,
         "action": "insert",
         "correct": true
       },
@@ -391,6 +422,7 @@
         "elapsedMs": 4760,
         "key": " ",
         "cursorIndex": 25,
+        "textIndex": 25,
         "action": "insert",
         "correct": true
       },
@@ -399,6 +431,7 @@
         "elapsedMs": 4910,
         "key": "o",
         "cursorIndex": 26,
+        "textIndex": 26,
         "action": "insert",
         "correct": true
       },
@@ -407,6 +440,7 @@
         "elapsedMs": 5060,
         "key": "v",
         "cursorIndex": 27,
+        "textIndex": 27,
         "action": "insert",
         "correct": true
       },
@@ -415,6 +449,7 @@
         "elapsedMs": 5210,
         "key": "e",
         "cursorIndex": 28,
+        "textIndex": 28,
         "action": "insert",
         "correct": true
       },
@@ -423,6 +458,7 @@
         "elapsedMs": 5360,
         "key": "r",
         "cursorIndex": 29,
+        "textIndex": 29,
         "action": "insert",
         "correct": true
       },
@@ -431,6 +467,7 @@
         "elapsedMs": 5510,
         "key": " ",
         "cursorIndex": 30,
+        "textIndex": 30,
         "action": "insert",
         "correct": true
       },
@@ -439,6 +476,7 @@
         "elapsedMs": 5660,
         "key": "t",
         "cursorIndex": 31,
+        "textIndex": 31,
         "action": "insert",
         "correct": true
       },
@@ -447,6 +485,7 @@
         "elapsedMs": 5810,
         "key": "h",
         "cursorIndex": 32,
+        "textIndex": 32,
         "action": "insert",
         "correct": true
       },
@@ -455,6 +494,7 @@
         "elapsedMs": 5960,
         "key": "e",
         "cursorIndex": 33,
+        "textIndex": 33,
         "action": "insert",
         "correct": true
       },
@@ -463,6 +503,7 @@
         "elapsedMs": 6110,
         "key": " ",
         "cursorIndex": 34,
+        "textIndex": 34,
         "action": "insert",
         "correct": true
       },
@@ -471,6 +512,7 @@
         "elapsedMs": 6260,
         "key": "l",
         "cursorIndex": 35,
+        "textIndex": 35,
         "action": "insert",
         "correct": true
       },
@@ -479,6 +521,7 @@
         "elapsedMs": 6410,
         "key": "a",
         "cursorIndex": 36,
+        "textIndex": 36,
         "action": "insert",
         "correct": true
       },
@@ -487,6 +530,7 @@
         "elapsedMs": 6560,
         "key": "z",
         "cursorIndex": 37,
+        "textIndex": 37,
         "action": "insert",
         "correct": true
       },
@@ -495,6 +539,7 @@
         "elapsedMs": 6710,
         "key": "y",
         "cursorIndex": 38,
+        "textIndex": 38,
         "action": "insert",
         "correct": true
       },
@@ -503,6 +548,7 @@
         "elapsedMs": 6860,
         "key": " ",
         "cursorIndex": 39,
+        "textIndex": 39,
         "action": "insert",
         "correct": true
       },
@@ -511,6 +557,7 @@
         "elapsedMs": 7010,
         "key": "d",
         "cursorIndex": 40,
+        "textIndex": 40,
         "action": "insert",
         "correct": true
       },
@@ -519,6 +566,7 @@
         "elapsedMs": 7160,
         "key": "o",
         "cursorIndex": 41,
+        "textIndex": 41,
         "action": "insert",
         "correct": true
       },
@@ -527,6 +575,7 @@
         "elapsedMs": 7310,
         "key": "g",
         "cursorIndex": 42,
+        "textIndex": 42,
         "action": "insert",
         "correct": true
       }

@@ -1,13 +1,21 @@
-import { memo } from "react";
+import { Fragment, memo } from "react";
 import clsx from "clsx";
 import { MISTAKE_META } from "../../presentation/mistakeMeta";
 import { cssVar } from "../../presentation/cssVar";
-import { isMarked, type PassageChar, type PassageWord } from "../../passageModel";
+import {
+  isMarked,
+  type CharMark,
+  type PassageChar,
+  type PassageWord,
+} from "../../passageModel";
 import styles from "./inspection-view.module.css";
 
 /** Class and color for a character's mark. */
 function charProps(char: PassageChar) {
-  const { mark } = char;
+  return markProps(char.mark);
+}
+
+function markProps(mark: CharMark) {
   if (mark.kind === "correct") return { className: styles.correct };
   if (mark.kind === "untyped") return { className: styles.untyped };
   return {
@@ -52,17 +60,33 @@ export const PassageText = memo(function PassageText({
             const marked = isMarked(char.mark);
             const caret = caretIndex === char.index;
             return (
-              <span
-                key={char.index}
-                data-index={char.index}
-                data-mark={marked || undefined}
-                data-caret={caret || undefined}
-                tabIndex={marked ? (focusIndex === char.index ? 0 : -1) : undefined}
-                className={clsx(props.className, caret && styles.caret)}
-                style={props.style}
-              >
-                {glyph(char.shown)}
-              </span>
+              <Fragment key={char.index}>
+                <span
+                  data-index={char.index}
+                  data-mark={marked || undefined}
+                  data-caret={caret || undefined}
+                  tabIndex={marked ? (focusIndex === char.index ? 0 : -1) : undefined}
+                  className={clsx(props.className, caret && styles.caret)}
+                  style={props.style}
+                >
+                  {glyph(char.shown)}
+                </span>
+                {char.extras && char.extrasMark && (
+                  // Letters typed past the word's end: same tooltip as the
+                  // letter they follow; the letter holds the focus stop.
+                  <span
+                    data-index={char.index}
+                    data-mark
+                    data-extra
+                    tabIndex={
+                      !marked && focusIndex === char.index ? 0 : -1
+                    }
+                    {...markProps(char.extrasMark)}
+                  >
+                    {char.extras}
+                  </span>
+                )}
+              </Fragment>
             );
           })}
         </span>

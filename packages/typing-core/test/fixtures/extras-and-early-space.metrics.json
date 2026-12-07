@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "sessionId": "00000000-0000-4000-8000-000000000001",
+  "startedAt": 1767225600000,
+  "endedAt": 1767225606500,
+  "mode": {
+    "duration": 30,
+    "wordRange": 25,
+    "completeOn": "textEnd",
+    "caretAnimation": false,
+    "difficulty": {
+      "punctuation": false,
+      "numbers": false,
+      "uppercase": false
+    }
+  },
+  "totals": {
+    "typedChars": 43,
+    "errorChars": 6,
+    "backspaces": 1,
+    "otherKeys": 0,
+    "textChars": 45,
+    "correctChars": 39
+  },
+  "speed": {
+    "windows": {
+      "rollingWindowSec": 5,
+      "burstWindowSec": 3
+    },
+    "summary": {
+      "wpm": 72,
+      "strictWpm": 71.48479427549195,
+      "realWpm": 72,
+      "strictRealWpm": 71.48479427549195,
+      "rawWpm": 79.38461538461537,
+      "realRawWpm": 83.07692307692308,
+      "cpm": 360,
+      "strictCpm": 357.42397137745974,
+      "rawCpm": 396.9230769230769,
+      "kpm": 406.15384615384613,
+      "rollingWpm": 72,
+      "rollingRawWpm": 78.54545454545455,
+      "burstWpm": 84
+    }
+  },
+  "accuracy": {
+    "standard": 86.66666666666667,
+    "strict": 86.04651162790698,
+    "errors": {
+      "total": 6,
+      "corrected": 0,
+      "uncorrected": 6,
+      "byType": {
+        "extra": 2,
+        "miss": 3,
+        "incorrect": 1
+      }
+    }
+  },
+  "consistency": {
+    "score": 79.72605142539216,
+    "variance": 223.34693877551126,
+    "meanWpm": 73.71428571428571,
+    "peakWpm": 96,
+    "intervals": 7
+  },
+  "engagement": {
+    "pauseMs": 0,
+    "afkMs": 0,
+    "pauseCount": 0,
+    "averagePauseMs": 0
+  },
+  "progress": {
+    "reason": "textEnd",
+    "completed": true,
+    "durationMs": 6500,
+    "typedChars": 45,
+    "completion": 1
+  },
+  "derived": {
+    "uncorrectedCostWpm": 7.384615384615373,
+    "correctedCostWpm": 0.5152057245080499,
+    "correctionRate": 0.023255813953488372,
+    "keystrokeEfficiency": 0.9772727272727273,
+    "activeShare": 1
+  }
+}

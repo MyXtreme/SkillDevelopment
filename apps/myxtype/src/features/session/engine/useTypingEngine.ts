@@ -1,6 +1,9 @@
 import { useCallback, useRef, useState } from "react";
 import {
   PERFORMANCE_THRESHOLDS,
+  alignWords,
+  completesText,
+  resolveWordKey,
   routeKey,
   type EndReason,
 } from "@myx/typing-core";
@@ -69,27 +72,31 @@ export function useTypingEngine() {
     if (intent === "otherKey") return recorder.countOtherKey();
     if (intent === "timeUp") return finish("timeEnd");
 
-    const cursor = typedText.length;
-    if (intent === "insert" && status === "idle") start();
-    const blocked = recorder.capture(input.key, text[cursor] ?? null, cursor);
+    const wordKey = resolveWordKey(text, typedText, input.key);
+    if (status === "idle") {
+      // Only a letter starts the run. A space or backspace first does
+      // nothing here and keeps its default (Space still presses a button).
+      if (wordKey.kind !== "letter" && wordKey.kind !== "extra") return;
+      start();
+    }
+    // During a run every key belongs to the test, ignored ones included.
+    input.preventDefault();
+    const blocked = recorder.capture(input.key, wordKey, typedText.length);
     pauses.recordActivity();
     if (blocked) return;
-    input.preventDefault();
 
-    let nextLength: number;
-    if (intent === "delete") {
-      if (status === "idle" || cursor <= 0) return;
-      nextLength = cursor - 1;
-      setTypedText((typed) => typed.slice(0, -1));
-    } else {
-      nextLength = cursor + 1;
-      setTypedText((typed) => typed + input.key);
-      if (config.completeOn === "textEnd" && nextLength >= text.length) {
-        finish("textEnd", typedText + input.key);
-      }
+    const next =
+      wordKey.kind === "delete" ? typedText.slice(0, -1) : typedText + input.key;
+    setTypedText(next);
+    if (
+      config.completeOn === "textEnd" &&
+      wordKey.kind !== "delete" &&
+      (completesText(text, next) || (wordKey.kind === "space" && wordKey.lastWord))
+    ) {
+      finish("textEnd", next);
     }
 
-    const remaining = text.length - nextLength;
+    const remaining = text.length - alignWords(text, next).caret.textIndex;
     if (
       config.completeOn === "timeEnd" &&
       remaining <= PERFORMANCE_THRESHOLDS.REMAINING_BUFFER_THRESHOLD

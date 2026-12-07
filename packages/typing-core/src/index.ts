@@ -22,6 +22,15 @@ export {
 // Text
 export { generateText, type TextOptions } from "./text/generateText";
 export { findWordEnds, countWordsCompleted } from "./text/wordBoundaries";
+export {
+  alignWords,
+  textWords,
+  typedWords,
+  type AlignedCaret,
+  type AlignedChar,
+  type TextWord,
+  type WordAlignment,
+} from "./text/alignWords";
 
 // Recording
 export {
@@ -40,6 +49,13 @@ export {
   type MistakeStreakState,
 } from "./recording/classifyKeystroke";
 
+export {
+  resolveWordKey,
+  completesText,
+  MAX_EXTRAS_PER_WORD,
+  type SkippedLetter,
+  type WordKey,
+} from "./recording/wordInput";
 export {
   routeKey,
   type KeyContext,

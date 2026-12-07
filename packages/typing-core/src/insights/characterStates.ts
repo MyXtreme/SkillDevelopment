@@ -1,13 +1,18 @@
 import type { Mistake, MistakeType } from "../model/session";
+import { alignWords } from "../text/alignWords";
 
-export type CharStatus = "correct" | "incorrect" | "idleChar";
+/** "missed": skipped by a space before it was reached. */
+export type CharStatus = "correct" | "incorrect" | "missed" | "idleChar";
 
 export interface CharState {
+  /** Text index. */
   index: number;
   expected: string;
   typed: string | null;
   status: CharStatus;
   mistakeType: MistakeType | null;
+  /** Letters typed past the word's end; only on a word's last letter. */
+  extras: string;
 }
 
 /** Each character of the passage: what was expected, typed, and why wrong. */
@@ -19,26 +24,21 @@ export function describeCharacters(
   const mistakeByIndex = new Map<number, Mistake>();
   for (const mistake of mistakes) mistakeByIndex.set(mistake.index, mistake);
 
-  const characterCount = Math.max(text.length, typed?.length ?? 0);
-  const states: CharState[] = new Array(characterCount);
-
-  for (let index = 0; index < characterCount; index++) {
-    const expected = text[index] ?? "";
-    const typedCharacter = typed?.[index] ?? null;
-    const status: CharStatus =
-      typedCharacter === null
+  return alignWords(text, typed ?? "").chars.map((char, index) => {
+    const status: CharStatus = char.missed
+      ? "missed"
+      : char.typed === null
         ? "idleChar"
-        : typedCharacter === expected
+        : char.typed === char.expected
           ? "correct"
           : "incorrect";
-
-    states[index] = {
+    return {
       index,
-      expected,
-      typed: typedCharacter,
+      expected: char.expected,
+      typed: char.typed,
       status,
       mistakeType: mistakeByIndex.get(index)?.type ?? null,
+      extras: char.extras,
     };
-  }
-  return states;
+  });
 }

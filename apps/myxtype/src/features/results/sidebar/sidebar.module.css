@@ -11,22 +11,23 @@
   padding: var(--space-md) 0 var(--space-md) var(--space-md);
 }
 
+/* Block rules, like the one between WPM and ACC: centred on the side they
+   split, the same share of it. This one sits level with the hero's. */
 .sidebar::before {
   content: "";
   position: absolute;
   left: 0;
-  top: var(--space-lg);
-  bottom: var(--space-lg);
+  inset-block: calc((100% - var(--rc-divider-span)) / 2);
   width: var(--rc-divider-weight);
   border-radius: var(--rc-divider-radius);
   background: var(--rc-divider);
 }
 
-/* Short centered rule between the bar and the minimap. */
+/* Between the bar and the minimap. */
 .divider {
   flex: none;
   align-self: center;
-  width: 64%;
+  width: var(--rc-divider-span);
   height: var(--rc-divider-weight);
   border-radius: var(--rc-divider-radius);
   background: var(--rc-divider);

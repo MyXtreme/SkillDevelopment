@@ -8,15 +8,33 @@ import {
   type TypingConfiguration,
 } from "@myx/typing-core";
 
+/** How the caret travels between characters. */
+export type CaretMotion = "instant" | "smooth";
+/** 3: the typed line above the caret's, then the next. 2: caret line on top. */
+export type VisibleLines = 2 | 3;
+
+/** How the live text looks; never part of a session record. */
+export interface TypingAppearance {
+  caretMotion: CaretMotion;
+  visibleLines: VisibleLines;
+}
+
+export const DEFAULT_TYPING_APPEARANCE: TypingAppearance = {
+  caretMotion: "smooth",
+  visibleLines: 3,
+};
+
 /** Typing preferences kept between visits. */
 export interface TypingPrefsState {
   config: TypingConfiguration;
   results: ResultsConfiguration;
+  appearance: TypingAppearance;
 }
 
 export const DEFAULT_TYPING_PREFS: TypingPrefsState = {
   config: DEFAULT_TYPING_CONFIG,
   results: DEFAULT_RESULTS_CONFIGURATION,
+  appearance: DEFAULT_TYPING_APPEARANCE,
 };
 
 export const typingPrefsSlice = createSlice({
@@ -39,6 +57,12 @@ export const typingPrefsSlice = createSlice({
     ) {
       state.config.difficulty = action.payload;
     },
+    caretMotionChanged(state, action: PayloadAction<CaretMotion>) {
+      state.appearance.caretMotion = action.payload;
+    },
+    visibleLinesChanged(state, action: PayloadAction<VisibleLines>) {
+      state.appearance.visibleLines = action.payload;
+    },
     /** Which speed lines the result graph shows (1 to 3). */
     speedLinesChanged(state, action: PayloadAction<ActiveSpeedMetrics>) {
       // Immer drafts are mutable; the readonly tuple is stored as is.
@@ -53,6 +77,8 @@ export const {
   wordRangeChosen,
   difficultyChanged,
   speedLinesChanged,
+  caretMotionChanged,
+  visibleLinesChanged,
 } = typingPrefsSlice.actions;
 
 interface WithPrefs {
@@ -61,6 +87,8 @@ interface WithPrefs {
 export const selectTypingConfig = (state: WithPrefs) => state.typingPrefs.config;
 export const selectResultsConfig = (state: WithPrefs) =>
   state.typingPrefs.results;
+export const selectTypingAppearance = (state: WithPrefs) =>
+  state.typingPrefs.appearance;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
@@ -76,6 +104,7 @@ export function sanitizeTypingPrefs(saved: unknown): TypingPrefsState {
   const difficulty = isRecord(config.difficulty) ? config.difficulty : {};
   const results = isRecord(prefs.results) ? prefs.results : {};
   const speed = isRecord(results.speed) ? results.speed : {};
+  const appearance = isRecord(prefs.appearance) ? prefs.appearance : {};
   const windows = isRecord(speed.windows) ? speed.windows : {};
   const base = DEFAULT_TYPING_PREFS;
   const visible = Array.isArray(speed.visible) ? speed.visible : [];
@@ -130,6 +159,18 @@ export function sanitizeTypingPrefs(saved: unknown): TypingPrefsState {
           ),
         },
       },
+    },
+    appearance: {
+      caretMotion: pick(
+        appearance.caretMotion,
+        base.appearance.caretMotion,
+        (v) => v === "instant" || v === "smooth",
+      ),
+      visibleLines: pick(
+        appearance.visibleLines,
+        base.appearance.visibleLines,
+        (v) => v === 2 || v === 3,
+      ),
     },
   };
 }

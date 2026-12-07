@@ -29,3 +29,21 @@ const ACTIVITIES: Partial<Record<TypingActivity, ActivityDefinition>> = {
 
 export const activityDefinition = (id: TypingActivity): ActivityDefinition =>
   ACTIVITIES[id] ?? MEASURE;
+
+/** Every activity the user can switch to, in picker order. */
+export const ACTIVITY_CHOICES: readonly { id: TypingActivity; label: string }[] =
+  [
+    { id: "measure", label: "Measure" },
+    { id: "practice", label: "Practice" },
+    { id: "compete", label: "Race" },
+    { id: "explore", label: "Explore" },
+  ];
+
+export const activityLabel = (id: TypingActivity): string =>
+  ACTIVITY_CHOICES.find((choice) => choice.id === id)?.label ?? id;
+
+export const DIFFICULTY_LABELS: Record<DifficultyKey, string> = {
+  punctuation: "Punctuation",
+  numbers: "Numbers",
+  uppercase: "Uppercase",
+};

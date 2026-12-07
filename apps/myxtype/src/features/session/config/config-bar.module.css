@@ -1,78 +1,261 @@
-.configControls {
-  display: flex;
-  flex-direction: row;
+/*
+ * The settings read like a sentence:  measure │ time 30 · ⌸ │ @ punctuation
+ *
+ * Same language as the result card: flat, no surfaces, short rounded rules
+ * between sections. What is in effect shows icon and label in the primary
+ * color, bolder; what is off is only its icon, in the secondary color. Each
+ * section carries a tiny dimmed hint in its top-left corner.
+ *
+ * Two equal halves meet between time and words. The left half packs to the
+ * centre and grows leftward, the right half packs to the centre and grows
+ * rightward, so opening choices or showing a label never moves the button
+ * under the cursor.
+ */
+.bar {
+  --cb-row: 28px;
+  --cb-hint-space: 13px;
 
-  gap: var(--space-xl);
+  display: grid;
+  /* The centre column (the dot) has a fixed width, so the halves meet at
+     the same point whatever they hold. */
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
 
   height: var(--header-height);
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 var(--space-md, 1rem);
-}
 
-.panels {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-xs);
-  padding: var(--space-xs) var(--space-sm);
-
+  position: relative;
   font-size: 0.875rem;
-  font-weight: 700;
-
-  border-radius: var(--corner-md);
-  border: 1px solid color-mix(in srgb, var(--color-primary) 4%, var(--color-bg));
-  background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);
-
-  box-shadow:
-    0 4px 6px -1px rgba(0, 0, 0, 0.1),
-    0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  transition: border-color 0.3s ease;
+  color: var(--color-primary);
 }
 
-.panels:hover {
-  border-color: color-mix(in srgb, var(--color-primary) 25%, transparent);
+/* A short rule anchoring the bar above the text: a mark, not a full
+   divider. Static; the start-line cue is the only motion on screen. */
+.bar::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 96px;
+  height: var(--rc-divider-weight);
+  border-radius: var(--rc-divider-radius);
+  background: var(--rc-divider);
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
-.panels button,
-.panels .controlItems {
+.half {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.half[data-side="start"] {
+  justify-content: flex-end;
+}
+
+.half[data-side="end"] {
+  justify-content: flex-start;
+}
+
+.section {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-top: var(--cb-hint-space);
+}
+
+/* Out of the flow, so a hint never widens its section. */
+.hint {
+  position: absolute;
+  top: 0;
+  left: 4px;
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--color-secondary);
+  opacity: 0.6;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The dot between time and words: same section, so no rule. */
+.centre {
+  display: flex;
+  align-items: center;
+  height: var(--cb-row);
+  margin-top: var(--cb-hint-space);
+  padding-inline: 4px;
+}
+
+.dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--color-secondary);
+  opacity: 0.7;
+}
+
+/* Row rule, centred on the button row; the replay bar's are the same. */
+.rule {
+  flex: none;
+  width: var(--rc-divider-weight);
+  height: var(--rc-divider-row);
+  margin-bottom: calc((var(--cb-row) - var(--rc-divider-row)) / 2);
+  border-radius: var(--rc-divider-radius);
+  background: var(--rc-divider);
+}
+
+.button {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  height: var(--cb-row);
+  padding: 0 4px;
 
-  padding: 0.375rem, 0.75rem;
-  border-radius: var(--corner-sm);
-
-  color: var(--color-secondary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-transform: lowercase;
   white-space: nowrap;
-
-  transition:
-    color 0.15s ease,
-    background-color 0.15s ease,
-    transform 0.1s ease;
+  color: var(--color-secondary);
 }
 
-.panels button:hover,
-.panels .control-items:hover {
+.button[data-on="true"] {
+  font-weight: 700;
   color: var(--color-primary);
-  background-color: color-mix(in srgb, var(--color-primary) 6%, transparent);
 }
 
-.panels button:active {
-  transform: scale(0.97);
+/* An open trigger reads as active while its choices are out. */
+.button[aria-expanded="true"] {
+  color: var(--color-primary);
 }
 
-.panels .activePanel {
-  color: var(--color-accent) !important;
-  font-weight: 800;
-
-  background-color: color-mix(in srgb, var(--color-accent) 5%, transparent);
+.button:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: -1px;
+  border-radius: var(--corner-sm);
 }
 
-.displayPanels {
+@media (hover: hover) {
+  /* No surface on hover: the text recolors (overriding the global accent
+     for what is off) and grows a little. */
+  .button:hover {
+    color: var(--color-primary);
+    transform: scale(1.06);
+  }
+
+  .button[data-on="true"]:hover {
+    color: var(--color-accent);
+  }
 }
-.configurationPanels {
+
+.icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+
+/* Superscript "+" on a modifier that is on. */
+.mark {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.mark[data-shown="true"] {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Folds a label or a row of choices to nothing, along the row only. */
+.collapse {
+  display: inline-grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+}
+
+.collapse[data-open="true"] {
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+
+/* The block padding gives a hovered (scaled) button room inside the clip. */
+.collapseInner {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  padding-block: 3px;
+  margin-block: -3px;
+}
+
+.icon + .collapse .collapseInner {
+  padding-inline-start: 4px;
+}
+
+/* The count sits right after its word, closer than a space. */
+.value {
+  margin-inline-start: 3px;
+}
+
+.choices {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-inline: 2px;
+}
+
+/* A little air between the choices and their trigger. */
+.choices[data-side="start"] {
+  padding-inline-end: 6px;
+}
+
+.choices[data-side="end"] {
+  padding-inline-start: 6px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition:
+      color 160ms var(--rc-ease),
+      transform 160ms var(--rc-ease);
+  }
+
+  .collapse {
+    transition:
+      grid-template-columns 220ms var(--rc-ease),
+      opacity 180ms var(--rc-ease);
+  }
+
+  .mark {
+    transition:
+      opacity 180ms var(--rc-ease),
+      transform 180ms var(--rc-ease);
+  }
+}
+
+/* Phones: no hints, tighter sections. */
+@media (max-width: 559px) {
+  .bar {
+    --cb-hint-space: 0px;
+    padding: 0 var(--space-xs);
+  }
+
+  .half {
+    gap: var(--space-xs);
+  }
+
+  .hint {
+    display: none;
+  }
 }

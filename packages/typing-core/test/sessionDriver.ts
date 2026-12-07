@@ -7,6 +7,8 @@ import {
   DEFAULT_TYPING_CONFIG,
   createPauseObserver,
   createSessionRecorder,
+  completesText,
+  resolveWordKey,
   type CompletionType,
   type TypingConfiguration,
   type TypingSession,
@@ -65,7 +67,9 @@ export function runScenario(scenario: Scenario): TypingSession {
     }
 
     const cursor = typed.length;
+    const wordKey = resolveWordKey(text, typed, key);
     if (!recorder.recording) {
+      if (wordKey.kind !== "letter" && wordKey.kind !== "extra") continue;
       recorder.start();
       pauses.start();
       interval = setInterval(() => recorder.tick(), TICK_MS);
@@ -73,15 +77,19 @@ export function runScenario(scenario: Scenario): TypingSession {
         setTimeout(() => finish("timeEnd"), config.duration * 1000);
       }
     }
-    const blocked = recorder.capture(key, text[cursor] ?? null, cursor);
+    const blocked = recorder.capture(key, wordKey, cursor);
     pauses.recordActivity();
     if (blocked) continue;
 
     if (key === "Backspace") {
-      if (cursor > 0) typed = typed.slice(0, -1);
+      typed = typed.slice(0, -1);
     } else {
       typed += key;
-      if (config.completeOn === "textEnd" && typed.length >= text.length) {
+      if (
+        config.completeOn === "textEnd" &&
+        (completesText(text, typed) ||
+          (wordKey.kind === "space" && wordKey.lastWord))
+      ) {
         finish("textEnd");
       }
     }

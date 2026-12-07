@@ -3,6 +3,13 @@
    number size comes from the card (--rc-hero-size), which steps it down in
    tiers while the canvas and sidebar absorb the rest. */
 .metrics {
+  /* Radius of the concave corner where the selection meets the canvas; it
+     has to fit inside the hero gap. */
+  --tab-join: min(var(--corner-lg), var(--rc-hero-gap));
+
+  position: relative;
+  /* Keeps the indicator (z-index -1) behind the tabs but inside the list. */
+  isolation: isolate;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
   justify-items: stretch;
@@ -10,10 +17,11 @@
   min-height: 0;
 }
 
+/* Block rule: same span as the sidebar's. */
 .divider {
   grid-row: 2;
   justify-self: center;
-  width: 56%;
+  width: var(--rc-divider-span);
   height: var(--rc-divider-weight);
   border-radius: var(--rc-divider-radius);
   background: var(--rc-divider);
@@ -40,22 +48,73 @@
   grid-row: 3;
 }
 
-/* Selected: an accent tick on the edge that faces the canvas. */
-.tab::after {
-  content: "";
+/*
+ * The selection. It covers one tab's cell, wears the canvas surface and runs
+ * across the hero gap into the canvas, so the number and the view it
+ * controls read as one shape. Switching tabs slides it to the other cell.
+ * Each cell is half the column less the divider row.
+ */
+.indicator {
   position: absolute;
-  right: 0;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: calc(100% + var(--rc-hero-gap));
+  height: calc((100% - var(--rc-divider-weight)) / 2);
+  border-radius: var(--corner-lg) 0 0 var(--corner-lg);
+  background: var(--rc-surface);
+  pointer-events: none;
+}
+
+.indicator[data-index="1"] {
+  transform: translateY(calc(100% + var(--rc-divider-weight)));
+}
+
+/* Accent hairline on the outer edge, away from the canvas, so it marks the
+   selection without cutting it off from the panel. */
+.hairline {
+  position: absolute;
   top: 50%;
+  left: 0;
   width: 3px;
   height: 40%;
   border-radius: 2px;
   background: var(--color-accent);
-  transform: translateY(-50%) scaleY(0);
+  transform: translateY(-50%);
+}
+
+/* Concave corners where the selection meets the canvas's left edge: below
+   WPM (::after), above ACC (::before). */
+.indicator::before,
+.indicator::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: var(--tab-join);
+  height: var(--tab-join);
   opacity: 0;
 }
 
-.selected::after {
-  transform: translateY(-50%) scaleY(1);
+.indicator::after {
+  top: 100%;
+  background: radial-gradient(
+    circle at 0 100%,
+    transparent calc(var(--tab-join) - 0.5px),
+    var(--rc-surface) var(--tab-join)
+  );
+}
+
+.indicator::before {
+  bottom: 100%;
+  background: radial-gradient(
+    circle at 0 0,
+    transparent calc(var(--tab-join) - 0.5px),
+    var(--rc-surface) var(--tab-join)
+  );
+}
+
+.indicator[data-index="0"]::after,
+.indicator[data-index="1"]::before {
   opacity: 1;
 }
 
@@ -97,11 +156,6 @@
   .tab:hover {
     color: var(--color-primary);
   }
-
-  .tab:not(.selected):hover::after {
-    transform: translateY(-50%) scaleY(0.6);
-    opacity: 0.35;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -109,18 +163,23 @@
     transition: transform 160ms var(--rc-ease);
   }
 
-  .tab:active {
+  /* The selected tab is attached to the canvas; it doesn't press in. */
+  .tab:not(.selected):active {
     transform: scale(0.98);
   }
 
-  .tab::after {
-    transition:
-      transform 220ms var(--rc-ease),
-      opacity 220ms var(--rc-ease);
+  .indicator {
+    transition: transform var(--rc-tab-slide) var(--rc-ease);
+  }
+
+  .indicator::before,
+  .indicator::after {
+    transition: opacity var(--rc-tab-slide) var(--rc-ease);
   }
 }
 
-/* Phones: the pair sits side by side above the canvas, the tick underneath. */
+/* Phones: the pair sits side by side above the canvas; the selection drops
+   into it and the hairline moves to the top edge. */
 @media (max-width: 559px) {
   .metrics {
     grid-template-rows: none;
@@ -132,36 +191,56 @@
     grid-row: 1;
     grid-column: 2;
     width: var(--rc-divider-weight);
-    height: 56%;
+    height: var(--rc-divider-span);
     align-self: center;
   }
 
   .tab:nth-of-type(1),
   .tab:nth-of-type(2) {
     grid-row: 1;
+    align-self: stretch;
   }
 
   .tab:nth-of-type(2) {
     grid-column: 3;
   }
 
-  .tab::after {
-    top: auto;
-    bottom: 0;
-    right: auto;
+  .indicator {
+    width: calc((100% - var(--rc-divider-weight)) / 2);
+    height: calc(100% + var(--rc-hero-gap));
+    border-radius: var(--corner-lg) var(--corner-lg) 0 0;
+  }
+
+  .indicator[data-index="1"] {
+    transform: translateX(calc(100% + var(--rc-divider-weight)));
+  }
+
+  .hairline {
+    top: 0;
     left: 50%;
     width: 40%;
     height: 3px;
-    transform: translateX(-50%) scaleX(0);
+    transform: translateX(-50%);
   }
 
-  .selected::after {
-    transform: translateX(-50%) scaleX(1);
+  /* The concave corner sits on the inner side, toward the other tab. */
+  .indicator::before,
+  .indicator::after {
+    top: auto;
+    bottom: 0;
   }
-}
 
-@media (max-width: 559px) and (hover: hover) {
-  .tab:not(.selected):hover::after {
-    transform: translateX(-50%) scaleX(0.6);
+  .indicator::after {
+    right: auto;
+    left: 100%;
+    background: radial-gradient(
+      circle at 100% 0,
+      transparent calc(var(--tab-join) - 0.5px),
+      var(--rc-surface) var(--tab-join)
+    );
+  }
+
+  .indicator::before {
+    right: 100%;
   }
 }

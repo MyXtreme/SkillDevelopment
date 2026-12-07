@@ -10,6 +10,7 @@ import styles from "./hero-metrics.module.css";
  */
 export function HeroMetrics({ results }: { results: TypingAnalysis }) {
   const { tabs, onKeyDown } = useHeroTabs(results);
+  const selectedIndex = tabs.findIndex((tab) => tab.selected);
 
   return (
     <div
@@ -19,6 +20,15 @@ export function HeroMetrics({ results }: { results: TypingAnalysis }) {
       aria-orientation="vertical"
       onKeyDown={onKeyDown}
     >
+      {/* One shared selection that slides between the tabs: the canvas
+          surface plus the accent hairline. */}
+      <span
+        className={styles.indicator}
+        data-index={selectedIndex}
+        aria-hidden="true"
+      >
+        <span className={styles.hairline} />
+      </span>
       {tabs.map((tab) => (
         <button
           key={tab.view}
