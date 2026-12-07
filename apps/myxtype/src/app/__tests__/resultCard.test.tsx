@@ -63,7 +63,17 @@ function finishWordTest() {
   fireEvent.click(screen.getByRole("button", { name: "Words" }));
   fireEvent.click(screen.getByRole("button", { name: "25" }));
   const text = store.getState().session.session.body.text ?? "";
-  [...text].forEach((character, i) => press(i === 3 || i === 9 ? "#" : character));
+  // Word-based input: a wrong key where a space is expected would not advance
+  // the word, so typos go only on letters (first letter at/after 3 and 9).
+  const chars = [...text];
+  const typoAt = new Set(
+    [3, 9].map((from) => {
+      let at = from;
+      while (chars[at] === " ") at += 1;
+      return at;
+    }),
+  );
+  chars.forEach((character, i) => press(typoAt.has(i) ? "#" : character));
   expect(store.getState().session.status).toBe("finished");
   return { store, storage };
 }
