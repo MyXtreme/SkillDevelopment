@@ -10,6 +10,7 @@
     },
     "lint": {},
     "test": {
+      "dependsOn": ["^test"],
       "outputs": []
     },
     "dev": {
