@@ -37,11 +37,7 @@ export {
   createSessionRecorder,
   type SessionRecorder,
 } from "./recording/createSessionRecorder";
-export {
-  createPauseObserver,
-  type PauseObserver,
-  type PauseObserverCallbacks,
-} from "./recording/createPauseObserver";
+export type { PauseObserverCallbacks } from "./recording/createPauseObserver";
 export {
   classifyKeystroke,
   initialStreakState,

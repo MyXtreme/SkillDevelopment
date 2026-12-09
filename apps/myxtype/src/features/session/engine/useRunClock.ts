@@ -1,30 +1,28 @@
 import { useEffect, useState } from "react";
-import { PERFORMANCE_THRESHOLDS } from "@myx/typing-core";
 import { useLatestRef } from "@myx/hooks";
 
 export interface RunClockOptions {
   running: boolean;
+  /** The recorder's clock, the run's one source of time. */
   getElapsedMs: () => number;
-  /** Called every LOOP_TICK_INTERVAL_MS while running (timeline snapshots). */
-  onTick: () => void;
   /** Timed tests end here; null for tests that end on the text. */
   timeLimitMs: number | null;
   onTimeUp: () => void;
 }
 
 /**
- * The run's timers: whole elapsed seconds for the display, a periodic tick,
- * and the end of a timed test. All stop when the run stops.
+ * The run's screen timers: whole elapsed seconds for the display and the end
+ * of a timed test. Both stop when the run stops. Recording timers (timeline
+ * snapshots, pauses) belong to the recorder.
  */
 export function useRunClock({
   running,
   getElapsedMs,
-  onTick,
   timeLimitMs,
   onTimeUp,
 }: RunClockOptions): number {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const latest = useLatestRef({ getElapsedMs, onTick, onTimeUp });
+  const latest = useLatestRef({ getElapsedMs, onTimeUp });
 
   // Whole seconds, aligned to the run's own clock rather than wall time.
   useEffect(() => {
@@ -44,24 +42,14 @@ export function useRunClock({
     return () => clearTimeout(timeoutID);
   }, [running, latest]);
 
-  // Periodic tick, and the end of a timed test.
+  // The end of a timed test.
   useEffect(() => {
-    if (!running) return;
-    const tickID = setInterval(
-      () => latest.current.onTick(),
-      PERFORMANCE_THRESHOLDS.LOOP_TICK_INTERVAL_MS,
+    if (!running || timeLimitMs === null) return;
+    const endID = setTimeout(
+      () => latest.current.onTimeUp(),
+      Math.max(0, timeLimitMs - latest.current.getElapsedMs()),
     );
-    const endID =
-      timeLimitMs === null
-        ? null
-        : setTimeout(
-            () => latest.current.onTimeUp(),
-            Math.max(0, timeLimitMs - latest.current.getElapsedMs()),
-          );
-    return () => {
-      clearInterval(tickID);
-      if (endID !== null) clearTimeout(endID);
-    };
+    return () => clearTimeout(endID);
   }, [running, timeLimitMs, latest]);
 
   return elapsedSeconds;
