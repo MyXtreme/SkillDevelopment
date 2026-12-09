@@ -14,10 +14,13 @@ interface CaretPositionOptions {
 /**
  * Places the one caret element over the text, before its anchor span.
  *
- * Smooth motion is a short transform transition (CSS), fast enough to never
- * trail the typist. Moving to another line always snaps: a diagonal sweep
- * across the whole line would read as lag. The position is written straight
- * to the element, so typing does not re-render for it.
+ * The caret's line always sits on the same row of the view (the text
+ * scrolls by whole lines under it), so only its horizontal move is animated
+ * (a CSS transition on `transform`). The vertical move (`top`) always snaps,
+ * in step with the scroll. With flow, a line change therefore reads as a
+ * sweep back along the row to the new line's start. With glide, it snaps.
+ * The position is written straight to the element, so typing does not
+ * re-render for it.
  */
 export function useCaretPosition({
   getAnchor,
@@ -27,31 +30,32 @@ export function useCaretPosition({
 }: CaretPositionOptions) {
   const caretRef = useRef<HTMLSpanElement>(null);
   const last = useRef<{ y: number; textKey: string } | null>(null);
-  const placeRef = useRef<(allowGlide: boolean) => void>(() => {});
+  const placeRef = useRef<(allowAnimate: boolean) => void>(() => {});
 
   useLayoutEffect(() => {
-    placeRef.current = (allowGlide: boolean) => {
+    placeRef.current = (allowAnimate: boolean) => {
       const caret = caretRef.current;
       const anchor = getAnchor();
       if (!caret || !anchor) return;
       const x = anchor.offsetLeft;
       const y = anchor.offsetTop + (anchor.offsetHeight - caret.offsetHeight) / 2;
       const previous = last.current;
-      const glide =
-        allowGlide &&
-        motion === "smooth" &&
-        previous !== null &&
-        previous.textKey === textKey &&
-        Math.abs(previous.y - y) < 1;
+      const samePassage = previous !== null && previous.textKey === textKey;
+      const sameLine = samePassage && Math.abs(previous.y - y) < 1;
+      const animate =
+        allowAnimate &&
+        (motion === "flow" ? samePassage : motion === "glide" && sameLine);
 
-      caret.dataset.glide = String(glide);
-      caret.style.transform = `translate(${x}px, ${y}px)`;
+      // Set before moving, so a snap is not caught by a running transition.
+      caret.dataset.animate = String(animate);
+      caret.style.top = `${y}px`;
+      caret.style.transform = `translateX(${x}px)`;
       last.current = { y, textKey };
     };
     placeRef.current(true);
   }, [getAnchor, moveKey, textKey, motion]);
 
-  // Rewrapping (a resize) moves characters: follow them without gliding.
+  // Rewrapping (a resize) moves characters: follow them without animating.
   // One observer for the caret's life; its first report is the initial size.
   useLayoutEffect(() => {
     const content = caretRef.current?.parentElement;
