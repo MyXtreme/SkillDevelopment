@@ -32,32 +32,25 @@ export function useTypingEngine() {
   const config = useAppSelector(selectTypingConfig);
   const text = useSessionText();
   const [typedText, setTypedText] = useState("");
-  const { recorder, pauses } = useSessionRecorder(config);
+  const recorder = useSessionRecorder(config);
   const finishing = useRef(false);
   const latest = useLatestRef({ status, config, text, typedText });
 
   const start = useCallback(() => {
     recorder.start(latest.current.config);
-    pauses.start();
     finishing.current = false;
     dispatch(sessionStarted());
-  }, [recorder, pauses, latest, dispatch]);
+  }, [recorder, latest, dispatch]);
 
   const finish = useCallback(
     (reason: Exclude<EndReason, "exit" | "force-exit">, typed?: string) => {
       if (finishing.current || !recorder.recording) return;
       finishing.current = true;
-      recorder.tick();
       const { text, typedText } = latest.current;
-      const session = recorder.stop(
-        reason,
-        text,
-        typed ?? typedText,
-        pauses.stop(),
-      );
+      const session = recorder.stop(reason, text, typed ?? typedText);
       dispatch(sessionFinished(session));
     },
-    [recorder, pauses, latest, dispatch],
+    [recorder, latest, dispatch],
   );
 
   const onKey = (input: InputKeyEvent) => {
@@ -66,7 +59,7 @@ export function useTypingEngine() {
       status,
       config,
       recording: recorder.recording,
-      elapsedMs: recorder.getElapsedMs(),
+      elapsedMs: recorder.elapsedMs(),
     });
     if (intent === "ignore") return;
     if (intent === "otherKey") return recorder.countOtherKey();
@@ -82,7 +75,6 @@ export function useTypingEngine() {
     // During a run every key belongs to the test, ignored ones included.
     input.preventDefault();
     const blocked = recorder.capture(input.key, wordKey, typedText.length);
-    pauses.recordActivity();
     if (blocked) return;
 
     const next =
@@ -108,10 +100,7 @@ export function useTypingEngine() {
 
   const elapsedSeconds = useRunClock({
     running: status === "running",
-    getElapsedMs: recorder.getElapsedMs,
-    onTick: () => {
-      if (recorder.recording) recorder.tick();
-    },
+    getElapsedMs: recorder.elapsedMs,
     timeLimitMs: config.completeOn === "timeEnd" ? config.duration * 1000 : null,
     onTimeUp: () => finish("timeEnd"),
   });

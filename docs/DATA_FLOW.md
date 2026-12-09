@@ -74,9 +74,12 @@ These change per key or per frame. Dispatching them would run every subscribed s
 | Key event (`InputKeyEvent`) | argument of `onKey` (`@myx/input` `useInputManager`) | every keydown | `useTypingEngine` |
 | `typedText`: the raw input, letters and pressed spaces | `useState` in `myxtype/features/session/engine/useTypingEngine.ts` | every accepted key | `useTypingSurface` (tokens), `finish` |
 | Latest status, config, text and typed input | `useLatestRef` in the engine | each render | `onKey`, so the window listener subscribes only once |
-| Recorder: event lists, the six counters, `typedDeltas` (exact undo), classifier streak, clock | closure of `createSessionRecorder` (`core/recording/`), one per mount via `useSessionRecorder` | each key, each 1 s tick | `recorder.stop()`, which builds the record |
-| Pause and AFK timers | closure of `createPauseObserver` | re-armed on each key | `stop()` returns the segments, and a callback fires on AFK |
-| Run clock: `elapsedSeconds`, tick interval, end timer | `useRunClock` | 1 per second | progress display, `finish` |
+| Recorder: one object per run that starts and stops its parts together | closure of `createSessionRecorder` (`core/recording/`), one per mount via `useSessionRecorder` | start, each key, stop | the engine; `recorder.stop()` builds the record |
+| Shared recording context: the session clock and the six counters | `recordingContext.ts` + `sessionClock.ts`, inside the recorder | each key (counters) | every part below |
+| Key capture: key and mistake events, `typedDeltas` (exact undo), classifier streak | `keyCapture.ts`, inside the recorder | each key | the record |
+| Timeline: counter snapshots and their 1 s interval | `timeline.ts`, inside the recorder | each 1 s tick, and once at stop | the record |
+| Pause and AFK timers | `createPauseObserver`, inside the recorder | re-armed on each captured key | the record, and a callback fires on AFK and on resume |
+| Run clock: `elapsedSeconds`, end timer | `useRunClock` (reads the recorder's clock) | 1 per second | progress display, `finish` |
 | Caret position | `style.transform`, written by `useCaretPosition` in a layout effect | every caret move | the browser (no React re-render) |
 | Line scroll offset and span refs | `useAutoScroll` (a `Map` of spans by text index) | when the caret changes line | `TypingText`, caret measuring |
 | Caret resting/blinking | local state in `useTypingSurface` + a CSS animation | 500 ms after the last key | `TypingText` |
@@ -208,14 +211,14 @@ window keydown
           2. resolveWordKey(text, typedText, key)  → WordKey             core/recording/wordInput.ts
                letter · extra · space(skipped[]) · delete
                ignore(emptyWord | lockedWord | pastText)
-          3. idle and a letter/extra? → recorder.start(config), pauses.start(),
+          3. idle and a letter/extra? → recorder.start(config)   clock, capture, timeline, pauses
                                          dispatch(sessionStarted)
           4. input.preventDefault(); recorder.capture(key, wordKey, cursor) → blocked?
-               records keyEvent / mistakeEvent, updates counters, pushes or pops a TextDelta
-          5. pauses.recordActivity()
-          6. not blocked → setTypedText(typed ± key)                      React state, not the store
-          7. word test: completesText(...) or a space on the last word → finish("textEnd", next)
-          8. timed test: fewer than 40 text chars left → dispatch(extendText())
+               records keyEvent / mistakeEvent, updates counters, pushes or pops a TextDelta,
+               and re-arms the pause observer
+          5. not blocked → setTypedText(typed ± key)                      React state, not the store
+          6. word test: completesText(...) or a space on the last word → finish("textEnd", next)
+          7. timed test: fewer than 40 text chars left → dispatch(extendText())
 ```
 
 **The render path after `setTypedText`:**
@@ -255,21 +258,29 @@ TypingText (presentational) renders the tokens; the caret element is never re-re
 
 ## 7. Flow: time [now]
 
-`useRunClock` (`myxtype/features/session/engine/useRunClock.ts`) runs only while `status === "running"`:
+There is one source of time: the session clock (`core/recording/sessionClock.ts`). Every recording part and the screen timers read it. The timers are split by owner.
+
+**Recording timers** live in the recorder. `recorder.start()` starts them and `stop()` / `abort()` clears them:
 
 | Timer | What it does |
 |---|---|
-| Display tick | a self-correcting `setTimeout` aligned to the recorder's own clock (`1000 - elapsed % 1000`) that sets `elapsedSeconds` |
-| Snapshot | `setInterval(LOOP_TICK_INTERVAL_MS = 1000)` → `recorder.tick()` adds a `timeLine` snapshot of all counters |
+| Snapshot | the timeline's `setInterval(LOOP_TICK_INTERVAL_MS = 1000)` adds a `timeLine` snapshot of all counters |
+| Pause / AFK | the pause observer, re-armed by every captured key (below) |
+
+**Screen timers** live in `useRunClock` (`myxtype/features/session/engine/useRunClock.ts`) and run only while `status === "running"`:
+
+| Timer | What it does |
+|---|---|
+| Display tick | a self-correcting `setTimeout` aligned to the session clock (`1000 - elapsed % 1000`) that sets `elapsedSeconds` |
 | End timer | timed tests only: fires at `duration − elapsed` → `finish("timeEnd")` |
 
-The pause observer (`core/recording/createPauseObserver.ts`) runs beside it. Every key re-arms it:
+The pause observer (`core/recording/createPauseObserver.ts`):
 
 - after 400 ms of silence it opens a `pause` segment;
 - at 2000 ms it promotes the segment to `afk` and calls `onAfkStart`, which dispatches `engagementChanged("passive")`;
 - the next key closes the segment (`onResume`, which dispatches `"active"`).
 
-The recorder uses two clocks. `performance.now()` gives elapsed time, which is monotonic and used by every metric. `Date.now()` gives wall time, used for the header timestamps.
+The session clock holds both kinds of time, and nothing else in `core/recording/` reads them directly. `performance.now()` gives elapsed time, which is monotonic and used by every metric; it freezes at stop. `Date.now()` gives wall time, used for the key, snapshot and header timestamps.
 
 ---
 
@@ -277,8 +288,8 @@ The recorder uses two clocks. `performance.now()` gives elapsed time, which is m
 
 ```
 finish(reason)                                 guarded: runs once per run
-  ├─ recorder.tick()                           a last snapshot
-  ├─ recorder.stop(reason, text, typed, pauses.stop())  → TypingSession { header, body }
+  ├─ recorder.stop(reason, text, typed)        → TypingSession { header, body }
+  │     a last snapshot, timeline and pause timers stopped, open pause closed, clock frozen
   └─ dispatch(sessionFinished(session))
         ├─ sessionSlice: session = record, status = "finished"
         ├─ listener: layoutModeChanged("normal"), resultViewReset()
@@ -286,6 +297,7 @@ finish(reason)                                 guarded: runs once per run
 
 status "finished" → useTypingScreen swaps the views:
   TypingDisplay UNMOUNTS → recorder, typedText, timers and span refs are discarded
+                           (a run still going is dropped by recorder.abort(): no record)
   TypingResults MOUNTS  → useSessionResults → selectSessionResults
         ├─ validateSession(session, status)          core/metrics/validateSession.ts
         │     invalid → { status: "invalid", error }  (or "idle" while not finished)
@@ -368,7 +380,7 @@ request ─► 1 edge ─► 2 shape ─► 3 structure ─► 4 integrity ─�
 | 8 | Persist | one transaction: a `sessions` row (user, raw JSONB, metrics JSONB, `schemaVersion`, verdict, ranked flag), personal bests, progress aggregates. After the commit, `ZADD` to the leaderboard if ranked and accepted | 500 |
 | 9 | Respond | `201 { sessionId, verdict, metrics, personalBest, rank }` | none |
 
-**Why stage 5 matters.** The metrics port alone only proves that the numbers follow from the timeline. A script can fabricate a self-consistent timeline. Replaying every keystroke and requiring `typed`, every snapshot and every mistake to agree makes a forged log as hard to produce as typing the run. This needs a Go port of `core/recording/` (`wordInput`, `counters`, `classifyKeystroke`) and the `core/text/` helpers they call, not just `core/metrics/`.
+**Why stage 5 matters.** The metrics port alone only proves that the numbers follow from the timeline. A script can fabricate a self-consistent timeline. Replaying every keystroke and requiring `typed`, every snapshot and every mistake to agree makes a forged log as hard to produce as typing the run. This needs a Go port of `core/recording/` (`wordInput`, `keyCapture`, `counters`, `classifyKeystroke`) and the `core/text/` helpers they call, not just `core/metrics/`.
 
 ### 9.4 Client reconcile
 
@@ -573,7 +585,7 @@ Auth and preferences belong to every MyX app, and the shell already renders the 
 - [ ] `features/submission/`: the `submission` slice, the `pendingSessions` outbox and the listener.
 - [ ] `myxApi` base in `@myx/shell` and the MyXtype `injectEndpoints`.
 - [ ] Ranked tickets, and a ticket-text path in `ensureText`/`regenerateText` for the `compete` activity.
-- [ ] Go port scope: `core/metrics/` **and** `core/recording/` (`wordInput`, `counters`, `classifyKeystroke`) plus the `core/text/` helpers they use, all checked by the fixtures.
+- [ ] Go port scope: `core/metrics/` **and** `core/recording/` (`wordInput`, `keyCapture`, `counters`, `classifyKeystroke`) plus the `core/text/` helpers they use, all checked by the fixtures.
 - [ ] `session.engagement` is written but never read. Either show it (an AFK indicator) or drop it.
 - [ ] A session-taking variant of the results selector, for past runs.
 
@@ -593,10 +605,10 @@ Auth and preferences belong to every MyX app, and the shell already renders the 
 | Preferences slice | `apps/myxtype/src/features/session/preferences/typingPrefsSlice.ts` |
 | Run orchestration | `apps/myxtype/src/features/session/engine/useTypingEngine.ts` |
 | Recorder per mount | `apps/myxtype/src/features/session/engine/useSessionRecorder.ts` |
-| Timers | `apps/myxtype/src/features/session/engine/useRunClock.ts` |
+| Screen timers | `apps/myxtype/src/features/session/engine/useRunClock.ts` |
 | Live surface | `apps/myxtype/src/features/session/text/useTypingSurface.ts` |
 | Key meaning | `packages/typing-core/src/recording/routeKey.ts`, `wordInput.ts` |
-| Recording | `packages/typing-core/src/recording/createSessionRecorder.ts`, `counters.ts` |
+| Recording | `packages/typing-core/src/recording/createSessionRecorder.ts` (the composite), `sessionClock.ts`, `recordingContext.ts`, `keyCapture.ts`, `timeline.ts`, `createPauseObserver.ts`, `counters.ts` |
 | Initial validation | `packages/typing-core/src/metrics/validateSession.ts` |
 | Metrics, analysis | `packages/typing-core/src/metrics/computeMetrics.ts`, `insights/analyzeSession.ts` |
 | Results selector | `apps/myxtype/src/features/results/state/selectors.ts` |

@@ -1,11 +1,10 @@
 /**
- * Test-only driver: replays a scripted key sequence through the recorder and
- * pause observer exactly like the engine hook does, on fake timers.
+ * Test-only driver: replays a scripted key sequence through the recorder
+ * exactly like the engine hook does, on fake timers.
  */
 import { vi } from "vitest";
 import {
   DEFAULT_TYPING_CONFIG,
-  createPauseObserver,
   createSessionRecorder,
   completesText,
   resolveWordKey,
@@ -28,8 +27,6 @@ export interface Scenario {
   duration?: number;
 }
 
-const TICK_MS = 1000;
-
 /** Spreads a string into keys typed at a fixed rhythm. */
 export const typeOut = (chars: string, gap = 150): ScriptedKey[] =>
   [...chars].map((key) => ({ gap, key }));
@@ -41,17 +38,13 @@ export function runScenario(scenario: Scenario): TypingSession {
     duration: scenario.duration ?? DEFAULT_TYPING_CONFIG.duration,
   };
   const recorder = createSessionRecorder(config);
-  const pauses = createPauseObserver(() => recorder.getElapsedMs());
   const { text } = scenario;
   let typed = "";
-  let interval: ReturnType<typeof setInterval> | null = null;
   let finished: TypingSession | null = null;
 
   const finish = (reason: "timeEnd" | "textEnd") => {
     if (finished) return;
-    if (interval) clearInterval(interval);
-    recorder.tick();
-    finished = recorder.stop(reason, text, typed, pauses.stop());
+    finished = recorder.stop(reason, text, typed);
   };
 
   for (const [index, { gap, key }] of scenario.keys.entries()) {
@@ -60,7 +53,7 @@ export function runScenario(scenario: Scenario): TypingSession {
     if (
       config.completeOn === "timeEnd" &&
       recorder.recording &&
-      recorder.getElapsedMs() >= config.duration * 1000
+      recorder.elapsedMs() >= config.duration * 1000
     ) {
       finish("timeEnd");
       break;
@@ -71,14 +64,11 @@ export function runScenario(scenario: Scenario): TypingSession {
     if (!recorder.recording) {
       if (wordKey.kind !== "letter" && wordKey.kind !== "extra") continue;
       recorder.start();
-      pauses.start();
-      interval = setInterval(() => recorder.tick(), TICK_MS);
       if (config.completeOn === "timeEnd") {
         setTimeout(() => finish("timeEnd"), config.duration * 1000);
       }
     }
     const blocked = recorder.capture(key, wordKey, cursor);
-    pauses.recordActivity();
     if (blocked) continue;
 
     if (key === "Backspace") {

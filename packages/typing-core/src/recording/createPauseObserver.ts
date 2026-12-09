@@ -1,5 +1,6 @@
 import { PERFORMANCE_THRESHOLDS } from "../defaults";
 import type { PauseSegment } from "../model/session";
+import type { SessionClock } from "./sessionClock";
 
 export interface PauseObserverCallbacks {
   onPauseStart?: (elapsedMs: number) => void;
@@ -14,9 +15,10 @@ export type PauseObserver = ReturnType<typeof createPauseObserver>;
  * PAUSE_THRESHOLD_MS, "afk" once it lasts AFK_THRESHOLD_MS.
  */
 export function createPauseObserver(
-  getElapsedMs: () => number,
+  clock: Pick<SessionClock, "elapsedMs">,
   callbacks: PauseObserverCallbacks = {},
 ) {
+  const getElapsedMs = clock.elapsedMs;
   let pauseTimerID: ReturnType<typeof setTimeout> | null = null;
   let afkTimerID: ReturnType<typeof setTimeout> | null = null;
   let currentSegment: PauseSegment | null = null;
@@ -78,5 +80,12 @@ export function createPauseObserver(
     return segments;
   };
 
-  return { start, recordActivity, stop };
+  /** Stops without closing the open segment or calling back. */
+  const cancel = () => {
+    active = false;
+    clearTimers();
+    currentSegment = null;
+  };
+
+  return { start, recordActivity, stop, cancel };
 }
