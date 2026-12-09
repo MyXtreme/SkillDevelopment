@@ -247,7 +247,7 @@ TypingText (presentational) renders the tokens; the caret element is never re-re
 
 | Animation | Mechanism | Trigger |
 |---|---|---|
-| Caret glide | CSS transition on `transform`, enabled by `data-glide` only within a line (a line change snaps) | `appearance.caretMotion === "smooth"` |
+| Caret motion | `top` (line) always snaps with the scroll; `translateX` slides via a CSS transition when `data-animate`. `glide`: 90 ms, within a line only. `flow`: 140 ms, line changes included (a sweep back along the row). `instant`: none | `appearance.caretMotion` |
 | Caret blink | CSS animation | `caretBlinks = idle ∥ resting` |
 | Line scroll | `transform: translate` by whole lines | caret changes line |
 | Chrome fade | CSS on the shell | `shell.layout.mode` (the one animation driven by the store) |

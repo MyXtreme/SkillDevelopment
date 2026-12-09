@@ -8,8 +8,14 @@ import {
   type TypingConfiguration,
 } from "@myx/typing-core";
 
-/** How the caret travels between characters. */
-export type CaretMotion = "instant" | "smooth";
+/**
+ * How the caret travels between characters, quickest first.
+ * instant: no animation. glide: a short slide within a line, a line change
+ * snaps. flow: a slightly longer slide everywhere, a line change included.
+ * Fast typists suit instant, slow ones flow.
+ */
+export const CARET_MOTIONS = ["instant", "glide", "flow"] as const;
+export type CaretMotion = (typeof CARET_MOTIONS)[number];
 /** 3: the typed line above the caret's, then the next. 2: caret line on top. */
 export type VisibleLines = 2 | 3;
 
@@ -20,7 +26,7 @@ export interface TypingAppearance {
 }
 
 export const DEFAULT_TYPING_APPEARANCE: TypingAppearance = {
-  caretMotion: "smooth",
+  caretMotion: "glide",
   visibleLines: 3,
 };
 
@@ -162,9 +168,10 @@ export function sanitizeTypingPrefs(saved: unknown): TypingPrefsState {
     },
     appearance: {
       caretMotion: pick(
-        appearance.caretMotion,
+        // "smooth" was glide's earlier name.
+        appearance.caretMotion === "smooth" ? "glide" : appearance.caretMotion,
         base.appearance.caretMotion,
-        (v) => v === "instant" || v === "smooth",
+        (v) => (CARET_MOTIONS as readonly unknown[]).includes(v),
       ),
       visibleLines: pick(
         appearance.visibleLines,

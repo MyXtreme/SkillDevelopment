@@ -67,7 +67,8 @@
   width: 0;
 }
 
-/* One caret for the text, placed with a transform (useCaretPosition).
+/* One caret for the text (useCaretPosition): `top` places its line and
+   snaps, a translateX places it along the line and may slide.
    Slightly rounded corners. */
 .caret {
   position: absolute;
@@ -81,10 +82,15 @@
   will-change: transform;
 }
 
-/* Smooth: a short glide on the same line, quick enough to keep up. */
+/* Glide: a short slide on the same line, quick enough to keep up.
+   Flow: a little longer, line changes included. The ease front-loads the
+   move, so even a fast typist never sees it trail. */
 @media (prefers-reduced-motion: no-preference) {
-  .caret[data-motion="smooth"][data-glide="true"] {
+  .caret[data-motion="glide"][data-animate="true"] {
     transition: transform 90ms var(--rc-ease);
+  }
+  .caret[data-motion="flow"][data-animate="true"] {
+    transition: transform 140ms var(--rc-ease);
   }
 }
 
