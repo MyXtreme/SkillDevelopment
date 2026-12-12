@@ -188,12 +188,18 @@ importers:
       '@types/react':
         specifier: ^19.2.14
         version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.2.3
+        version: 19.3.0(@types/react@19.3.3)
       eslint:
         specifier: ^10.3.0
         version: 10.16.0
       react:
         specifier: ^19.2.6
         version: 19.3.1
+      react-dom:
+        specifier: ^19.2.6
+        version: 19.3.1(react@19.3.1)
       typescript:
         specifier: ~6.0.2
         version: 6.0.3

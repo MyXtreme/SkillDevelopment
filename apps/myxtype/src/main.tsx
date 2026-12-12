@@ -1,17 +1,8 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import { Provider } from "react-redux";
+// Global tokens, themes and base styles load before any component CSS.
 import "@myx/ui/styles.css";
 import "./styles/typing-tokens.css";
+import { mountMyxApp } from "@myx/shell";
 import App from "./app/App.tsx";
 import { makeStore } from "./store/store.ts";
 
-const store = makeStore();
-
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <Provider store={store}>
-      <App />
-    </Provider>
-  </StrictMode>,
-);
+mountMyxApp(makeStore(), <App />);

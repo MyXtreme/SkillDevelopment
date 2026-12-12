@@ -4,6 +4,7 @@ import {
   type PreferenceStorage,
 } from "./preferenceStorage";
 import { sanitizePreferences } from "./preferencesSlice";
+import { DEFAULT_SETTINGS_STATE } from "./settingsSlice";
 import { shellReducer, type ShellRootState, type ShellState } from "./shellReducer";
 
 /** A top-level app slice kept between visits. */
@@ -52,6 +53,7 @@ export function myxStoreParts({
   const shell: ShellState = {
     layout: { mode: "normal" },
     preferences: sanitizePreferences(storage.load(SHELL_PREFERENCES_KEY)),
+    settings: DEFAULT_SETTINGS_STATE,
   };
   const preloadedState: Record<string, unknown> = {
     shell,

@@ -14,9 +14,17 @@ export {
   type Theme,
 } from "./preferencesSlice";
 export {
+  settingsSlice,
+  settingsOpened,
+  settingsClosed,
+  DEFAULT_SETTINGS_STATE,
+  type SettingsState,
+} from "./settingsSlice";
+export {
   shellReducer,
   selectIsImmersive,
   selectLayoutMode,
+  selectSettingsOpen,
   selectTheme,
   type ShellRootState,
   type ShellState,
@@ -31,4 +39,5 @@ export {
   type MyxStoreOptions,
   type PersistedSlice,
 } from "./myxStore";
-export { useShellChrome } from "./hooks";
+export { createMyxStore, type CreateMyxStoreOptions } from "./createMyxStore";
+export { useDocumentTheme, useShellChrome } from "./hooks";

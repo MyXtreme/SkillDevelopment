@@ -1,5 +1,4 @@
 import clsx from "clsx";
-import type { CSSProperties } from "react";
 import { ProgressDisplay } from "../progress/ProgressDisplay";
 import { StartLineUnderline } from "./StartLineUnderline";
 import { useTypingSurface } from "./useTypingSurface";
@@ -14,9 +13,12 @@ export default function TypingText() {
     caretRef,
     caretMotion,
     caretBlinks,
-    visibleLines,
+    textStyle,
+    layoutKey,
+    startLineCue,
     scrollOffset,
     progress,
+    progressAppearance,
     showProgress,
     idle,
   } = useTypingSurface();
@@ -28,12 +30,9 @@ export default function TypingText() {
           "fade-out": !showProgress,
         })}
       >
-        <ProgressDisplay progress={progress} />
+        <ProgressDisplay progress={progress} appearance={progressAppearance} />
       </div>
-      <div
-        className={styles.typingArea}
-        style={{ "--visible-lines": visibleLines } as CSSProperties}
-      >
+      <div className={styles.typingArea} style={textStyle}>
         <div
           className={styles.typingContent}
           style={{ transform: `translateY(-${scrollOffset}px)` }}
@@ -62,12 +61,14 @@ export default function TypingText() {
             data-blink={caretBlinks}
             aria-hidden="true"
           />
-          <StartLineUnderline
-            getSpan={getSpan}
-            textKey={text}
-            layoutKey={String(visibleLines)}
-            visible={idle}
-          />
+          {startLineCue && (
+            <StartLineUnderline
+              getSpan={getSpan}
+              textKey={text}
+              layoutKey={layoutKey}
+              visible={idle}
+            />
+          )}
         </div>
       </div>
     </div>

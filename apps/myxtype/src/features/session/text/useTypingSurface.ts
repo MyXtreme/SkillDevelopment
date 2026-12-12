@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useAppSelector } from "../../../store/hooks";
 import { useTypingEngine } from "../engine/useTypingEngine";
 import {
@@ -7,6 +7,7 @@ import {
 } from "../preferences/typingPrefsSlice";
 import { useTestProgress } from "../progress/useTestProgress";
 import { selectStatus } from "../state/sessionSlice";
+import { FONT_SIZE_SCALE } from "./fontSizes";
 import { generateTextTokens } from "./textTokens";
 import { useAutoScroll } from "./useAutoScroll";
 import { useCaretPosition } from "./useCaretPosition";
@@ -29,9 +30,12 @@ export function useTypingSurface() {
     caret.textIndex,
     caret.extras,
   );
+  // What moves the text on screen without a key: the caret and the start
+  // cue measure again when it changes.
+  const layoutKey = `${appearance.visibleLines}:${appearance.fontSize}`;
   const caretRef = useCaretPosition({
     getAnchor: () => getSpan(caret.textIndex),
-    moveKey: `${caret.textIndex}:${caret.extras}:${appearance.visibleLines}`,
+    moveKey: `${caret.textIndex}:${caret.extras}:${layoutKey}`,
     textKey: text,
     motion: appearance.caretMotion,
   });
@@ -44,6 +48,12 @@ export function useTypingSurface() {
   });
 
   const idle = status === "idle" && typedText.length === 0;
+  const scale = FONT_SIZE_SCALE[appearance.fontSize];
+  const textStyle = {
+    "--visible-lines": appearance.visibleLines,
+    "--test-font-size": scale.font,
+    "--test-line-height": scale.line,
+  } as CSSProperties;
 
   // The caret rests once no key has moved it for a moment.
   const [lastTyped, setLastTyped] = useState(typedText);
@@ -66,8 +76,11 @@ export function useTypingSurface() {
     getSpan,
     caretRef,
     caretMotion: appearance.caretMotion,
-    visibleLines: appearance.visibleLines,
+    textStyle,
+    layoutKey,
+    startLineCue: appearance.startLineCue,
     progress,
+    progressAppearance: appearance.progress,
     showProgress: status === "running",
     // Blinks whenever it rests: a moving caret never flickers, a still
     // one never fades into the text around it.

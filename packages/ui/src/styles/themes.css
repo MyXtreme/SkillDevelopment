@@ -4,9 +4,12 @@
     --color-secondary  secondary or muted elements
     --color-accent     high-contrast colour
     --color-correct / --color-incorrect  semantic right/wrong
-   A new theme adds a [data-theme="<name>"] block overriding these. */
+   A new theme adds a :root[data-theme="<name>"] block overriding these.
+   The attribute sits on <html> (the shell sets it): tokens derived from
+   these inks (tokens.css) are computed on :root and follow the theme only
+   when it is set on the same element. */
 
-/* Iron gall ink (default) */
+/* Iron gall ink, old paper (default: "iron-gall-old") */
 :root {
   --color-bg: #e3cfae;
   --color-primary: #3a3236;
@@ -15,4 +18,41 @@
 
   --color-incorrect: #e63946;
   --color-correct: #588157;
+}
+
+/* Draft palettes below: tune freely, keep text contrast >= 4.5:1. */
+
+/* Iron gall ink, fresh paper */
+:root[data-theme="iron-gall"] {
+  --color-bg: #efe4cf;
+  --color-primary: #2e292c;
+  --color-secondary: #6b6164;
+  --color-accent: #2c5d86;
+
+  --color-incorrect: #c62f3c;
+  --color-correct: #4c7a4b;
+}
+
+/* Typewriter: ribbon black on white bond */
+:root[data-theme="type-writer"] {
+  --color-bg: #f4f2ec;
+  --color-primary: #1d1d1d;
+  --color-secondary: #666462;
+  --color-accent: #a3262a;
+
+  --color-incorrect: #d12f2f;
+  --color-correct: #2f7a3a;
+}
+
+/* Dark: the ink becomes the page */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: #1d1b1e;
+  --color-primary: #e7dcc8;
+  --color-secondary: #a0958b;
+  --color-accent: #82acd4;
+
+  --color-incorrect: #f0606c;
+  --color-correct: #8cc07f;
 }

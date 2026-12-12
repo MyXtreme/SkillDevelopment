@@ -27,6 +27,29 @@
      a touch above it; icons in the main section a little heavier still. */
   --icon-stroke-chrome: 2.25;
   --icon-stroke-main: 2.5;
+
+  /* Surfaces and controls (menus, sheets, dividers). Every divider is the
+     same stroke: 2px, rounded ends, --rc-divider. Its length follows its
+     level:
+       block    splits a column or stacked blocks: centred, --rc-divider-span
+                of the side it splits;
+       row      splits groups of controls in a row: --rc-divider-row tall,
+                centred on the row;
+       surface  splits the content of a tooltip, menu or sheet: the
+                content's full width, since the surface already frames it.
+     Derived from the theme inks, so they live on :root next to them. */
+  --rc-divider: color-mix(in srgb, var(--color-secondary) 32%, transparent);
+  --rc-divider-weight: 2px;
+  --rc-divider-radius: 2px;
+  --rc-divider-span: 56%;
+  --rc-divider-row: 16px;
+  --rc-control-border: color-mix(
+    in srgb,
+    var(--color-primary) 28%,
+    transparent
+  );
+  --rc-radius: 6px;
+  --rc-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 /* Narrow screens: the fixed 120px gutters leave no room for content. */

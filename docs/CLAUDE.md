@@ -54,8 +54,15 @@ before finishing a task.
   stores.
 - Cross-slice flow lives in one listener file per app (`store/listeners.ts`);
   slices stay unaware of each other.
+- Every app builds its store with the shell's `createMyxStore({ reducers,
+  persisted, prepend })` and mounts with `mountMyxApp(store, <App />)`; the
+  shell state (layout, preferences, settings) is never rebuilt per app.
 - Persisted preferences go through the shell's `PreferenceStorage`
-  (`myxStoreParts({ persisted })`); always sanitise what storage returns.
+  (`createMyxStore({ persisted })`); always sanitise what storage returns.
+- Settings: the shell owns the overlay and its General section (shell
+  state only). An app passes its own sections as `<MyxShell settings>`,
+  built from `SettingsSection` / `SettingRow` and `@myx/ui` `Select` /
+  `Toggle`; they change only that app's slices.
 - Per-keystroke state (typed text, recorder, timers) stays out of the store;
   dispatch lifecycle transitions only.
 

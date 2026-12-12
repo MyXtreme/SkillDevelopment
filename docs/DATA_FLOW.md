@@ -61,6 +61,15 @@ Path shorthands used below:
 2. The client's numbers are for instant feedback only. The server's numbers are the record (history, bests, leaderboards).
 3. Anything the client checks can be bypassed. Client validation exists for user experience, not for security.
 
+**Settings layers** (family-wide → app-specific):
+
+| Layer | Where | Owns |
+|---|---|---|
+| Controls | `@myx/ui`: `Select`, `Toggle`, `Sheet` | generic widgets; no store, no MyX knowledge |
+| Overlay | `@myx/shell/settings`: `SettingsDialog`, `SettingsButton`, `useSettingsOverlay`, General section | `shell.settings.open`, `shell.preferences` (theme) |
+| Layout | `@myx/shell`: `SettingsSection`, `SettingRow` | the row/section look apps reuse |
+| App sections | `apps/myxtype/src/features/settings`: `TypingSettings` → `useTypingSettings` → `typingSettingsOptions` | the app's own slices only (`typingPrefs`, `session.activity`) |
+
 ---
 
 ## 2. Five kinds of data: with the store and without it
@@ -91,9 +100,10 @@ These change per key or per frame. Dispatching them would run every subscribed s
 | Slice | Holds | Written by | Read by | Persisted |
 |---|---|---|---|---|
 | `session` | `activity`, `status`, `engagement`, `session` (the record) | engine (start, finish), text thunks, `useTypingLifecycle` (reset), `useSessionRecorder` (engagement) | `useTypingScreen`, engine, surface, results selector | no |
-| `typingPrefs` | `config`, `results` (graph lines), `appearance` (caret motion, visible lines) | `useConfigBar`, the legend picker | engine, surface, text thunks, results selector | `myx:myxtype.typingPrefs` |
+| `typingPrefs` | `config`, `results` (graph lines, speed windows), `appearance` (caret motion, visible lines, font size, start-line cue, progress style) | `useConfigBar`, the legend picker, `useTypingSettings` (settings overlay) | engine, surface, text thunks, results selector | `myx:myxtype.typingPrefs` |
 | `shell.layout` | `mode`: `normal` or `focused` | listeners only | `MyxShell` (chrome fade), `useTypingScreen` | no |
-| `shell.preferences` | `theme` | `themeChanged` (no settings UI dispatches it yet) | `MyxShell` (`data-theme`) | `myx:shell.preferences` |
+| `shell.preferences` | `theme` | `themeChanged`, from the settings overlay's General section | `MyxShell` (`useDocumentTheme`: `data-theme` on `<html>`) | `myx:shell.preferences` |
+| `shell.settings` | `open`: the shared settings overlay | `SettingsButton` (`settingsOpened`), `SettingsDialog` (`settingsClosed`) | `SettingsDialog`; the typing engine ignores keys while it is open | no |
 | `resultView` | `view`, `hover`, `highlight`, `inspectTarget`, `scrollRequest`, `viewport` | result widgets | result widgets (§10) | no |
 | `myxApi` [planned] | RTK Query cache: user, history, bests, leaderboards | endpoints | views | no (it is a cache) |
 | `submission` [planned] | upload status per session id (§9.1) | submission listener | result card badge | no (the pending sessions are persisted separately) |
@@ -157,18 +167,21 @@ queued ─► submitting ─► verified   (accepted, ranked if it had a ticket)
 ## 4. Flow: boot
 
 ```
-main.tsx
+main.tsx ─ mountMyxApp(makeStore(), <App />)          shell/root/mountMyxApp.tsx
   └─ makeStore()                                        myxtype/store/store.ts
-       └─ myxStoreParts({ persisted })                  shell/state/myxStore.ts
+       └─ createMyxStore({ reducers, persisted, prepend }) shell/state/createMyxStore.ts
+            myxStoreParts({ persisted })                shell/state/myxStore.ts
             ├─ storage.load("shell.preferences")     ─► sanitizePreferences   ─┐ synchronous:
             └─ storage.load("myxtype.typingPrefs")   ─► sanitizeTypingPrefs   ─┤ the first render
                                                                                ▼ is already right
             preloadedState ──► configureStore(listeners ▸ RTK defaults ▸ persistMiddleware)
-  └─ <Provider store> ─► App ─► <MyxShell appName="type">     theme → data-theme,
-                                   │                          immersive → chrome fade
-                                   └─ TypingScreen ─ useTypingScreen: status idle → TypingDisplay
-                                        └─ useSessionText: text === null → dispatch(ensureText())
-                                             └─ textChanged(generateText(config))
+  └─ <StrictMode><Provider store>
+       └─ App ─► <MyxShell appName="type" settings={<TypingSettings />}>
+                     │                          theme → <html data-theme>,
+                     │                          immersive → chrome fade
+                     └─ TypingScreen ─ useTypingScreen: status idle → TypingDisplay
+                          └─ useSessionText: text === null → dispatch(ensureText())
+                               └─ textChanged(generateText(config))
 ```
 
 [planned] after the first render, none of it blocking (the test is usable at once):

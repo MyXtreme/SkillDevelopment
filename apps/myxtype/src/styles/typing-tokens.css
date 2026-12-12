@@ -39,27 +39,20 @@
   --rhythm-pause: var(--data-amber);
   --rhythm-afk: var(--data-magenta);
 
-  /* Result card structure. Every divider (card, config bar and the card's
-     tooltips, menus and sheet) is the same stroke: 2px, rounded ends,
-     --rc-divider. Its length follows its level:
-       block    splits a column or stacked blocks on the open card: centred,
-                --rc-divider-span of the side it splits;
-       row      splits groups of controls in a row: --rc-divider-row tall,
-                centred on the row;
-       surface  splits the content of a tooltip, menu or sheet: the
-                content's full width, since the surface already frames it. */
-  --rc-divider: color-mix(in srgb, var(--color-secondary) 32%, transparent);
-  --rc-divider-weight: 2px;
-  --rc-divider-radius: 2px;
-  --rc-divider-span: 56%;
-  --rc-divider-row: 16px;
-  --rc-control-border: color-mix(
-    in srgb,
-    var(--color-primary) 28%,
-    transparent
-  );
-  --rc-radius: 6px;
-  --rc-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Dividers, control borders, radius and easing (--rc-*) are shared MyX
+     tokens: see @myx/ui styles/tokens.css. */
+}
+
+/* Draft: the data palette lifted for the dark surface. Re-validate
+   (colorblind + contrast >= 3:1 against --color-bg) before it ships. */
+:root[data-theme="dark"] {
+  --data-crimson: #e8667a;
+  --data-blue: #6f9cf0;
+  --data-green: #7fbf5a;
+  --data-violet: #a985ee;
+  --data-amber: #e0a63a;
+  --data-magenta: #e77bb4;
+  --data-teal: #4fbfc2;
 }
 
 /* Typing only: the strip under the test that the results card reuses. */

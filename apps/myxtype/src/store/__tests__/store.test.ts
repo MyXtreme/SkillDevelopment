@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { memoryPreferences, selectLayoutMode } from "@myx/shell";
+import {
+  memoryPreferences,
+  selectLayoutMode,
+  selectSettingsOpen,
+  settingsClosed,
+  settingsOpened,
+} from "@myx/shell";
 import { DEFAULT_TYPING_SESSION } from "@myx/typing-core";
 import { makeStore } from "../store";
 import {
@@ -9,7 +15,12 @@ import {
   textChanged,
 } from "../../features/session/state/sessionSlice";
 import {
+  DEFAULT_TYPING_PREFS,
   durationChosen,
+  fontSizeChanged,
+  progressAppearanceChanged,
+  speedWindowsChanged,
+  startLineCueChanged,
   wordRangeChosen,
 } from "../../features/session/preferences/typingPrefsSlice";
 import {
@@ -112,5 +123,60 @@ describe("persisted preferences", () => {
     expect(store.getState().typingPrefs.config.duration).toBe(30);
     expect(store.getState().typingPrefs.config.completeOn).toBe("timeEnd");
     expect(store.getState().shell.preferences.theme).toBe("iron-gall-old");
+  });
+
+  it("saves and restores appearance and speed windows", () => {
+    const { store, storage } = setup();
+    store.dispatch(fontSizeChanged("small"));
+    store.dispatch(startLineCueChanged(false));
+    store.dispatch(progressAppearanceChanged({ variant: "bar", direction: "grow" }));
+    store.dispatch(speedWindowsChanged({ burstWindowSec: 5 }));
+
+    const restored = makeStore(storage).getState().typingPrefs;
+    expect(restored.appearance).toMatchObject({
+      fontSize: "small",
+      startLineCue: false,
+      progress: { variant: "bar", direction: "grow" },
+    });
+    expect(restored.results.speed.windows).toEqual({
+      rollingWindowSec: 5,
+      burstWindowSec: 5,
+    });
+  });
+
+  it("restores corrupt appearance and windows field by field", () => {
+    const { store } = setup({
+      "myxtype.typingPrefs": {
+        appearance: {
+          caretMotion: "flow",
+          fontSize: "huge",
+          startLineCue: "yes",
+          progress: { variant: "dial", direction: "grow" },
+        },
+        results: { speed: { windows: { rollingWindowSec: -1, burstWindowSec: 2 } } },
+      },
+    });
+    const { appearance, results } = store.getState().typingPrefs;
+    const defaults = DEFAULT_TYPING_PREFS.appearance;
+    expect(appearance.caretMotion).toBe("flow");
+    expect(appearance.fontSize).toBe(defaults.fontSize);
+    expect(appearance.startLineCue).toBe(defaults.startLineCue);
+    expect(appearance.progress).toEqual({ variant: "number", direction: "grow" });
+    expect(results.speed.windows).toEqual({ rollingWindowSec: 5, burstWindowSec: 2 });
+  });
+});
+
+describe("settings overlay state", () => {
+  it("starts closed, toggles, and is never saved", () => {
+    const { store, storage } = setup();
+    expect(selectSettingsOpen(store.getState())).toBe(false);
+
+    store.dispatch(settingsOpened());
+    expect(selectSettingsOpen(store.getState())).toBe(true);
+    expect(Object.keys(storage.data)).toEqual([]);
+    expect(selectSettingsOpen(makeStore(storage).getState())).toBe(false);
+
+    store.dispatch(settingsClosed());
+    expect(selectSettingsOpen(store.getState())).toBe(false);
   });
 });

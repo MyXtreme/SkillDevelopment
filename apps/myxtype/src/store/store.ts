@@ -1,10 +1,5 @@
-import {
-  combineReducers,
-  configureStore,
-  type ThunkAction,
-  type UnknownAction,
-} from "@reduxjs/toolkit";
-import { myxStoreParts, type PreferenceStorage } from "@myx/shell";
+import type { ThunkAction, UnknownAction } from "@reduxjs/toolkit";
+import { createMyxStore, type PreferenceStorage } from "@myx/shell";
 import { resultViewSlice } from "../features/results/state/resultViewSlice";
 import { sessionSlice } from "../features/session/state/sessionSlice";
 import {
@@ -13,10 +8,18 @@ import {
 } from "../features/session/preferences/typingPrefsSlice";
 import { listeners } from "./listeners";
 
-/** Builds the MyXtype store; tests pass in-memory storage. */
+/**
+ * Builds the MyXtype store: the shell's part comes from createMyxStore, so
+ * only MyXtype's slices are listed here. Tests pass in-memory storage.
+ */
 export function makeStore(storage?: PreferenceStorage) {
-  const parts = myxStoreParts({
+  return createMyxStore({
     storage,
+    reducers: {
+      [sessionSlice.name]: sessionSlice.reducer,
+      [typingPrefsSlice.name]: typingPrefsSlice.reducer,
+      [resultViewSlice.name]: resultViewSlice.reducer,
+    },
     persisted: [
       {
         key: "myxtype.typingPrefs",
@@ -26,30 +29,8 @@ export function makeStore(storage?: PreferenceStorage) {
     ],
     // The finished session's event log is large; dev checks skip it.
     uncheckedPaths: ["session.session"],
-  });
-
-  const rootReducer = combineReducers({
-    ...parts.reducers,
-    [sessionSlice.name]: sessionSlice.reducer,
-    [typingPrefsSlice.name]: typingPrefsSlice.reducer,
-    [resultViewSlice.name]: resultViewSlice.reducer,
-  });
-
-  return configureStore({
-    reducer: rootReducer,
-    preloadedState: parts.preloadedState as Partial<
-      ReturnType<typeof rootReducer>
-    >,
-    middleware: (getDefault) =>
-      getDefault({
-        ...parts.checks,
-        serializableCheck: {
-          ...parts.checks.serializableCheck,
-          ignoredActions: ["session/sessionFinished"],
-        },
-      })
-        .prepend(listeners.middleware)
-        .concat(parts.persistMiddleware),
+    ignoredActions: ["session/sessionFinished"],
+    prepend: [listeners.middleware],
   });
 }
 

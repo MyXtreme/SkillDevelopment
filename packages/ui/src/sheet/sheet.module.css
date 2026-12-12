@@ -1,0 +1,105 @@
+/* Native modal: the browser centers it; we only shape the surface. */
+.sheet {
+  width: min(560px, calc(100vw - 2 * var(--space-sm)));
+  max-height: calc(100svh - 2 * var(--space-lg));
+  padding: 0;
+  border: 1px solid var(--rc-control-border);
+  border-radius: var(--corner-lg);
+  background: var(--color-bg);
+  color: var(--color-primary);
+  box-shadow: 0 18px 48px
+    color-mix(in srgb, var(--color-primary) 22%, transparent);
+  overflow: hidden;
+}
+
+/* Only when open: a display here would override the closed dialog's none.
+   A bounded column, so the body (a CustomScroller) takes what is left. */
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet::backdrop {
+  background: color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+
+.head {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg) var(--space-sm);
+}
+
+.title {
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-secondary);
+}
+
+.close {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--color-secondary);
+}
+
+.close:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: var(--corner-sm);
+}
+
+/* The scroller's bar sits in the right gutter, clear of the content. */
+.body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 var(--space-xs) var(--space-md) var(--space-lg);
+}
+
+.content {
+  /* Room for menus that open at the bottom of the last row. */
+  padding: 0 var(--space-sm) var(--space-xs) 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] {
+    animation: rise 220ms var(--rc-ease);
+  }
+
+  .sheet[open]::backdrop {
+    animation: fade 220ms var(--rc-ease);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 719px) {
+  .head {
+    padding: var(--space-sm) var(--space-sm) var(--space-xs);
+  }
+  .body {
+    padding: 0 var(--space-xxs) var(--space-sm) var(--space-sm);
+  }
+}

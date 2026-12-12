@@ -9,6 +9,7 @@ import {
 } from "@myx/typing-core";
 import { useLatestRef } from "@myx/hooks";
 import { useInputManager, type InputKeyEvent } from "@myx/input";
+import { selectSettingsOpen } from "@myx/shell";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import { selectTypingConfig } from "../preferences/typingPrefsSlice";
 import {
@@ -30,11 +31,12 @@ export function useTypingEngine() {
   const dispatch = useAppDispatch();
   const status = useAppSelector(selectStatus);
   const config = useAppSelector(selectTypingConfig);
+  const settingsOpen = useAppSelector(selectSettingsOpen);
   const text = useSessionText();
   const [typedText, setTypedText] = useState("");
   const recorder = useSessionRecorder(config);
   const finishing = useRef(false);
-  const latest = useLatestRef({ status, config, text, typedText });
+  const latest = useLatestRef({ status, config, text, typedText, settingsOpen });
 
   const start = useCallback(() => {
     recorder.start(latest.current.config);
@@ -54,7 +56,9 @@ export function useTypingEngine() {
   );
 
   const onKey = (input: InputKeyEvent) => {
-    const { status, config, text, typedText } = latest.current;
+    const { status, config, text, typedText, settingsOpen } = latest.current;
+    // Keys pressed in the settings overlay belong to it, not to the test.
+    if (settingsOpen) return;
     const intent = routeKey(input, {
       status,
       config,
